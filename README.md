@@ -1,9 +1,19 @@
-# Roadmap coach
+# Debatable Results
 
-A Claude skill that helps a product manager build a roadmap an engineering team can trust. It interviews, one question
-at a time, until there is a measurable goal and each item is written as a problem with a success metric, evidence and
-an honest timeline. A bundled script, not the model, decides whether each item is ready for Now, Next or Later and
-whether the roadmap is ready to publish.
+*Debatable, Results.*
+
+A set of Claude skills that coach people in every role of a software company. Each coach works the Socratic way: it
+asks, one question at a time, so the person works the answer out and learns while doing it. Each ends in a document an
+agent can build from, and a bundled script, not the model, decides when that document is ready.
+
+## Coaches
+
+**Roadmap coach** (available). Helps a product manager build a roadmap an engineering team can trust. It interviews
+until there is a measurable goal and each item is written as a problem with a success metric, evidence and an honest
+timeline. Its script decides whether each item is ready for Now, Next or Later and whether the roadmap is ready to
+publish.
+
+**PRD coach** (next). See `docs/roadmap.md` for the order of the others.
 
 ## Who does what
 

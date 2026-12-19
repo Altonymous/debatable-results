@@ -1,0 +1,61 @@
+name: text-scan
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request:
+    types: [opened, edited, reopened]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+concurrency:
+  group: text-scan-${{ github.event.issue.number || github.event.pull_request.number || 'sweep' }}
+jobs:
+  text-scan:
+    name: text-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The label says where, never what; the failed run is what notifies the owner.
+      - name: scan the text this event wrote
+        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: |
+          status=0
+          jq -r '[.issue.title, .issue.body, .pull_request.title, .pull_request.body, .comment.body, .review.body]
+                 | map(select(. != null)) | join("\n")' "$GITHUB_EVENT_PATH" | scripts/private-scan --stdin || status=$?
+          if [ "$status" -eq 1 ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels" -f "labels[]=private-term" > /dev/null
+          fi
+          exit "$status"
+      - name: sweep every issue, pull request, comment and review
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+        run: |
+          status=0
+          scripts/text-sweep "$GITHUB_REPOSITORY" > hits.txt || status=$?
+          sed -n 's/^text-sweep: hit #//p' hits.txt | while read -r number; do
+            gh api "repos/$GITHUB_REPOSITORY/issues/$number/labels" -f "labels[]=private-term" > /dev/null
+          done
+          if [ "$status" -ne 2 ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&labels=private-term" -q '.[].number' |
+              grep -vxF -f <(sed -n 's/^text-sweep: hit #//p' hits.txt) |
+              while read -r number; do
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$number/labels/private-term" > /dev/null
+              done || true
+          fi
+          exit "$status"

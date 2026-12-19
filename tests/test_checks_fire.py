@@ -380,3 +380,46 @@ def test_the_commit_msg_hook_wants_a_conventional_subject(tmp_path, subject, sta
     message.write_text(f"{subject}\n\nbody\n", encoding="utf-8")
     actual, _out, _err = run(ROOT / ".githooks" / "commit-msg", message, cwd=ROOT, env={**os.environ, "PRIVATE_TERMS": CANARY})
     assert actual == status
+
+
+# ---- text-sweep, against a fake gh ---------------------------------------------------------------------------------
+
+FAKE_GH = """#!/usr/bin/env python3
+import json, sys
+path = sys.argv[-1].split("?")[0]
+pages = {
+    "repos/o/r/issues": [{"number": 1, "title": "clean", "body": None}, {"number": 2, "title": "pr", "body": "fine", "pull_request": {}}],
+    "repos/o/r/issues/comments": [{"id": 10, "issue_url": "https://x/repos/o/r/issues/1", "body": "says CANARY"}],
+    "repos/o/r/pulls/comments": [{"id": 20, "pull_request_url": "https://x/repos/o/r/pulls/2", "body": "fine"}],
+    "repos/o/r/pulls/2/reviews": [{"id": 30, "body": "also CANARY"}],
+}
+if path not in pages:
+    sys.exit(1)
+print(json.dumps([pages[path]]))
+"""
+
+
+def fake_gh(tmp_path, word):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "gh").write_text(FAKE_GH.replace("CANARY", word), encoding="utf-8")
+    (bin_dir / "gh").chmod(0o755)
+    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRIVATE_TERMS": CANARY}
+
+
+def test_the_text_sweep_names_every_place_a_term_hit_and_never_the_text(tmp_path):
+    status, out, err = run(ROOT / "scripts" / "text-sweep", "o/r", env=fake_gh(tmp_path, CANARY))
+    assert status == 1
+    assert "private term in comment 10 on #1" in err and "private term in review 30 on #2" in err
+    assert out.split() == ["text-sweep:", "hit", "#1", "text-sweep:", "hit", "#2"]
+    assert CANARY not in (out + err).lower()
+
+
+def test_the_text_sweep_is_clean_when_no_term_appears(tmp_path):
+    status, out, _err = run(ROOT / "scripts" / "text-sweep", "o/r", env=fake_gh(tmp_path, "nothing private"))
+    assert status == 0 and out.strip() == "text-sweep: clean"
+
+
+def test_the_text_sweep_fails_closed_when_the_api_fails(tmp_path):
+    status, _out, err = run(ROOT / "scripts" / "text-sweep", "other/repo", env=fake_gh(tmp_path, CANARY))
+    assert status == 2 and "the GitHub API refused" in err

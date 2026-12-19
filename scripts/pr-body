@@ -2,6 +2,7 @@
 """Checks a pull request description, read from stdin, against .github/pull_request_template.md.
 
 Usage: scripts/pr-body [changed-file ...] < description
+       scripts/pr-body --strip < description   prints it without its HTML comments
 Exit status: 0 it follows the template, 1 it does not.
 
 Rules (each failure line starts with the rule's id):
@@ -12,6 +13,7 @@ Rules (each failure line starts with the rule's id):
   P05  when a changed file is a criterion, script, hook or workflow, Decisions states the decision and an
        "Enforced by: <file> (<layer>)" line names a changed file and a Poteto Pyramid layer
   P06  a decision enforced only by prose or human review, the costliest layers, says "Why not lower:"
+  P07  no HTML comment is left outside code, since a squash merge copies the description into git history
 """
 
 import re
@@ -24,9 +26,25 @@ GUARDED = re.compile(r"^(docs/requirements/|plugin/skills/[^/]+/(scripts/|refere
 
 TEMPLATE = Path(__file__).resolve().parent.parent / ".github" / "pull_request_template.md"
 
+# Code is matched first so a comment quoted in backticks or a fence is kept: it renders as text, not as a comment.
+# An unclosed comment runs to the end, as GitHub hides everything after it.
+CODE_OR_COMMENT = re.compile(
+    r"^[ \t]*(`{3,}|~{3,}).*?(?:^[ \t]*\1[ \t]*$|\Z)|(`+)(?!`).+?(?<!`)\2(?!`)|(<!--.*?(?:-->|\Z))",
+    re.DOTALL | re.MULTILINE,
+)
+
+
+def comments(text):
+    return [match.group(3) for match in CODE_OR_COMMENT.finditer(text) if match.group(3)]
+
+
+def strip(text):
+    kept = CODE_OR_COMMENT.sub(lambda match: "" if match.group(3) else match.group(0), text)
+    return re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", kept) if kept != text else text
+
 
 def sections(text):
-    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    text = strip(text)
     found, heading = {}, None
     for line in text.splitlines():
         if line.startswith("## "):
@@ -69,10 +87,15 @@ def check(body, changed=()):
     if re.search(r"^\s*- \[ \]", found.get("Decisions", ""), re.MULTILINE):
         problems.append(("P04", "tick every box under Decisions"))
     problems += decisions(found.get("Decisions", ""), set(changed))
+    if comments(body):
+        problems.append(("P07", "remove the HTML comments: a squash merge would copy them into the commit (pr-body --strip)"))
     return problems
 
 
 def main():
+    if sys.argv[1:] == ["--strip"]:
+        sys.stdout.write(strip(sys.stdin.read()))
+        return 0
     problems = check(sys.stdin.read(), sys.argv[1:])
     for rule, message in problems:
         print(f"pr-body: {rule} {message}", file=sys.stderr)

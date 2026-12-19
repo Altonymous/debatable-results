@@ -351,7 +351,7 @@ NO_DECISION_BODY = GOOD_BODY.replace("Decision: pr-body refuses a description th
     ("body", "rule"),
     [
         (GOOD_BODY.replace("## Why\n", ""), "P01"),
-        (GOOD_BODY.replace("Descriptions drifted.", "<!-- only a comment -->"), "P02"),
+        (GOOD_BODY.replace("Descriptions drifted.", ""), "P02"),
         (GOOD_BODY.replace("Closes #37", "Related to the templates work."), "P03"),
         (GOOD_BODY.replace("- [x] Any", "- [ ] Any"), "P04"),
     ],
@@ -361,6 +361,31 @@ def test_a_pull_request_description_must_follow_the_template(body, rule):
     assert status == 0 and out.strip() == "pr-body: ok"
     status, _out, err = run(ROOT / "scripts" / "pr-body", stdin=body)
     assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+TEMPLATE_COMMENT = '<!-- One concern only. If you need the word "and" to describe it, split it. -->'
+
+
+def test_template_guidance_left_in_a_description_is_caught_and_stripped_clean():
+    body = GOOD_BODY.replace("Adds a check.", f"{TEMPLATE_COMMENT}\n\nAdds a check.")
+    status, _out, err = run(ROOT / "scripts" / "pr-body", stdin=body)
+    assert status == 1 and rules_named(err, "pr-body") == ["P07"]
+    status, stripped, _err = run(ROOT / "scripts" / "pr-body", "--strip", stdin=body)
+    assert status == 0 and stripped == GOOD_BODY
+    assert run(ROOT / "scripts" / "pr-body", stdin=stripped)[0] == 0
+
+
+def test_the_whole_template_strips_to_its_bare_headings():
+    template = (ROOT / ".github" / "pull_request_template.md").read_text(encoding="utf-8")
+    stripped = run(ROOT / "scripts" / "pr-body", "--strip", stdin=template)[1]
+    assert "<!--" in template and "<!--" not in stripped and "## Decisions" in stripped
+
+
+@pytest.mark.parametrize("quoted", ["Strips `<!-- x -->` text.", "Strips:\n\n```\n<!-- x -->\n```"])
+def test_a_comment_quoted_as_code_is_kept_and_passes(quoted):
+    body = GOOD_BODY.replace("Adds a check.", quoted)
+    assert run(ROOT / "scripts" / "pr-body", stdin=body)[0] == 0
+    assert run(ROOT / "scripts" / "pr-body", "--strip", stdin=body)[1] == body
 
 
 @pytest.mark.parametrize("answer", ["No issue: a typo.", "Part of #37"])

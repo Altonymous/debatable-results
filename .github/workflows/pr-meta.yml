@@ -25,11 +25,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: template comments removed from the description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          body="$(gh pr view "$NUMBER" --json body -q .body)"
+          clean="$(printf '%s' "$body" | scripts/pr-body --strip)"
+          if [ "$clean" != "$body" ]; then
+            printf '%s\n' "$clean" | gh pr edit "$NUMBER" --body-file -
+          fi
+      # Read back what GitHub stored, not the event's copy, so the verdict is on the text a squash merge will use.
       - name: description follows the template
         env:
           GH_TOKEN: ${{ github.token }}
-          BODY: ${{ github.event.pull_request.body }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
           mapfile -t changed < <(gh pr view "$NUMBER" --json files -q '.files[].path')
-          printf '%s\n' "$BODY" | scripts/pr-body "${changed[@]}"
+          gh pr view "$NUMBER" --json body -q .body | scripts/pr-body "${changed[@]}"

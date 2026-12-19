@@ -40,7 +40,7 @@ None of these routes has been exercised end to end yet (#11).
 Ask Claude to help build a product roadmap, or to check one you already have. The coach interviews you, then tells you
 which items are ready for Now, Next or Later and what still blocks publishing.
 
-On claude.ai, skills need code execution turned on
+On claude.ai, skills need "Create and edit files" turned on in Settings → Capabilities
 (https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 ## How it earns trust

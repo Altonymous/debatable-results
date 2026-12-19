@@ -18,9 +18,8 @@ def test_development_needs_only_pytest_and_ruff():
 
 # "Debatable" alone is another product (debatable.com), so the name is always written in full.
 SHORTENED = re.compile(r"debatable(?![\s-]+results|,\s+results|\.com)", re.IGNORECASE)
-# The decision records quote the shortened name to warn against it; they are deleted once audited into checks (#43).
 # This file must spell the shortened name to test for it.
-EXEMPT = ("docs/decisions/", "tests/test_project_rules.py")
+EXEMPT = ("tests/test_project_rules.py",)
 
 
 def test_the_name_is_never_shortened():

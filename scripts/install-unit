@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks what an installer receives: the marketplace file, the plugin manifest, and the plugin folder's contents.
 
-Nothing is packaged (see docs/decisions/0003). People install from the repository, so the plugin folder is the
+Nothing is packaged. People install from the repository, so the plugin folder is the
 package, and this check stands where a packaging check would: it inspects the contents and proves they come out the
 same every time.
 

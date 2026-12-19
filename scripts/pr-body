@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks a pull request description, read from stdin, against .github/pull_request_template.md.
 
-Usage: scripts/pr-body < description
+Usage: scripts/pr-body [changed-file ...] < description
 Exit status: 0 it follows the template, 1 it does not.
 
 Rules (each failure line starts with the rule's id):
@@ -9,11 +9,18 @@ Rules (each failure line starts with the rule's id):
   P02  every section has text of its own, beyond the template's comments
   P03  the description says which issue it closes ("Closes #12", "Part of #12"), or says "No issue"
   P04  every checkbox under Decisions is ticked
+  P05  when a changed file is a criterion, script, hook or workflow, Decisions states the decision and an
+       "Enforced by: <file> (<layer>)" line names a changed file and a Poteto Pyramid layer
+  P06  a decision enforced only by prose or human review, the costliest layers, says "Why not lower:"
 """
 
 import re
 import sys
 from pathlib import Path
+
+LAYERS = ("codebase", "static analysis", "verification", "prose", "human review")
+COSTLY = {"prose", "human review"}
+GUARDED = re.compile(r"^(docs/requirements/|plugin/skills/[^/]+/(scripts/|references/readiness-gates\.md$)|scripts/|\.githooks/|\.github/workflows/)")
 
 TEMPLATE = Path(__file__).resolve().parent.parent / ".github" / "pull_request_template.md"
 
@@ -30,7 +37,25 @@ def sections(text):
     return {heading: "\n".join(lines).strip() for heading, lines in found.items()}
 
 
-def check(body):
+def decisions(text, changed):
+    problems = []
+    decision = re.search(r"(?im)^decision:[ \t]*(.*)$", text)
+    stated = decision and decision.group(1).strip()
+    guarded = sorted(name for name in changed if GUARDED.match(name))
+    if guarded and (not stated or stated.lower() == "none"):
+        problems.append(("P05", f"{guarded[0]} changes a rule, so state it on the 'Decision:' line"))
+    if not stated or stated.lower() == "none":
+        return problems
+    enforced = re.findall(r"(?im)^enforced by:[ \t]*`?([^`\s(]+)`?[ \t]*\(([^)]*)\)", text)
+    if guarded and not any(path in changed and layer.strip().lower() in LAYERS for path, layer in enforced):
+        problems.append(("P05", f"name a changed file and its layer: 'Enforced by: <file> (<layer>)', layer one of {', '.join(LAYERS)}"))
+    layers = {layer.strip().lower() for _path, layer in enforced}
+    if layers and layers <= COSTLY and not re.search(r"(?im)^why not lower:[ \t]*\S", text):
+        problems.append(("P06", "prose and human review cost the most; say 'Why not lower:' no cheaper layer can hold it"))
+    return problems
+
+
+def check(body, changed=()):
     wanted = list(sections(TEMPLATE.read_text(encoding="utf-8")))
     found = sections(body)
     problems = []
@@ -43,11 +68,12 @@ def check(body):
         problems.append(("P03", "say which issue this closes, like 'Closes #12' or 'Part of #12', or write 'No issue'"))
     if re.search(r"^\s*- \[ \]", found.get("Decisions", ""), re.MULTILINE):
         problems.append(("P04", "tick every box under Decisions"))
+    problems += decisions(found.get("Decisions", ""), set(changed))
     return problems
 
 
 def main():
-    problems = check(sys.stdin.read())
+    problems = check(sys.stdin.read(), sys.argv[1:])
     for rule, message in problems:
         print(f"pr-body: {rule} {message}", file=sys.stderr)
     if not problems:

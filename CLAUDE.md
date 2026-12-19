@@ -1,25 +1,24 @@
 # Debatable Results
 
 A plugin of Claude skills that coach people in the roles of a software company by Socratic interview, each ending in a
-document an agent or a person can act on. A bundled script per coach decides whether that document is ready. The first coach,
-`plugin/skills/roadmap-coach/`, turns a product manager's answers into an outcome-based roadmap.
+document an agent or a person can act on. A bundled script per coach decides whether that document is ready. The
+first coach, `plugin/skills/roadmap-coach/`, turns a product manager's answers into an outcome-based roadmap.
 
 The name appears only here, in the README, in the skill's and plugin's display names, and in the repository name. Keep
 it out of script, variable and file names so renaming is cheap.
 
-Start a session by reading `docs/decisions/` and this file, and by running `gh issue list` for what is open. State lives
-in the repository and its issues, not in a chat.
+Start a session by running `gh issue list` for what is open. State lives in the repository and its issues, not in a
+chat.
 
 ## Where things are
 
 - `plugin/` exactly what an installer receives, nothing else. The skill is `plugin/skills/<name>/`: `SKILL.md`,
   `scripts/roadmap_check.py` (the readiness script), `references/`, `assets/`.
-- `.claude-plugin/marketplace.json` makes the repository installable. See decision 0003.
+- `.claude-plugin/marketplace.json` makes the repository installable.
 - `harness/cases/` roadmaps with their expected verdicts. `harness/run` runs them all.
 - `harness/behaviour/` cases for model behaviour. Not run by any check; see `scripts/behaviour`.
 - `tests/` unit tests for the readiness script and for the project's own checks.
-- `docs/decisions/` numbered decision records. `docs/requirements/` numbered product rules. Open work, known gaps
-  and what comes next are GitHub issues (decision 0009).
+- `docs/requirements/` numbered product rules. Open work, known gaps and what comes next are GitHub issues.
 - `scripts/` `check`, `skill-structure`, `install-unit`, `private-scan`, `pr-rules`, `pr-label`, `pr-body`,
   `issue-body`, `text-sweep`, `repo-settings`, `release-check`, `behaviour`.
 
@@ -28,18 +27,20 @@ in the repository and its issues, not in a chat.
 - The readiness verdict comes from the script. Every case in `harness/cases/` must produce its expected verdict, and
   every gate must fail alone in at least one case.
 - The script's gates and thresholds match `references/readiness-gates.md`, and every gate cites a requirement that
-  exists. Changing the criteria needs a new decision record in the same pull request.
+  exists.
 - The skill is well formed (`scripts/skill-structure`) and `plugin/` holds only files of the allowed kinds
   (`scripts/install-unit`).
 - Bundled scripts use the standard library only and never the network.
 - No private details in files or commit messages (`scripts/private-scan`, before every commit and in CI).
 - Main changes only through a pull request whose checks have passed, squash-merged. One concern per pull request, at
   most 400 changed lines unless a commit says why.
+- A pull request that changes the criteria, a script, a hook or a workflow states its decision and names the changed
+  file that enforces it, with its Poteto Pyramid layer (`scripts/pr-body` P05, P06).
 
 ## Rules that need judgement
 
-- A decision stands until a new record replaces it. Do not simplify or swap a decided thing because the project is
-  small.
+- A rule stands until a pull request replaces it, naming what enforces the new one. Do not simplify or swap a decided
+  thing because the project is small. Put each rule on the cheapest layer that holds it; prose is the last resort.
 - A product rule exists only if it is a numbered requirement the owner confirmed. Add anything else as proposed and
   ask.
 - Anything not enforced, not tested or deferred gets an issue labelled `gap`. A pull request that finishes an issue
@@ -56,5 +57,5 @@ in the repository and its issues, not in a chat.
 ## Definition of done
 
 Every check passes; the pull request states what was and was not verified; any change to a readiness rule cites its
-requirement and, if the rule changed, its decision record; the harness has a case covering the change; and the contents
+requirement; the harness has a case covering the change; and the contents
 of `plugin/` listed by `scripts/install-unit` were read.

@@ -12,6 +12,24 @@ else
   echo "private-scan: no list of private terms found (set PRIVATE_TERMS or create $list)" >&2
   exit 2
 fi
+# The repository's own owner and name are in tracked files on purpose, so a term matching them would always hit.
+own="$(git -C "$root" remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#.*[:/]([^/]+)/([^/]+)$#\1\n\2#' || true)"
+own="$(printf '%s\n%s\n' "$own" "$(basename "$root")")"
+bad=0 number=0
+while IFS= read -r term; do
+  number=$((number + 1))
+  [[ "$term" =~ ^[[:space:]]*$ ]] && continue
+  # Only the line number, never the term: the message may end up in a log.
+  status=0; printf 'x\n' | grep -qiE -- "$term" 2>/dev/null || status=$?
+  if [ "$status" -eq 2 ]; then
+    echo "private-scan: list line $number is not a valid extended regular expression (escape + ( [ and the like)" >&2; bad=1
+  elif printf '\n' | grep -qiE -- "$term"; then
+    echo "private-scan: list line $number matches an empty line, so it would match every line" >&2; bad=1
+  elif printf '%s\n' "$own" | grep -v '^$' | grep -qiE -- "$term"; then
+    echo "private-scan: list line $number matches this repository's owner or name, which are in tracked files on purpose" >&2; bad=1
+  fi
+done <<< "$terms"
+[ "$bad" -eq 0 ] || exit 2
 pattern="$(printf '%s\n' "$terms" | sed '/^[[:space:]]*$/d' | paste -sd'|')"
 [ -n "$pattern" ] || { echo "private-scan: the list of private terms is empty" >&2; exit 2; }
 # Only where, never what: printing the matched text would put the private term in a log.

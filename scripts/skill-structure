@@ -29,6 +29,10 @@ ABSOLUTE = re.compile(r"(?<![\w.$}])(/home/|/Users/|/mnt/|/root/|/tmp/|~/|[A-Za-
 MENTION = re.compile(r"(?<![\w/.-])((?:scripts|references|assets)/[\w./-]+\w)")
 
 
+def cache_hint(path):
+    return "; it is a bytecode cache, so set sys.dont_write_bytecode = True in whatever imports the script" if "__pycache__" in path or path.endswith(".pyc") else ""
+
+
 def frontmatter(content):
     """Returns (fields, body, problem). Deliberately strict: one `key: value` per line, nothing nested."""
     lines = content.split("\n")
@@ -91,7 +95,7 @@ def check_skill(folder):
     for path in sorted(mentioned - set(bundled)):
         problems.append(("S06", f"{folder.name}: SKILL.md mentions {path}, which does not exist"))
     for path in sorted(set(bundled) - mentioned):
-        problems.append(("S07", f"{folder.name}: {path} is bundled but SKILL.md never mentions it"))
+        problems.append(("S07", f"{folder.name}: {path} is bundled but SKILL.md never mentions it{cache_hint(path)}"))
     for path in [manifest, *sorted((folder / "references").glob("*.md"))]:
         for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
             if ABSOLUTE.search(line):

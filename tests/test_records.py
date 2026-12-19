@@ -39,3 +39,7 @@ GAP = "## What is not enforced or tested\n\nX.\n\n## What could go wrong\n\nY.\n
 def test_an_issue_must_follow_one_form(body, status):
     actual, _out, _err = run(sys.executable, ROOT / "scripts" / "issue-body", stdin=body)
     assert actual == status
+
+
+def test_throwaway_fault_for_issue_13():
+    assert 1 == 2

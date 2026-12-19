@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Runs every case in harness/cases against the readiness script and compares the verdict exactly.
+"""Runs every case in harness/cases against its coach's readiness script and compares the verdict exactly.
 
-A case starts from the example roadmap that ships with the skill, applies its changes, and states the verdict it
-expects: the exit status, the gates that fail for the roadmap and for each item, and what each named item is ready for.
-Anything not named must pass. The script is run as a program, the way the skill runs it, and its exit status is read.
+The cases for the coach in plugin/skills/<name>/ are in harness/cases/<name>/. Every coach has a folder of cases, and
+every folder of cases belongs to a coach. A coach's readiness script is its one scripts/*_check.py, and its example is
+its one assets/example-*.json, which passes every gate.
 
-Every case's roadmap is also rendered as the page people read. No field line on it may be empty, and a case may name
-lines the page must hold under "render".
+A case starts from the coach's example, applies its changes, and states the verdict it expects: the exit status, the
+gates that fail in each part of the result (such as "roadmap" for a roadmap, "brief" for a task brief), the gates
+that fail for each item, and what each named item is ready for. Anything not named must pass. The script is run as a
+program, the way the skill runs it, and its exit status is read.
 
-After the cases, every gate must have at least one case in which it is the only gate that fails. A gate that has never
-been seen to fire on its own is not trusted.
+Every case's document is also rendered as the page people read. No field line on it may be empty, and a case may
+name lines the page must hold under "render".
 
-Usage: harness/run [cases-directory]
+After the cases, every gate of every coach must have at least one case in which it is the only gate that fails. A
+gate that has never been seen to fire on its own is not trusted.
+
+Usage: harness/run [cases-root]
 Exit status: 0 every case matched and every gate is proven, 1 otherwise.
 """
 
 import copy
+import importlib.util
 import json
 import re
 import subprocess
@@ -24,20 +30,26 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = next((ROOT / "plugin" / "skills").glob("*/scripts/roadmap_check.py"))
-EXAMPLE = SCRIPT.parent.parent / "assets" / "example-roadmap.json"
+SKILLS = ROOT / "plugin" / "skills"
 CASES = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "harness" / "cases"
 EMPTY_FIELD = re.compile(r"^\s*(?:- )?\*\*[^*]+:\*\*\s*$")
+
+
+def only(folder, pattern):
+    found = sorted(folder.glob(pattern))
+    if len(found) != 1:
+        raise LookupError(f"{folder.relative_to(ROOT)} needs exactly one {pattern}, has {len(found)}")
+    return found[0]
 
 
 def step(holder, key):
     return holder[int(key)] if isinstance(holder, list) else holder[key]
 
 
-def apply(roadmap, changes):
+def apply(document, changes):
     for action, path, *value in changes:
         *parents, last = path.split(".")
-        holder = roadmap
+        holder = document
         for key in parents:
             holder = step(holder, key)
         if isinstance(holder, list):
@@ -48,32 +60,37 @@ def apply(roadmap, changes):
             del holder[last]
         else:
             raise ValueError(f"unknown action {action!r}")
-    return roadmap
+    return document
 
 
-def run_script(roadmap, *command):
+def run_script(script, document, *command):
     with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "roadmap.json"
-        path.write_text(json.dumps(roadmap), encoding="utf-8")
-        return subprocess.run([sys.executable, str(SCRIPT), command[0], str(path), *command[1:]], capture_output=True, text=True, check=False)
+        path = Path(folder) / "document.json"
+        path.write_text(json.dumps(document), encoding="utf-8")
+        return subprocess.run([sys.executable, str(script), command[0], str(path), *command[1:]], capture_output=True, text=True, check=False)
 
 
-def run_check(roadmap):
-    done = run_script(roadmap, "check", "--json")
+def run_check(script, document):
+    done = run_script(script, document, "check", "--json")
     return done.returncode, (json.loads(done.stdout) if done.returncode in (0, 1) else None)
 
 
-def compare_page(expect, roadmap, status):
+def compare_page(script, expect, document, status):
     """Returns what is wrong with the rendered page: an empty field line, or a line the case names that is missing."""
     if status not in (0, 1):
         return []
-    done = run_script(roadmap, "render")
+    done = run_script(script, document, "render")
     if done.returncode != 0:
         return [f"render exited {done.returncode}: {done.stderr.strip()}"]
     lines = done.stdout.splitlines()
     wrong = [f"the page has an empty field line: {line!r}" for line in lines if EMPTY_FIELD.match(line)]
     wrong += [f"the page lacks the line {line!r}" for line in expect.get("render", []) if line not in lines]
     return wrong
+
+
+def parts(result):
+    """The parts of a result that carry their own failed gates, such as "roadmap" or "brief"."""
+    return sorted(key for key, value in result.items() if isinstance(value, dict) and isinstance(value.get("failed"), list))
 
 
 def compare(expect, status, result):
@@ -83,11 +100,14 @@ def compare(expect, status, result):
         wrong.append(f"exit status {status}, expected {expect['exit']}")
     if result is None:
         return wrong, []
-    roadmap_failed = sorted(f["gate"] for f in result["roadmap"]["failed"])
-    if roadmap_failed != sorted(expect.get("roadmap", [])):
-        wrong.append(f"roadmap gates {roadmap_failed}, expected {sorted(expect.get('roadmap', []))}")
-    failed = list(roadmap_failed)
-    for item in result["items"]:
+    failed = []
+    for part in parts(result):
+        gates = sorted(f["gate"] for f in result[part]["failed"])
+        failed += gates
+        if gates != sorted(expect.get(part, [])):
+            wrong.append(f"{part} gates {gates}, expected {sorted(expect.get(part, []))}")
+    items = result.get("items", [])
+    for item in items:
         gates = sorted(f["gate"] for f in item["failed"])
         failed += gates
         wanted = sorted(expect.get("items", {}).get(item["id"], []))
@@ -97,9 +117,9 @@ def compare(expect, status, result):
         if wanted_horizon and item["ready_for"] != wanted_horizon:
             wrong.append(f"item {item['id']} ready for {item['ready_for']}, expected {wanted_horizon}")
     unknown = set(expect.get("items", {})) | set(expect.get("ready_for", {}))
-    unknown -= {item["id"] for item in result["items"]}
+    unknown -= {item["id"] for item in items}
     if unknown:
-        wrong.append(f"the case names items that are not on the roadmap: {sorted(unknown)}")
+        wrong.append(f"the case names items that are not in the document: {sorted(unknown)}")
     if "warnings" in expect:
         warnings = sorted(w["id"] for w in result["warnings"])
         if warnings != sorted(expect["warnings"]):
@@ -109,46 +129,68 @@ def compare(expect, status, result):
     return wrong, failed
 
 
-def all_gates():
+def all_gates(script):
+    """Every gate id in the script's gate tables, the module-level lists whose names end in _GATES."""
     sys.dont_write_bytecode = True  # a cache file inside the plugin folder would ship with it
-    sys.path.insert(0, str(SCRIPT.parent))
-    import roadmap_check
+    spec = importlib.util.spec_from_file_location(script.stem, script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [gate[0] for name, table in vars(module).items() if name.endswith("_GATES") for gate in table]
 
-    return [gate[0] for gate in roadmap_check.ROADMAP_GATES + roadmap_check.ITEM_GATES]
 
-
-def main():
-    example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
-    paths = sorted(CASES.glob("*.json"))
-    if not paths:
-        print("harness: no cases found", file=sys.stderr)
-        return 1
+def run_coach(skill, folder):
+    """Runs one coach's cases. Returns (cases run, cases mismatched, gates never seen failing alone)."""
+    script = only(skill / "scripts", "*_check.py")
+    example = json.loads(only(skill / "assets", "example-*.json").read_text(encoding="utf-8"))
+    paths = sorted(folder.glob("*.json"))
     mismatches, proven = 0, set()
     for path in paths:
+        name = path.relative_to(CASES)
+        case = None
         try:
             case = json.loads(path.read_text(encoding="utf-8"))
-            roadmap = apply(copy.deepcopy(example), case.get("change", []))
-            status, result = run_check(roadmap)
+            document = apply(copy.deepcopy(example), case.get("change", []))
+            status, result = run_check(script, document)
             wrong, failed = compare(case["expect"], status, result)
-            wrong += compare_page(case["expect"], roadmap, status)
+            wrong += compare_page(script, case["expect"], document, status)
         except (KeyError, IndexError, ValueError, TypeError) as error:
             wrong, failed = [f"the case could not be run: {error!r}"], []
         if len(failed) == 1:
             proven.add(failed[0])
         if wrong:
             mismatches += 1
-            print(f"MISMATCH {path.name}: {case.get('about', '') if isinstance(case, dict) else ''}")
+            print(f"MISMATCH {name}: {case.get('about', '') if isinstance(case, dict) else ''}")
             for line in wrong:
                 print(f"    {line}")
         else:
-            print(f"ok       {path.name}")
-    unproven = [gate for gate in all_gates() if gate not in proven]
-    if unproven:
-        print(f"harness: no case shows these gates failing alone: {', '.join(unproven)}", file=sys.stderr)
-    if mismatches or unproven:
-        print(f"harness: FAILED ({mismatches} of {len(paths)} cases mismatched, {len(unproven)} gates unproven)", file=sys.stderr)
+            print(f"ok       {name}")
+    return len(paths), mismatches, [gate for gate in all_gates(script) if gate not in proven]
+
+
+def main():
+    coaches = sorted(path for path in SKILLS.iterdir() if path.is_dir())
+    folders = {path.name for path in CASES.iterdir() if path.is_dir()} if CASES.is_dir() else set()
+    problems = [f"{name} has cases but is not a coach in plugin/skills" for name in sorted(folders - {c.name for c in coaches})]
+    total = mismatches = unproven = 0
+    for skill in coaches:
+        folder = CASES / skill.name
+        if not any(folder.glob("*.json")):
+            problems.append(f"{skill.name} has no cases in {folder}")
+            continue
+        try:
+            count, wrong, never = run_coach(skill, folder)
+        except LookupError as error:
+            problems.append(f"{skill.name}: {error}")
+            continue
+        total, mismatches, unproven = total + count, mismatches + wrong, unproven + len(never)
+        if never:
+            problems.append(f"{skill.name}: no case shows these gates failing alone: {', '.join(never)}")
+    for problem in problems:
+        print(f"harness: {problem}", file=sys.stderr)
+    if mismatches or problems:
+        print(f"harness: FAILED ({mismatches} of {total} cases mismatched, {unproven} gates unproven)", file=sys.stderr)
         return 1
-    print(f"harness: {len(paths)} cases matched; every gate fires alone in at least one case")
+    print(f"harness: {total} cases matched for {len(coaches)} coach(es); every gate fires alone in at least one case")
     return 0
 
 

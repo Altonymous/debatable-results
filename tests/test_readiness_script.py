@@ -8,7 +8,7 @@ import sys
 
 import pytest
 import roadmap_check as rc
-from conftest import SCRIPT, SKILL, run
+from conftest import ROADMAP, ROADMAP_SCRIPT, run
 
 
 def test_numbers_are_numbers_and_not_text_or_booleans():
@@ -87,29 +87,29 @@ def test_a_file_that_is_not_shaped_like_a_roadmap_gets_no_verdict(bad):
 def test_the_exit_status_is_the_verdict(ready, tmp_path):
     path = tmp_path / "roadmap.json"
     path.write_text(json.dumps(ready), encoding="utf-8")
-    status, out, _err = run(sys.executable, SCRIPT, "check", path)
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path)
     assert status == 0 and "READY TO PUBLISH" in out
     ready["not_doing"] = []
     path.write_text(json.dumps(ready), encoding="utf-8")
-    status, out, _err = run(sys.executable, SCRIPT, "check", path, "--json")
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")
     assert status == 1 and [f["gate"] for f in json.loads(out)["roadmap"]["failed"]] == ["G03"]
     path.write_text("{not json", encoding="utf-8")
-    status, out, err = run(sys.executable, SCRIPT, "check", path)
+    status, out, err = run(sys.executable, ROADMAP_SCRIPT, "check", path)
     assert status == 2 and out == "" and "is not valid JSON" in err
-    status, _out, err = run(sys.executable, SCRIPT, "check", tmp_path / "absent.json")
+    status, _out, err = run(sys.executable, ROADMAP_SCRIPT, "check", tmp_path / "absent.json")
     assert status == 2 and "cannot read" in err
-    status, _out, _err = run(sys.executable, SCRIPT, "render", path)
+    status, _out, _err = run(sys.executable, ROADMAP_SCRIPT, "render", path)
     assert status == 2
 
 
 def test_the_template_holds_no_placeholder_item_and_is_a_roadmap_that_fails_its_gates(tmp_path):
-    status, out, _err = run(sys.executable, SCRIPT, "template")
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
     assert status == 0
     roadmap = json.loads(out)
     assert roadmap["items"] == []
     path = tmp_path / "roadmap.json"
     path.write_text(out, encoding="utf-8")
-    status, out, _err = run(sys.executable, SCRIPT, "check", path, "--json")
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")
     assert status == 1 and "G08" in [f["gate"] for f in json.loads(out)["roadmap"]["failed"]]
 
 
@@ -145,7 +145,7 @@ def test_blocks_written_as_text_is_named_as_text_not_as_missing(ready):
 
 
 def test_the_shipped_example_is_the_one_the_harness_starts_from():
-    status, _out, _err = run(sys.executable, SCRIPT, "check", SKILL / "assets" / "example-roadmap.json")
+    status, _out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", ROADMAP / "assets" / "example-roadmap.json")
     assert status == 0
 
 

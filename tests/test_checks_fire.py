@@ -22,7 +22,7 @@ def rules_named(stderr, prefix):
 
 
 def skill_in(copy):
-    return next((copy / "plugin" / "skills").iterdir())
+    return copy / "plugin" / "skills" / "roadmap"
 
 
 def rewrite(path, old, new):
@@ -191,17 +191,32 @@ def test_the_harness_passes_on_the_real_cases():
 def test_the_harness_fails_when_a_case_expects_the_wrong_verdict(tmp_path):
     cases = tmp_path / "cases"
     shutil.copytree(ROOT / "harness" / "cases", cases)
-    wrong = next(cases.glob("*-no-review-date.json"))
+    wrong = next(cases.glob("roadmap/*-no-review-date.json"))
     edit_json(wrong, lambda case: case["expect"].update(exit=0, roadmap=[]))
     status, out, err = run(sys.executable, ROOT / "harness" / "run", cases)
-    assert status == 1 and f"MISMATCH {wrong.name}" in out and "1 of" in err
+    assert status == 1 and f"MISMATCH roadmap/{wrong.name}" in out and "1 of" in err
+
+
+@pytest.mark.parametrize(
+    ("fault", "said"),
+    [
+        (lambda cases: shutil.rmtree(cases / "roadmap"), "harness: roadmap has no cases in"),
+        (lambda cases: shutil.copytree(cases / "roadmap", cases / "retro"), "harness: retro has cases but is not a coach in plugin/skills"),
+    ],
+)
+def test_the_harness_fails_unless_every_coach_and_only_a_coach_has_cases(fault, said, tmp_path):
+    cases = tmp_path / "cases"
+    shutil.copytree(ROOT / "harness" / "cases", cases)
+    fault(cases)
+    status, _out, err = run(sys.executable, ROOT / "harness" / "run", cases)
+    assert status == 1 and said in err
 
 
 def test_the_harness_fails_when_a_gate_is_never_seen_to_fire_alone(tmp_path):
     cases = tmp_path / "cases"
     shutil.copytree(ROOT / "harness" / "cases", cases)
     isolating = {}
-    for path in cases.glob("*.json"):
+    for path in cases.glob("roadmap/*.json"):
         expect = json.loads(path.read_text(encoding="utf-8"))["expect"]
         gates = expect.get("roadmap", []) + [gate for item in expect.get("items", {}).values() for gate in item]
         if len(gates) == 1:
@@ -319,7 +334,7 @@ def test_a_change_over_the_size_limit_is_refused_unless_a_commit_says_why(git_re
 @pytest.mark.parametrize("criteria_file", ["docs/requirements/roadmap.md", "plugin/skills/any-skill/references/readiness-gates.md"])
 def test_a_criteria_change_must_state_its_decision(criteria_file):
     body = NO_DECISION_BODY + "Requirement: R5\n"
-    status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, "harness/cases/01-ready-example.json", stdin=body)
+    status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, "harness/cases/roadmap/01-ready-example.json", stdin=body)
     assert status == 1 and rules_named(err, "pr-body") == ["P05"]
 
 
@@ -606,7 +621,7 @@ OLD_TEMPLATE_BODY = GOOD_BODY
 NEW_TEMPLATE_BODY = GOOD_BODY.replace("\n- [x] Any changed readiness rule cites its requirement.\n", "")
 GATES = "plugin/skills/roadmap/references/readiness-gates.md"
 SCRIPT = "plugin/skills/roadmap/scripts/roadmap_check.py"
-CASE = "harness/cases/05-no-review-date.json"
+CASE = "harness/cases/roadmap/05-no-review-date.json"
 CITED = GOOD_BODY.replace("(static analysis)\n", "(static analysis)\nRequirement: R5, R12\n")
 
 

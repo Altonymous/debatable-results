@@ -10,18 +10,19 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = next((ROOT / "plugin" / "skills").glob("*/SKILL.md")).parent
-SCRIPT = SKILL / "scripts" / "roadmap_check.py"
+SKILLS = ROOT / "plugin" / "skills"
+ROADMAP = SKILLS / "roadmap"
+ROADMAP_SCRIPT = ROADMAP / "scripts" / "roadmap_check.py"
 REQUIREMENTS = "\n".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / "docs" / "requirements").glob("*.md")))
 
 sys.dont_write_bytecode = True  # a cache file inside the plugin folder would ship with it
-sys.path.insert(0, str(SCRIPT.parent))
+sys.path.insert(0, str(ROADMAP_SCRIPT.parent))
 
 
 @pytest.fixture
 def ready():
     """A fresh copy of the example roadmap, which passes every gate."""
-    return copy.deepcopy(json.loads((SKILL / "assets" / "example-roadmap.json").read_text(encoding="utf-8")))
+    return copy.deepcopy(json.loads((ROADMAP / "assets" / "example-roadmap.json").read_text(encoding="utf-8")))
 
 
 @pytest.fixture

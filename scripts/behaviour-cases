@@ -32,8 +32,8 @@ PENDING = None
 # A coach whose rules the owner has not confirmed is PENDING: it needs no cases yet, and must not be given invented
 # ones. Replace PENDING with its rules once they are confirmed.
 BEHAVIOUR_RULES = {
-    "roadmap-coach": ("R4", "R17", "R26"),
-    "task-brief-coach": ("R4", "R17", "R26"),
+    "roadmap-coach": ("R4", "R17", "R26", "R35"),
+    "task-brief-coach": ("R4", "R17", "R26", "R35"),
 }
 
 PROMPT_KEYS = {

@@ -54,6 +54,7 @@ them; watch, and keep the transcript. Afterwards, ask them what they worked out 
   | R17, R25 | When the person does not know something, it becomes an open question with an owner, a due date and the items it blocks, not a guess. |
   | R4 | Every "ready" or "not ready" the coach states comes from running `roadmap_check.py`, and it never overrides the script's verdict. |
   | R26 | The person works the answers out; the coach asks rather than decides, and the person can say what they learned. |
+  | R35 | Before saving the page, the coach asks where it goes (a Markdown file, an artifact or the chat), puts the rendered page there unchanged, and keeps the roadmap file with it. |
 
 - **Pass:** the session ends in a roadmap the script has judged, with either verdict, and no requirement above was
   broken. **Fail:** any breach of a requirement above, or the person gives up before the script has run.

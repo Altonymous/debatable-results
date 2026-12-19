@@ -89,13 +89,21 @@ machine-checked.
 
 ## Finishing
 
-When the check passes, or the person wants to stop with gaps open, render the page:
+When the check passes, or the person wants to stop with gaps open, ask where the page should go before saving
+anything (R35): a Markdown file at a path they name, a Claude artifact, or shown here in the chat. Offer only what
+this environment has: with no file tools there is no file to write, and with no artifact tool there is no artifact.
+Say which is missing rather than leave it out silently. If they have no preference, write `roadmap.md` beside the
+roadmap file. Then render the page:
 
-    python scripts/roadmap_check.py render roadmap.json > roadmap.md
+    python scripts/roadmap_check.py render roadmap.json
 
-Give them the rendered page, the roadmap file so the session can be resumed, and a short note of what was cut and
-which open questions wait on whom. A page with failing gates is marked as a draft; keep the mark, and do not polish
-the text into something more confident than the file supports.
+and put its output, unchanged, where they chose. Every destination gets the same rendered text: do not retype,
+reword or reformat it, and keep the draft mark a page with failing gates carries. Never say the page was saved unless
+the file was written or the artifact published in this conversation.
+
+Keep the roadmap file with the page so the session can be resumed: beside the Markdown file, or given to them in the
+chat when the page went to an artifact or the chat. Then give a short note of what was cut and which open questions
+wait on whom.
 
 ## Things the person can say at any time
 

@@ -1,0 +1,22 @@
+name: Bug
+description: Something that behaves wrongly
+labels: [bug]
+body:
+  - type: textarea
+    id: field-1
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: field-3
+    attributes:
+      label: How to reproduce
+    validations:
+      required: true

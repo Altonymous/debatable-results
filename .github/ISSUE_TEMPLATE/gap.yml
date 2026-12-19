@@ -1,0 +1,22 @@
+name: Gap
+description: Something not enforced, not tested or deferred
+labels: [gap]
+body:
+  - type: textarea
+    id: field-1
+    attributes:
+      label: What is not enforced or tested
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: What could go wrong
+    validations:
+      required: true
+  - type: textarea
+    id: field-3
+    attributes:
+      label: Done when
+    validations:
+      required: true

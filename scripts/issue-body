@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Checks an issue description, read from stdin, against the issue forms in .github/ISSUE_TEMPLATE.
+
+Issues opened in the web interface must fill every field of a form. Issues opened with `gh issue create` skip the
+forms, so this check reads the description afterwards.
+
+Usage: scripts/issue-body < description
+Exit status: 0 it follows a form, 1 it does not.
+
+A description follows a form when every field's label is a heading (## or ###) with text under it.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+FORMS = Path(__file__).resolve().parent.parent / ".github" / "ISSUE_TEMPLATE"
+
+
+def forms():
+    found = {}
+    for path in sorted(FORMS.glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        name = re.search(r"^name: (.+)$", text, re.MULTILINE)
+        if name:
+            found[name.group(1).strip()] = re.findall(r"^      label: (.+)$", text, re.MULTILINE)
+    return found
+
+
+def sections(body):
+    body = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
+    found, heading = {}, None
+    for line in body.splitlines():
+        match = re.match(r"#{2,3} (.+)", line)
+        if match:
+            heading = match.group(1).strip()
+            found[heading] = ""
+        elif heading is not None:
+            found[heading] += line.strip()
+    return found
+
+
+def missing(body, fields):
+    found = sections(body)
+    return [field for field in fields if not found.get(field) or found[field] == "_No response_"]
+
+
+def main():
+    body = sys.stdin.read()
+    gaps = {name: missing(body, fields) for name, fields in forms().items()}
+    if any(not gap for gap in gaps.values()):
+        print("issue-body: ok")
+        return 0
+    for name, gap in gaps.items():
+        print(f"issue-body: not the {name} form; missing or empty: {', '.join(gap)}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

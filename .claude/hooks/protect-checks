@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""PreToolUse hook for Bash: asks the owner before a shell command writes to a protected check.
+
+The protected paths are the Edit(/...) ask rules in .claude/settings.json, so that file stays their one list.
+Those rules already make Edit and Write prompt, but Claude Code checks a shell redirect such as `>> scripts/check`
+against Edit deny rules only, not ask rules, so without this hook such a command runs unasked.
+
+Reads the hook's JSON from stdin. Prints a decision of "ask" when the command names a protected path and writes
+to it; prints nothing otherwise, which leaves the call to the usual rules.
+Exit status: always 0, so a broken hook never blocks work silently; a failure to parse asks instead.
+
+This catches the commands an agent writes in practice, not every program that could open a file. CODEOWNERS and
+the pull request review are the layers behind it.
+"""
+
+import json
+import re
+import shlex
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+SETTINGS = ROOT / ".claude" / "settings.json"
+
+WRITERS = {"tee", "mv", "cp", "rm", "rmdir", "chmod", "chown", "ln", "truncate", "dd", "install", "touch", "patch", "unlink", "shred"}
+GIT_WRITERS = {"checkout", "restore", "rm", "mv", "apply", "am", "stash", "reset"}
+INLINE_CODE = {"python", "python3", "node", "perl", "ruby", "bash", "sh", "zsh"}
+REDIRECT = re.compile(r"(?<![<&0-9])\d*>{1,2}\|?\s*([^\s;&|]+)")
+
+
+def protected():
+    rules = json.loads(SETTINGS.read_text(encoding="utf-8")).get("permissions", {}).get("ask", [])
+    paths = []
+    for rule in rules:
+        match = re.fullmatch(r"Edit\(/(.+?)\)", rule)
+        if match:
+            paths.append(match.group(1).removesuffix("**"))
+    return paths
+
+
+def relative(token, cwd):
+    token = token.strip("\"'")
+    path = Path(token) if token.startswith("/") else Path(cwd) / token
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return None
+
+
+def hits(path, paths):
+    return path is not None and any(path == p.rstrip("/") or (p.endswith("/") and path.startswith(p)) for p in paths)
+
+
+def writes(words):
+    for index, word in enumerate(words):
+        name = word.rsplit("/", 1)[-1]
+        rest = words[index + 1 :]
+        if name in WRITERS:
+            return True
+        if name in {"sed", "perl"} and any(w.startswith("-i") or w.startswith("--in-place") for w in rest):
+            return True
+        if name in INLINE_CODE and any(w in {"-c", "-e"} for w in rest):
+            return True
+        if name == "git" and any(w in GIT_WRITERS for w in rest):
+            return True
+        if name == "ruff" and (("format" in rest and "--check" not in rest) or "--fix" in rest):
+            return True
+    return False
+
+
+def reason(command, cwd, paths):
+    for target in REDIRECT.findall(command):
+        if hits(relative(target, cwd), paths):
+            return f"redirects into {target}"
+    try:
+        words = shlex.split(command, comments=True)
+    except ValueError:
+        words = command.split()
+    named = [w for w in words if hits(relative(w, cwd), paths)] or ([cwd] if hits(relative(".", cwd), paths) else [])
+    # Inline code names a path inside a string, so match it as text; anchored so plugin/skills/*/scripts/ is not scripts/.
+    inline = [after for before, after in zip(words, words[1:], strict=False) if before in {"-c", "-e"}]
+    named += [p for p in paths for code in inline if re.search(rf"(?<![\w/.-])(\./)?{re.escape(p.rstrip('/'))}", code)]
+    if named and writes(words):
+        return f"writes to {named[0]}"
+    return None
+
+
+def main():
+    try:
+        call = json.load(sys.stdin)
+        command = call.get("tool_input", {}).get("command", "")
+        why = reason(command, call.get("cwd") or str(ROOT), protected())
+    except (OSError, ValueError, AttributeError) as error:
+        why = f"could not check the command ({error})"
+    if why:
+        message = f"protect-checks: this command {why}, a protected check. The owner approves each change to a check."
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": message}}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

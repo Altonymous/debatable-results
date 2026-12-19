@@ -20,3 +20,5 @@ not repeated here: its error message says what to do.
   unverified in behaviour until they are, so a pull request that makes one says so.
 - Before calling work done, read the files in `plugin/` that `scripts/install-unit` lists. It checks their kinds, not
   what they say, and they are all an installer receives.
+- A sub-session that needs a check changed waits at the owner's permission prompt, or stops and reports the change it
+  needs, since only the owner can approve an edit to a check.

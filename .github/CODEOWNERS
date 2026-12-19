@@ -1,0 +1,10 @@
+# The checks and what protects them. A pull request touching these needs the owner's review once main requires
+# code-owner review (#15). The same paths are Claude Code ask rules in .claude/settings.json.
+/scripts/ @Altonymous
+/.githooks/ @Altonymous
+/.github/workflows/ @Altonymous
+/.github/CODEOWNERS @Altonymous
+/tests/test_checks_fire.py @Altonymous
+/tests/test_protect_checks.py @Altonymous
+/.claude/settings.json @Altonymous
+/.claude/hooks/ @Altonymous

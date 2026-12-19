@@ -9,28 +9,56 @@ Exit status: 0 the settings hold, 1 one has drifted, 2 they could not be read.
 """
 
 import json
+import os
 import subprocess
 import sys
 
 WANTED = {
-    "allow_squash_merge": True,
-    "allow_merge_commit": False,
-    "allow_rebase_merge": False,
-    "delete_branch_on_merge": True,
-    "squash_merge_commit_title": "PR_TITLE",
-    "squash_merge_commit_message": "PR_BODY",
+    "squashMergeAllowed": True,
+    "mergeCommitAllowed": False,
+    "rebaseMergeAllowed": False,
+    "deleteBranchOnMerge": True,
+    "squashMergeCommitTitle": "PR_TITLE",
+    "squashMergeCommitMessage": "PR_BODY",
 }
+
+# GraphQL, not REST: the REST repository endpoint hides merge settings from any token without Contents write, while
+# GraphQL shows them to a token that can only read the repository, so the scheduled run never holds one that can push.
+QUERY = "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { " + " ".join(WANTED) + " } }"
+
+TOKEN_HELP = (
+    "create a fine-grained personal access token for this repository only, with no permissions beyond the read-only "
+    "Metadata it always has, and save it as the repository secret REPO_SETTINGS_TOKEN"
+)
+
+
+def read_settings(repo):
+    owner, _, name = repo.partition("/")
+    done = subprocess.run(
+        ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"owner={owner}", "-f", f"name={name}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        return {}
+    try:
+        return (json.loads(done.stdout).get("data") or {}).get("repository") or {}
+    except json.JSONDecodeError:
+        return {}
 
 
 def main(argv):
-    if len(argv) != 2:
+    if len(argv) != 2 or "/" not in argv[1]:
         print("usage: scripts/repo-settings <owner/repo>", file=sys.stderr)
         return 2
-    done = subprocess.run(["gh", "api", f"repos/{argv[1]}"], capture_output=True, text=True, check=False)
-    actual = json.loads(done.stdout) if done.returncode == 0 else {}
-    unread = sorted(key for key in WANTED if key not in actual)
+    if os.environ.get("GITHUB_ACTIONS") == "true" and not os.environ.get("GH_TOKEN"):
+        print(f"repo-settings: the REPO_SETTINGS_TOKEN secret is not set; {TOKEN_HELP}", file=sys.stderr)
+        return 2
+    actual = read_settings(argv[1])
+    unread = sorted(key for key in WANTED if actual.get(key) is None)
     if unread:
-        print(f"repo-settings: could not read {', '.join(unread)}; the token needs to see the repository's settings", file=sys.stderr)
+        print(f"repo-settings: could not read {', '.join(unread)}; if the token is missing or expired, {TOKEN_HELP}", file=sys.stderr)
         return 2
     drifted = [f"{key} is {actual[key]!r}, wanted {value!r}" for key, value in WANTED.items() if actual[key] != value]
     for line in drifted:

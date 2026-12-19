@@ -12,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = next((ROOT / "plugin" / "skills").glob("*/SKILL.md")).parent
 SCRIPT = SKILL / "scripts" / "roadmap_check.py"
+REQUIREMENTS = "\n".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / "docs" / "requirements").glob("*.md")))
 
 sys.dont_write_bytecode = True  # a cache file inside the plugin folder would ship with it
 sys.path.insert(0, str(SCRIPT.parent))

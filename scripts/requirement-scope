@@ -5,7 +5,7 @@ Usage: scripts/requirement-scope [repository-root]
 Exit status: 0 every rule holds, 1 a rule is broken, 2 there is nothing to check.
 
 The requirements live in docs/requirements/: plugin.md for every coach, <name>.md for the coach in
-plugin/skills/<name>-coach/. A coach's citations are the R-numbers in its scripts/*_check.py and its
+plugin/skills/<name>/. A coach's citations are the R-numbers in its scripts/*_check.py and its
 references/readiness-gates.md.
 
 Rules (each failure line starts with the rule's id):
@@ -27,7 +27,7 @@ INDEX = "README.md"
 
 
 def scope_file(skill):
-    return skill.name.removesuffix("-coach") + ".md"
+    return skill.name + ".md"
 
 
 def cited(skill):

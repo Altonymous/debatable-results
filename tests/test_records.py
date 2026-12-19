@@ -4,12 +4,11 @@ import re
 import sys
 
 import pytest
-from conftest import ROOT, run
+from conftest import REQUIREMENTS, ROOT, run
 
 
 def test_requirement_numbers_run_from_r1_without_gaps_or_repeats():
-    text = (ROOT / "docs" / "requirements" / "README.md").read_text(encoding="utf-8")
-    numbers = [int(n) for n in re.findall(r"^## R(\d+)$", text, re.MULTILINE)]
+    numbers = sorted(int(n) for n in re.findall(r"^## R(\d+)$", REQUIREMENTS, re.MULTILINE))
     assert numbers == list(range(1, len(numbers) + 1))
 
 

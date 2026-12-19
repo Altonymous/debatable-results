@@ -7,10 +7,9 @@ it. These tests are what make that cover the script too: its gates and threshold
 import re
 
 import roadmap_check as rc
-from conftest import ROOT, SKILL
+from conftest import REQUIREMENTS, SKILL
 
 PAGE = (SKILL / "references" / "readiness-gates.md").read_text(encoding="utf-8")
-REQUIREMENTS = (ROOT / "docs" / "requirements" / "README.md").read_text(encoding="utf-8")
 
 
 def rows(section):

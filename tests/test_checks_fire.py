@@ -84,6 +84,50 @@ def test_every_structure_rule_in_the_script_has_a_fault_that_proves_it():
     assert listed == sorted(STRUCTURE_FAULTS)
 
 
+# ---- requirement-scope ---------------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def scope_copy(repo_copy):
+    shutil.copytree(ROOT / "docs" / "requirements", repo_copy / "docs" / "requirements")
+    return repo_copy
+
+
+def append(path, text):
+    path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
+
+
+SCOPE_FAULTS = {
+    "C01": lambda repo: append(repo / "docs" / "requirements" / "plugin.md", "\n## R5\n\nTwice.\n"),
+    "C02": lambda repo: append(repo / "docs" / "requirements" / "README.md", "\n## R999\n\nNo scope.\n"),
+    "C03": lambda repo: (repo / "plugin" / "skills" / "retro-coach").mkdir(),
+    "C04": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R999"'),
+    "C05": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R19"'),
+}
+
+
+def test_the_real_citations_are_in_scope():
+    status, out, _err = run(sys.executable, ROOT / "scripts" / "requirement-scope")
+    assert status == 0 and "every citation in scope" in out
+
+
+@pytest.mark.parametrize("rule", sorted(SCOPE_FAULTS))
+def test_each_scope_rule_fires_alone_on_its_own_fault(rule, scope_copy):
+    SCOPE_FAULTS[rule](scope_copy)
+    status, _out, err = run(sys.executable, ROOT / "scripts" / "requirement-scope", scope_copy)
+    assert status == 1 and rules_named(err, "requirement-scope") == [rule]
+
+
+def test_every_scope_rule_in_the_script_has_a_fault_that_proves_it():
+    listed = re.findall(r"^  (C\d\d)  ", (ROOT / "scripts" / "requirement-scope").read_text(encoding="utf-8"), re.MULTILINE)
+    assert listed == sorted(SCOPE_FAULTS)
+
+
+def test_the_scope_check_has_nothing_to_check_without_requirements(tmp_path):
+    status, _out, err = run(sys.executable, ROOT / "scripts" / "requirement-scope", tmp_path)
+    assert status == 2 and "no requirements found" in err
+
+
 # ---- install-unit --------------------------------------------------------------------------------------------------
 
 
@@ -272,7 +316,7 @@ def test_a_change_over_the_size_limit_is_refused_unless_a_commit_says_why(git_re
     assert status == 0
 
 
-@pytest.mark.parametrize("criteria_file", ["docs/requirements/README.md", "plugin/skills/any-skill/references/readiness-gates.md"])
+@pytest.mark.parametrize("criteria_file", ["docs/requirements/roadmap.md", "plugin/skills/any-skill/references/readiness-gates.md"])
 def test_a_criteria_change_must_state_its_decision(criteria_file):
     body = NO_DECISION_BODY + "Requirement: R5\n"
     status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, "harness/cases/01-ready-example.json", stdin=body)
@@ -566,7 +610,7 @@ def test_a_change_to_no_readiness_rule_needs_no_box_and_no_citation(body):
 
 @pytest.mark.parametrize(
     ("body", "changed"),
-    [(CITED, [SCRIPT, "scripts/pr-body", CASE]), (CITED, [GATES, "scripts/pr-body", CASE]), (CITED, ["docs/requirements/README.md", "scripts/pr-body"])],
+    [(CITED, [SCRIPT, "scripts/pr-body", CASE]), (CITED, [GATES, "scripts/pr-body", CASE]), (CITED, ["docs/requirements/roadmap.md", "scripts/pr-body"])],
 )
 def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(body, changed):
     status, out, _err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
@@ -577,7 +621,7 @@ def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(bod
     ("body", "changed", "rule"),
     [
         (GOOD_BODY, [SCRIPT, "scripts/pr-body", CASE], "P08"),
-        (GOOD_BODY, ["docs/requirements/README.md", "scripts/pr-body"], "P08"),
+        (GOOD_BODY, ["docs/requirements/roadmap.md", "scripts/pr-body"], "P08"),
         (CITED.replace("R12", "R999"), [GATES, "scripts/pr-body", CASE], "P08"),
         (CITED, [SCRIPT, "scripts/pr-body"], "P09"),
         (CITED, [GATES, "scripts/pr-body"], "P09"),
@@ -586,3 +630,10 @@ def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(bod
 def test_a_readiness_change_must_cite_a_real_requirement_and_change_a_case(body, changed, rule):
     status, _out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
     assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+@pytest.mark.parametrize("number", ["R1", "R5", "R19"])
+def test_a_citation_is_found_in_whichever_scoped_file_holds_it(number):
+    body = GOOD_BODY.replace("(static analysis)\n", f"(static analysis)\nRequirement: {number}\n")
+    status, _out, err = run(ROOT / "scripts" / "pr-body", "docs/requirements/plugin.md", "scripts/pr-body", stdin=body)
+    assert status == 0, err

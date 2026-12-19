@@ -1,0 +1,16 @@
+{
+  "about": "A question blocking a Now item must be due before the item's earliest date.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.due",
+      "2027-03-01"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G07"
+    ]
+  }
+}

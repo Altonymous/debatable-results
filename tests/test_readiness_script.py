@@ -55,7 +55,7 @@ def test_the_bar_for_now_includes_everything_next_asks_except_how_the_timeline_i
 
 def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
     result = rc.check(ready)
-    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 6 + 9 + 9 + 5 + 3
+    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 7 + 9 + 9 + 5 + 3
     assert "READY TO PUBLISH" in rc.report(result) and "NOT READY" not in rc.report(result)
 
 

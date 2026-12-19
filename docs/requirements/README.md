@@ -130,6 +130,10 @@ evidence or estimate. When the person does not know, the gap is recorded as an o
 
 An unknown is accepted into the roadmap file but never past a gate: the field stays empty and its gate fails. The
 unknown is recorded as an open question with a named owner, a due date, and the items it blocks, so that someone can
-chase it and the roadmap can say what each item is waiting on.
+chase it and the roadmap can say what each item is waiting on. The answer has to be due before the blocked work needs
+it, and a gap that no open question covers is reported.
 
 - Status: confirmed (owner, 2026-12-19)
+- Pass condition, proposed: a question is due on or before a Now item's earliest or hard date, the first day of a Next
+  item's quarter, or the goal's deadline when it blocks the roadmap. A gap with no open question draws a warning, not a
+  second failure, because the gate that found the gap already blocks.

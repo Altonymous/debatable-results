@@ -1,0 +1,23 @@
+{
+  "about": "A question blocking the roadmap must be due by the goal's deadline.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "roadmap"
+      ]
+    ],
+    [
+      "set",
+      "open_questions.0.due",
+      "2027-04-15"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G07"
+    ]
+  }
+}

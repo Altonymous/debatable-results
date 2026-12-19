@@ -1,0 +1,27 @@
+{
+  "about": "The same gap is quiet once an open question blocks the item.",
+  "change": [
+    [
+      "set",
+      "items.1.evidence",
+      []
+    ],
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "A",
+        "B"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "B": [
+        "G18"
+      ]
+    },
+    "warnings": []
+  }
+}

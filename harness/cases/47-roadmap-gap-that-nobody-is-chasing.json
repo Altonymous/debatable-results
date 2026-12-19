@@ -1,0 +1,18 @@
+{
+  "about": "A roadmap-level gap with no question blocking 'roadmap' draws W04.",
+  "change": [
+    [
+      "del",
+      "goal.metric.baseline"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G01"
+    ],
+    "warnings": [
+      "W04"
+    ]
+  }
+}

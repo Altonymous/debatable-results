@@ -1,0 +1,23 @@
+{
+  "about": "A question blocking a Next item must be due before its quarter starts.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "C"
+      ]
+    ],
+    [
+      "set",
+      "open_questions.0.due",
+      "2027-05-01"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G07"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "about": "An item with a gap and no open question blocking it draws W04.",
+  "change": [
+    [
+      "set",
+      "items.1.evidence",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "B": [
+        "G18"
+      ]
+    },
+    "warnings": [
+      "W04"
+    ]
+  }
+}

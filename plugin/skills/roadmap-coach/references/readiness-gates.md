@@ -14,7 +14,7 @@ These apply once, to the whole roadmap.
 | G03 | At least one thing is listed as not being done, each with a reason | "What did you decide not to do this period, and why?" |
 | G04 | The upper size estimates of all Now items add up to no more than capacity minus the buffer, in the same unit | "How many person-weeks does the team have, and how much goes to unplanned work?" |
 | G05 | Every dependency is on the roadmap, none loop, and no item depends on one in a later horizon | "Can this start before that one is done?" |
-| G06 | Every open question has a named owner | "Who will find that out?" |
+| G06 | Every open question has a named owner, a due date, and the items it blocks (or `roadmap` for the whole) | "Who will find that out, by when, and what is waiting on it?" |
 
 ## Item gates
 

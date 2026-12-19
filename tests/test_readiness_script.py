@@ -116,3 +116,14 @@ def test_the_empty_template_is_a_roadmap_that_fails_its_gates_rather_than_a_brok
 def test_the_shipped_example_is_the_one_the_harness_starts_from():
     status, _out, _err = run(sys.executable, SCRIPT, "check", SKILL / "assets" / "example-roadmap.json")
     assert status == 0
+
+
+def test_an_item_shows_who_it_is_waiting_on_and_by_when(ready):
+    wait = "Security lead, by 2027-01-22: Will the security review accept sign-in links for enterprise accounts?"
+    result = rc.check(ready)
+    assert result["items"][0]["waiting_on"] == [wait] and result["items"][1]["waiting_on"] == [] and result["waiting_on"] == []
+    assert f"Waiting on\n  Item A: {wait}" in rc.report(result)
+    page = rc.render(ready)
+    assert f"- **Waiting on:** {wait}" in page and "(owner: Security lead, due: 2027-01-22, blocks: A)" in page
+    ready["open_questions"][0]["blocks"] = ["roadmap"]
+    assert rc.check(ready)["waiting_on"] == [wait] and f"  Roadmap: {wait}" in rc.report(rc.check(ready))

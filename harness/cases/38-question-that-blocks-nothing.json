@@ -1,0 +1,16 @@
+{
+  "about": "An open question has to say what is waiting on it.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocks",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G06"
+    ]
+  }
+}

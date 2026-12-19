@@ -55,11 +55,11 @@ Work in this order, because each step is the input to the next:
    bar for each is in `references/readiness-gates.md`. Later needs little; Now needs everything.
 5. **Sizing, for Now items.** The estimate must come from engineering. If the person is not the engineer who would
    build it, do not accept their guess and do not offer your own. Record the item as unsized, add an open question
-   with the engineering lead as owner, and move on. This is the gate product teams most often skip, and it is the one
+   that blocks it, with the engineering lead as owner and a due date, and move on. This is the gate product teams most often skip, and it is the one
    engineers judge the roadmap by.
 6. **Capacity.** How much engineering time exists in the period, in the same unit as the sizes, and how much is held
    back for unplanned work.
-7. **What is cut, who owns the roadmap, when it is next reviewed, and open questions with an owner each.**
+7. **What is cut, who owns the roadmap, when it is next reviewed, and each open question's owner and due date.**
 
 ### Accepting an answer
 
@@ -73,7 +73,9 @@ Be strict, and be kind about it. An answer is accepted when it would survive a s
   they are, or the outside commitment that fixes the date.
 
 When an answer falls short, do not rewrite it for them. Say what is missing in one sentence and ask a narrower
-question. If they do not know, that is a real answer: leave the field empty and record an open question with an owner.
+question. If they do not know, that is a real answer: leave the field empty and record an open question. An open
+question is only useful if someone can chase it, so ask who will find out, by what date, and note which item is
+waiting on it. The check and the rendered page then show each item with who it is waiting on.
 Do not flatter weak answers, and do not credit the person with something they did not say.
 
 A person may say "I don't have that yet" many times. That is the tool working. The honest result is then a short Now

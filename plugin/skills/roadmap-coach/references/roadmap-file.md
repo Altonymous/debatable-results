@@ -15,7 +15,7 @@ the check reports the gap.
 | `capacity` | `available` (number), `unit` (for example `person-weeks`), `buffer_pct` (percent held for unplanned work) |
 | `items` | The list of items, at least one |
 | `not_doing` | List of `{ "item", "reason" }` |
-| `open_questions` | List of `{ "question", "owner" }` |
+| `open_questions` | List of `{ "question", "owner", "due", "blocks" }`: `due` is `YYYY-MM-DD`; `blocks` lists the item ids waiting on the answer, or `"roadmap"` for the whole |
 
 A **metric**, for the goal and for each Now item, is `{ "name", "baseline", "target", "unit", "measured_by" }`.
 `baseline` and `target` are numbers, not text: write `41`, not `"41%"`, and put `%` in `unit`.

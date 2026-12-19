@@ -171,7 +171,11 @@
   "open_questions": [
     {
       "question": "Will the security review accept sign-in links for enterprise accounts?",
-      "owner": "Security lead"
+      "owner": "Security lead",
+      "due": "2027-01-22",
+      "blocks": [
+        "A"
+      ]
     }
   ]
 }

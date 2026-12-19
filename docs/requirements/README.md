@@ -102,7 +102,7 @@ The roadmap has an owner and a review date.
 
 ## R14
 
-The roadmap says what is not being done and why, and every open question has a named owner.
+The roadmap says what is not being done and why.
 
 - Status: proposed
 
@@ -174,3 +174,11 @@ A PRD is judged on its readiness for engineering: it has an owner, a named engin
 every open question and risk has a named owner.
 
 - Status: proposed
+
+## R25
+
+An unknown is accepted into the roadmap file but never past a gate: the field stays empty and its gate fails. The
+unknown is recorded as an open question with a named owner, a due date, and the items it blocks, so that someone can
+chase it and the roadmap can say what each item is waiting on.
+
+- Status: confirmed (owner, 2026-12-19)

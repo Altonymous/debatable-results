@@ -13,7 +13,7 @@ until there is a measurable goal and each item is written as a problem with a su
 timeline. Its script decides whether each item is ready for Now, Next or Later and whether the roadmap is ready to
 publish.
 
-**PRD coach** (next). See `docs/roadmap.md` for the order of the others.
+**PRD coach** (next). The others are open issues labelled `later`.
 
 ## Who does what
 
@@ -33,7 +33,7 @@ In short, once the repository is public:
 - **For an organization:** an owner lists this repository in the organization's own marketplace as a `git-subdir`
   source with the path `plugin`, or uploads a zip of the `plugin/` folder.
 
-None of these routes has been exercised end to end yet. See `docs/roadmap.md`.
+None of these routes has been exercised end to end yet (#11).
 
 ## Use
 
@@ -49,7 +49,7 @@ Exit status 0 means ready to publish, 1 means gates fail, 2 means the file is no
     pip install -r requirements-dev.txt
     scripts/check
 
-`CLAUDE.md` has the map and the rules. `docs/roadmap.md` says what is done and what is not.
+`CLAUDE.md` has the map and the rules. Open work and known gaps are GitHub issues.
 
 ## Acknowledgement
 

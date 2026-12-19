@@ -7,8 +7,8 @@ document an agent can build from. A bundled script per coach decides whether tha
 The name appears only here, in the README, in the skill's and plugin's display names, and in the repository name. Keep
 it out of script, variable and file names so renaming is cheap.
 
-Start a session by reading `docs/roadmap.md`, `docs/decisions/` and this file. State lives in the repository, not in a
-chat.
+Start a session by reading `docs/decisions/` and this file, and by running `gh issue list` for what is open. State lives
+in the repository and its issues, not in a chat.
 
 ## Where things are
 
@@ -18,8 +18,8 @@ chat.
 - `harness/cases/` roadmaps with their expected verdicts. `harness/run` runs them all.
 - `harness/behaviour/` cases for model behaviour. Not run by any check; see `scripts/behaviour`.
 - `tests/` unit tests for the readiness script and for the project's own checks.
-- `docs/decisions/` numbered decision records. `docs/requirements/` numbered product rules. `docs/roadmap.md` done,
-  known gaps, next.
+- `docs/decisions/` numbered decision records. `docs/requirements/` numbered product rules. Open work, known gaps
+  and what comes next are GitHub issues (decision 0009).
 - `scripts/` `check`, `skill-structure`, `install-unit`, `private-scan`, `pr-rules`, `behaviour`.
 
 ## Rules that are enforced, not suggested
@@ -32,8 +32,8 @@ chat.
   (`scripts/install-unit`).
 - Bundled scripts use the standard library only and never the network.
 - No private details in files or commit messages (`scripts/private-scan`, before every commit and in CI).
-- Main changes only through a pull request whose checks have passed. One concern per pull request, at most 400 changed
-  lines unless a commit says why.
+- Main changes only through a pull request whose checks have passed, squash-merged. One concern per pull request, at
+  most 400 changed lines unless a commit says why.
 
 ## Rules that need judgement
 
@@ -41,7 +41,8 @@ chat.
   small.
 - A product rule exists only if it is a numbered requirement the owner confirmed. Add anything else as proposed and
   ask.
-- Anything not enforced, not tested or deferred goes under "Known gaps" in the roadmap.
+- Anything not enforced, not tested or deferred gets an issue labelled `gap`. A pull request that finishes an issue
+  says "Closes #n".
 - Read exit statuses. Never judge a check by its last line of output.
 
 ## Commands

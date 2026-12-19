@@ -19,6 +19,15 @@ Read `CLAUDE.md`, `docs/roadmap.md` and `docs/decisions/` first. This file adds 
 The private-terms file must exist and hold at least one term, or the pre-commit and commit-msg hooks refuse every
 commit (the scan fails closed, exit status 2). Use your real private terms. Never commit that file or its contents.
 
+Choose the terms with care, because of how `scripts/private-scan` matches:
+
+- Each line is an extended regular expression, matched without regard to case, anywhere in a line. A short term
+  matches inside longer words and will refuse every commit; a term with characters such as `+`, `(` or `[` can break
+  the pattern. Use distinctive whole strings and escape punctuation.
+- The repository owner's GitHub handle is in tracked files on purpose (the two plugin manifests, the README and this
+  file). Do not put that handle in the list, or the scan fails on main.
+- After setting the secret, the earlier runs do not re-run by themselves. Re-run the failed jobs or push a commit.
+
 Tested with Python 3.13 locally and 3.12 in continuous integration, `ruff` 0.16.9 and `pytest` 9.1.1.
 
 ## What exists
@@ -36,7 +45,8 @@ Tested with Python 3.13 locally and 3.12 in continuous integration, `ruff` 0.16.
 
 ## Branches and pull requests
 
-Main holds one commit, the skeleton. Everything since is in four open pull requests. None is merged.
+Main holds one commit, the skeleton. Everything since is in four open pull requests, plus a fifth (`docs/handoff`)
+that adds this file. None is merged.
 
 | PR | Branch | Base | What it does |
 |---|---|---|---|
@@ -56,8 +66,10 @@ On every pull request, and on main, six jobs pass and `privacy` fails. It fails 
 ### Merge order, once the secret is set and the checks are green
 
 1. PR 1.
-2. PR 2. It also edits `docs/roadmap.md`, so rebase it onto main after PR 1 and resolve the "Known gaps" and "Next"
-   sections by keeping both sets of entries.
+2. PR 2. It also edits `docs/roadmap.md`, so after PR 1 merges, merge main into its branch and resolve the "Known
+   gaps" and "Next" sections by keeping both sets of entries. Merge, do not rebase: a rebased branch needs a force
+   push, and `.claude/settings.json` denies force pushes. Do this only after PR 1 is in; before then there is nothing
+   to resolve against.
 3. PR 3.
 4. PR 4: change its base to main after PR 3 merges, then merge.
 
@@ -91,7 +103,10 @@ and R25 in PR 3, 0007 in PR 4.
   `plugin/` that is not an allowed kind. This needs the secret first. The same faults are proven locally by
   `tests/test_checks_fire.py`.
 - **The behaviour cases have never been run.** `harness/behaviour/` holds four cases and `scripts/behaviour` is
-  written to run them with `claude plugin eval`. They are billed model runs. The script itself is untested. Until they
+  written to run them with `claude plugin eval` (Claude Code 2.1.269 or later). Each case runs with and without the
+  skill, so four cases are eight billed model runs. The script itself is untested, including its `--scaffold` flag and
+  the way it copies the cases into a temporary folder, so expect to fix it on first use. Run it from the tip of PR 4,
+  whose case files match the newest gates. Until they
   run, nothing shows that the model asks one question at a time, refuses to invent a number, or leaves the verdict to
   the script.
 - **No install has been tried** by any of the three routes in decision 0003.

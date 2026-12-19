@@ -20,8 +20,8 @@ in the repository and its issues, not in a chat.
 - `tests/` unit tests for the readiness script and for the project's own checks.
 - `docs/decisions/` numbered decision records. `docs/requirements/` numbered product rules. Open work, known gaps
   and what comes next are GitHub issues (decision 0009).
-- `scripts/` `check`, `skill-structure`, `install-unit`, `private-scan`, `pr-rules`, `pr-label`, `pr-body`, `release-check`,
-  `behaviour`.
+- `scripts/` `check`, `skill-structure`, `install-unit`, `private-scan`, `pr-rules`, `pr-label`, `pr-body`,
+  `release-check`, `behaviour`.
 
 ## Rules that are enforced, not suggested
 

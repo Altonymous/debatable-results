@@ -368,8 +368,9 @@ def test_a_pull_request_description_must_follow_the_template(body, rule):
     assert status == 1 and rules_named(err, "pr-body") == [rule]
 
 
-def test_no_issue_is_an_accepted_answer_to_which_issue_it_closes():
-    status, _out, _err = run(ROOT / "scripts" / "pr-body", stdin=GOOD_BODY.replace("Closes #37", "No issue: a typo."))
+@pytest.mark.parametrize("answer", ["No issue: a typo.", "Part of #37"])
+def test_part_of_an_issue_or_no_issue_are_accepted_answers(answer):
+    status, _out, _err = run(ROOT / "scripts" / "pr-body", stdin=GOOD_BODY.replace("Closes #37", answer))
     assert status == 0
 
 

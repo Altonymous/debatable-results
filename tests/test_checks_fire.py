@@ -474,26 +474,57 @@ def test_the_text_sweep_fails_closed_when_the_api_fails(tmp_path):
 
 # ---- repo-settings, against a fake gh ------------------------------------------------------------------------------
 
-GOOD_SETTINGS = {"allow_squash_merge": True, "allow_merge_commit": False, "allow_rebase_merge": False, "delete_branch_on_merge": True,
-                 "squash_merge_commit_title": "PR_TITLE", "squash_merge_commit_message": "PR_BODY"}  # fmt: skip
+GOOD_SETTINGS = {"squashMergeAllowed": True, "mergeCommitAllowed": False, "rebaseMergeAllowed": False, "deleteBranchOnMerge": True,
+                 "squashMergeCommitTitle": "PR_TITLE", "squashMergeCommitMessage": "PR_BODY"}  # fmt: skip
 
 
-def settings_gh(tmp_path, settings):
+def settings_gh(tmp_path, settings, **env):
+    """A gh that answers the GraphQL query only, so the check cannot pass by reading the REST endpoint instead."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    (bin_dir / "gh").write_text(f"#!/usr/bin/env python3\nprint({json.dumps(json.dumps(settings))})\n", encoding="utf-8")
+    answer = json.dumps({"data": {"repository": settings}})
+    script = f"import sys\nif sys.argv[1:3] != ['api', 'graphql']:\n    sys.exit(1)\nprint({answer!r})\n"
+    (bin_dir / "gh").write_text(f"#!/usr/bin/env python3\n{script}", encoding="utf-8")
     (bin_dir / "gh").chmod(0o755)
-    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    base = {key: value for key, value in os.environ.items() if key not in ("GITHUB_ACTIONS", "GH_TOKEN")}
+    return {**base, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", **env}
 
 
 @pytest.mark.parametrize(
     ("change", "status"),
-    [({}, 0), ({"allow_merge_commit": True}, 1), ({"squash_merge_commit_title": "COMMIT_OR_PR_TITLE"}, 1), ({"allow_squash_merge": None}, 2)],
+    [
+        ({}, 0),
+        ({"mergeCommitAllowed": True}, 1),
+        ({"rebaseMergeAllowed": True}, 1),
+        ({"deleteBranchOnMerge": False}, 1),
+        ({"squashMergeCommitTitle": "COMMIT_OR_PR_TITLE"}, 1),
+        ({"squashMergeCommitMessage": "BLANK"}, 1),
+        ({"squashMergeAllowed": None}, 2),
+    ],
 )
 def test_the_merge_settings_check_catches_drift_and_fails_closed(tmp_path, change, status):
     settings = {key: value for key, value in {**GOOD_SETTINGS, **change}.items() if value is not None}
     actual, _out, _err = run(ROOT / "scripts" / "repo-settings", "o/r", env=settings_gh(tmp_path, settings))
     assert actual == status
+
+
+def test_hidden_merge_settings_fail_closed_rather_than_pass(tmp_path):
+    hidden = dict.fromkeys(GOOD_SETTINGS)
+    status, _out, err = run(ROOT / "scripts" / "repo-settings", "o/r", env=settings_gh(tmp_path, hidden))
+    assert status == 2 and "REPO_SETTINGS_TOKEN" in err
+
+
+def test_in_ci_a_missing_token_secret_fails_closed_and_says_what_to_create(tmp_path):
+    env = settings_gh(tmp_path, GOOD_SETTINGS, GITHUB_ACTIONS="true", GH_TOKEN="")
+    status, out, err = run(ROOT / "scripts" / "repo-settings", "o/r", env=env)
+    assert status == 2 and out == ""
+    assert "REPO_SETTINGS_TOKEN secret is not set" in err and "fine-grained personal access token" in err
+
+
+def test_in_ci_the_settings_check_reads_with_the_token_secret():
+    workflow = (ROOT / ".github" / "workflows" / "repo-settings.yml").read_text(encoding="utf-8")
+    assert "GH_TOKEN: ${{ secrets.REPO_SETTINGS_TOKEN }}" in workflow
+    assert "github.token" not in workflow
 
 
 @pytest.mark.parametrize(

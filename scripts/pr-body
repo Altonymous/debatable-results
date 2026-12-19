@@ -9,11 +9,14 @@ Rules (each failure line starts with the rule's id):
   P01  every heading of the template is present, in the template's order
   P02  every section has text of its own, beyond the template's comments
   P03  the description says which issue it closes ("Closes #12", "Part of #12"), or says "No issue"
-  P04  every checkbox under Decisions is ticked
+  P04  retired; a box ticked on every pull request proved nothing, so P08 and P09 check the same thing from the files
   P05  when a changed file is a criterion, script, hook or workflow, Decisions states the decision and an
        "Enforced by: <file> (<layer>)" line names a changed file and a Poteto Pyramid layer
   P06  a decision enforced only by prose or human review, the costliest layers, says "Why not lower:"
   P07  no HTML comment is left outside code, since a squash merge copies the description into git history
+  P08  when a changed file holds a readiness rule (a skill's scripts, its gates page, the requirements), Decisions has
+       a "Requirement: R<n>[, R<n>]" line and every number it cites exists in a file in docs/requirements/
+  P09  when a changed file decides a verdict (a skill's scripts or its gates page), a harness case is changed or added
 """
 
 import re
@@ -24,7 +27,14 @@ LAYERS = ("codebase", "static analysis", "verification", "prose", "human review"
 COSTLY = {"prose", "human review"}
 GUARDED = re.compile(r"^(docs/requirements/|plugin/skills/[^/]+/(scripts/|references/readiness-gates\.md$)|scripts/|\.githooks/|\.github/workflows/)")
 
-TEMPLATE = Path(__file__).resolve().parent.parent / ".github" / "pull_request_template.md"
+READINESS = re.compile(r"^(docs/requirements/|plugin/skills/[^/]+/(scripts/|references/readiness-gates\.md$))")
+# A requirements-only edit, such as confirming a proposed rule, moves no verdict, so it needs no harness case.
+VERDICT = re.compile(r"^plugin/skills/[^/]+/(scripts/|references/readiness-gates\.md$)")
+HARNESS_CASE = re.compile(r"^harness/cases/")
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE = ROOT / ".github" / "pull_request_template.md"
+REQUIREMENTS = ROOT / "docs" / "requirements"
 
 # Code is matched first so a comment quoted in backticks or a fence is kept: it renders as text, not as a comment.
 # An unclosed comment runs to the end, as GitHub hides everything after it.
@@ -73,6 +83,24 @@ def decisions(text, changed):
     return problems
 
 
+def readiness(text, changed):
+    problems = []
+    touched = sorted(name for name in changed if READINESS.match(name))
+    if not touched:
+        return problems
+    line = re.search(r"(?im)^requirements?:[ \t]*(.*)$", text)
+    cited = re.findall(r"\bR(\d+)\b", line.group(1)) if line else []
+    known = {number for path in REQUIREMENTS.glob("*.md") for number in re.findall(r"(?m)^## R(\d+)\s*$", path.read_text(encoding="utf-8"))}
+    if not cited:
+        problems.append(("P08", f"{touched[0]} holds a readiness rule, so cite what it rests on: 'Requirement: R<n>'"))
+    elif missing := [f"R{number}" for number in cited if number not in known]:
+        problems.append(("P08", f"{', '.join(missing)} is not in docs/requirements/"))
+    verdict = [name for name in touched if VERDICT.match(name)]
+    if verdict and not any(HARNESS_CASE.match(name) for name in changed):
+        problems.append(("P09", f"{verdict[0]} can change a verdict, so change or add a case in harness/cases/"))
+    return problems
+
+
 def check(body, changed=()):
     wanted = list(sections(TEMPLATE.read_text(encoding="utf-8")))
     found = sections(body)
@@ -84,9 +112,8 @@ def check(body, changed=()):
             problems.append(("P02", f"'{heading}' is empty"))
     if not re.search(r"(?im)^\s*((closes|fixes|resolves|part of) #\d+|no issue\b)", body):
         problems.append(("P03", "say which issue this closes, like 'Closes #12' or 'Part of #12', or write 'No issue'"))
-    if re.search(r"^\s*- \[ \]", found.get("Decisions", ""), re.MULTILINE):
-        problems.append(("P04", "tick every box under Decisions"))
     problems += decisions(found.get("Decisions", ""), set(changed))
+    problems += readiness(found.get("Decisions", ""), set(changed))
     if comments(body):
         problems.append(("P07", "remove the HTML comments: a squash merge would copy them into the commit (pr-body --strip)"))
     return problems

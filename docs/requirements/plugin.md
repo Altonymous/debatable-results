@@ -1,0 +1,50 @@
+# Plugin requirements
+
+Rules for the whole plugin and every coach in it. See [the index](README.md) for how rules are numbered and added.
+
+## R1
+
+The skill ships with a validation harness.
+
+- Status: confirmed (owner, 2026-12-19)
+
+## R2
+
+People on Claude.ai can install the skill in their organization.
+
+- Status: confirmed (owner, 2026-12-19)
+
+## R3
+
+The repository is private until it is ready, then public. The public repository is how others install; no package file
+is built.
+
+- Status: confirmed (owner, 2026-12-19)
+
+## R4
+
+The readiness verdict comes from the script, never from the model's judgement.
+
+- Status: confirmed (owner's setup guidance, 2026-12-19)
+
+## R17
+
+The coach asks one question at a time, does not accept a vague answer, and never invents a goal, number, piece of
+evidence or estimate. When the person does not know, the gap is recorded as an open question with an owner.
+
+- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R18
+
+The plugin holds several coaches built by the same method, one skill per document. The first test round covers the
+roadmap coach and the task-brief coach. Checks that follow ids from one document to the next come after that round.
+
+- Status: confirmed (owner, 2026-12-19)
+
+## R26
+
+The plugin coaches people in every role of a software company, not only product management. Each coach interviews by
+the Socratic method, so the person works out the answers and learns, and each ends in a document an agent or a person
+can act on, with a script that decides when it is ready.
+
+- Status: confirmed (owner, 2026-12-19)

@@ -1,0 +1,40 @@
+name: Test-round finding
+description: One problem seen in a behaviour run or a real session with a coach
+labels: [bug]
+body:
+  - type: dropdown
+    id: field-1
+    attributes:
+      label: Seen in
+      options:
+        - Behaviour case run
+        - Real session
+    validations:
+      required: true
+  - type: input
+    id: field-2
+    attributes:
+      label: Coach and requirement
+      description: The skill and the requirement it broke, such as "roadmap-coach, R17". Write "none" if no requirement covers it.
+    validations:
+      required: true
+  - type: textarea
+    id: field-3
+    attributes:
+      label: What happened
+      description: Quote the turn, or name the case and the grader that failed. No names or details of the person in the session.
+    validations:
+      required: true
+  - type: textarea
+    id: field-4
+    attributes:
+      label: What should have happened
+      description: What the requirement asks for, or why a new requirement is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: field-5
+    attributes:
+      label: Done when
+    validations:
+      required: true

@@ -3,7 +3,9 @@
 # The list is never in the repository: locally it is a file outside it, in continuous integration it is a secret.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
-list="${PRIVATE_TERMS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/private-terms/$(basename "$root")}"
+# Named after the main checkout, not this one: a worktree's folder has its own name but shares the main checkout's list.
+name="$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"
+list="${PRIVATE_TERMS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/private-terms/$name}"
 if [ -n "${PRIVATE_TERMS:-}" ]; then
   terms="$PRIVATE_TERMS"
 elif [ -f "$list" ]; then
@@ -14,7 +16,7 @@ else
 fi
 # The repository's own owner and name are in tracked files on purpose, so a term matching them would always hit.
 own="$(git -C "$root" remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#.*[:/]([^/]+)/([^/]+)$#\1\n\2#' || true)"
-own="$(printf '%s\n%s\n' "$own" "$(basename "$root")")"
+own="$(printf '%s\n%s\n' "$own" "$name")"
 bad=0 number=0
 while IFS= read -r term; do
   number=$((number + 1))

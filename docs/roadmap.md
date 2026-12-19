@@ -19,14 +19,13 @@
   4.
 - 2026-12-19. Pull requests 1 to 4 merged. The plugin was named Debatable Results, for coaches across every role
   (decision 0008, proposed requirement R26).
+- 2026-12-19. The GitHub repository was renamed to `debatable-results`; the old address redirects, and the
+  `PRIVATE_TERMS` secret moved with it. The local folder and the private-terms files keyed by its name followed.
 
 ## Known gaps
 
-- **The old name is still on the repository.** The GitHub repository, the local folder and the private-terms files
-  keyed by folder name still say `roadmap-coach`; they are renamed once decision 0008 merges.
 - **The name has no trademark search.** No trademark database could be reached on 2026-12-19. Needed before any paid
   or marketed use.
-
 - **The gates have not been proven on the server.** The guidance asks for one pull request per rule, each refused by
   its intended check and no other, then closed unmerged. Seven are needed. The one for the privacy rule must not use
   a real term: add a made-up canary word to the list and the secret for that pull request, and remove it afterwards.

@@ -17,9 +17,10 @@ A pull request that changes the criteria, scripts, hooks or workflows makes a de
 in this pull request that enforces it, with its Poteto Pyramid layer. Layers, cheapest first: codebase,
 static analysis, verification, prose, human review. Prose and human review also need "Why not lower:".
 Anything else may write "Decision: none".
+A pull request that changes a skill's scripts, its readiness-gates page or the requirements adds a line
+"Requirement: R<n>" naming each requirement it rests on, and a change to a script or gates page changes or adds a
+case in harness/cases/.
 -->
 
 Decision:
 Enforced by:
-
-- [ ] Any changed readiness rule cites its requirement, and the harness has a case covering the change.

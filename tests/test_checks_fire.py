@@ -274,7 +274,8 @@ def test_a_change_over_the_size_limit_is_refused_unless_a_commit_says_why(git_re
 
 @pytest.mark.parametrize("criteria_file", ["docs/requirements/README.md", "plugin/skills/any-skill/references/readiness-gates.md"])
 def test_a_criteria_change_must_state_its_decision(criteria_file):
-    status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, stdin=NO_DECISION_BODY)
+    body = NO_DECISION_BODY + "Requirement: R5\n"
+    status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, "harness/cases/01-ready-example.json", stdin=body)
     assert status == 1 and rules_named(err, "pr-body") == ["P05"]
 
 
@@ -380,7 +381,6 @@ NO_DECISION_BODY = GOOD_BODY.replace("Decision: pr-body refuses a description th
         (GOOD_BODY.replace("## Why\n", ""), "P01"),
         (GOOD_BODY.replace("Descriptions drifted.", ""), "P02"),
         (GOOD_BODY.replace("Closes #37", "Related to the templates work."), "P03"),
-        (GOOD_BODY.replace("- [x] Any", "- [ ] Any"), "P04"),
     ],
 )
 def test_a_pull_request_description_must_follow_the_template(body, rule):
@@ -517,3 +517,41 @@ def test_a_costly_layer_passes_when_it_says_why_nothing_cheaper_holds_it():
 
 def test_a_change_to_no_rule_may_say_decision_none():
     assert run(ROOT / "scripts" / "pr-body", "README.md", stdin=NO_DECISION_BODY)[0] == 0
+
+
+# The old template's ticked box stays in GOOD_BODY: descriptions written to it before P04 retired must still pass.
+OLD_TEMPLATE_BODY = GOOD_BODY
+NEW_TEMPLATE_BODY = GOOD_BODY.replace("\n- [x] Any changed readiness rule cites its requirement.\n", "")
+GATES = "plugin/skills/roadmap-coach/references/readiness-gates.md"
+SCRIPT = "plugin/skills/roadmap-coach/scripts/roadmap_check.py"
+CASE = "harness/cases/05-no-review-date.json"
+CITED = GOOD_BODY.replace("(static analysis)\n", "(static analysis)\nRequirement: R5, R12\n")
+
+
+@pytest.mark.parametrize("body", [OLD_TEMPLATE_BODY, NEW_TEMPLATE_BODY, NEW_TEMPLATE_BODY.replace("- [x]", "- [ ]")])
+def test_a_change_to_no_readiness_rule_needs_no_box_and_no_citation(body):
+    assert run(ROOT / "scripts" / "pr-body", "scripts/pr-body", stdin=body)[0] == 0
+
+
+@pytest.mark.parametrize(
+    ("body", "changed"),
+    [(CITED, [SCRIPT, "scripts/pr-body", CASE]), (CITED, [GATES, "scripts/pr-body", CASE]), (CITED, ["docs/requirements/README.md", "scripts/pr-body"])],
+)
+def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(body, changed):
+    status, out, _err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
+    assert status == 0 and out.strip() == "pr-body: ok"
+
+
+@pytest.mark.parametrize(
+    ("body", "changed", "rule"),
+    [
+        (GOOD_BODY, [SCRIPT, "scripts/pr-body", CASE], "P08"),
+        (GOOD_BODY, ["docs/requirements/README.md", "scripts/pr-body"], "P08"),
+        (CITED.replace("R12", "R999"), [GATES, "scripts/pr-body", CASE], "P08"),
+        (CITED, [SCRIPT, "scripts/pr-body"], "P09"),
+        (CITED, [GATES, "scripts/pr-body"], "P09"),
+    ],
+)
+def test_a_readiness_change_must_cite_a_real_requirement_and_change_a_case(body, changed, rule):
+    status, _out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
+    assert status == 1 and rules_named(err, "pr-body") == [rule]

@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Runs the private-terms scan over every issue, pull request, comment and review in the repository.
+
+Text edited before the event-driven scan existed, or written before a term joined the list, is caught here.
+Prints only where a term hit, never the text.
+
+Usage: scripts/text-sweep <owner/repo>
+Exit status: 0 clean, 1 a term hit, 2 the scan could not run (no list, or the GitHub API failed).
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+SCAN = Path(__file__).resolve().parent / "private-scan"
+
+
+def api(path):
+    done = subprocess.run(["gh", "api", "--paginate", "--slurp", path], capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        print(f"text-sweep: the GitHub API refused {path.split('?')[0]}", file=sys.stderr)
+        sys.exit(2)
+    return [entry for page in json.loads(done.stdout) for entry in page]
+
+
+def number_of(url):
+    return url.rstrip("/").rsplit("/", 1)[-1]
+
+
+def texts(repo):
+    issues = api(f"repos/{repo}/issues?state=all&per_page=100")
+    for issue in issues:
+        yield issue["number"], f"#{issue['number']} title or description", f"{issue['title']}\n{issue.get('body') or ''}"
+    for comment in api(f"repos/{repo}/issues/comments?per_page=100"):
+        number = number_of(comment["issue_url"])
+        yield number, f"comment {comment['id']} on #{number}", comment.get("body") or ""
+    for comment in api(f"repos/{repo}/pulls/comments?per_page=100"):
+        number = number_of(comment["pull_request_url"])
+        yield number, f"review comment {comment['id']} on #{number}", comment.get("body") or ""
+    for issue in issues:
+        if "pull_request" in issue:
+            for review in api(f"repos/{repo}/pulls/{issue['number']}/reviews?per_page=100"):
+                yield issue["number"], f"review {review['id']} on #{issue['number']}", review.get("body") or ""
+
+
+def main(argv):
+    if len(argv) != 2:
+        print(__doc__.strip().splitlines()[-2], file=sys.stderr)
+        return 2
+    hits = []
+    for number, where, text in texts(argv[1]):
+        done = subprocess.run([SCAN, "--stdin"], input=text, capture_output=True, text=True, check=False)
+        if done.returncode == 2:
+            print(done.stderr.strip(), file=sys.stderr)
+            return 2
+        if done.returncode == 1:
+            hits.append(str(number))
+            print(f"text-sweep: private term in {where}", file=sys.stderr)
+    for number in sorted(set(hits), key=int):
+        print(f"text-sweep: hit #{number}")
+    if not hits:
+        print("text-sweep: clean")
+    return 1 if hits else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -10,6 +10,10 @@ if ! [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
   exit 1
 fi
 version="${BASH_REMATCH[1]}"
+if ! git -C "$root" rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+  echo "release-check: R05 tag $tag does not exist; create it on the merged commit with git tag $tag first" >&2
+  exit 1
+fi
 manifest="$(git -C "$root" show "$tag:plugin/.claude-plugin/plugin.json" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("version", ""))')"
 if [ "$manifest" != "$version" ]; then
   echo "release-check: R02 plugin.json says $manifest at $tag; bump it to $version in a pull request first" >&2

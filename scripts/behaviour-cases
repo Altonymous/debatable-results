@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Checks the behaviour cases in harness/behaviour/ without running a model, so a billed run never fails on shape.
+
+Usage: scripts/behaviour-cases [repository-root]
+Exit status: 0 every rule holds, 1 a rule is broken, 2 there is nothing to check.
+
+A case cites what it tests in its prompt.md tags: the coach's skill name, and the numbers of the requirements it
+checks, such as `tags: [roadmap-coach, R17]`. The same tags filter a run: `scripts/behaviour --tag R17`.
+
+Rules (each failure line starts with the rule's id):
+  B01  each case is a folder with a prompt.md whose frontmatter is closed and whose body is not empty
+  B02  prompt.md uses only keys the evaluator reads, and sets max_turns, timeout_seconds and allowed_tools
+  B03  runs, when set, is at least 3, the evaluator's floor for a result that means something
+  B04  the tags name exactly one coach, and it is a skill in plugin/skills
+  B05  every requirement in the tags exists and is confirmed
+  B06  case.yaml, when present, has schema_version "1.1", its name is the folder name, and its scaffold_script exists
+       and is executable
+  B07  graders/ holds at least one grader, each of a type the evaluator knows, and at least one grades the outcome
+       rather than which tool was used
+  B08  every behaviour rule of a coach has a case tagged with that coach and that rule
+  B09  every coach in plugin/skills is listed in BEHAVIOUR_RULES, with its rules or as PENDING
+"""
+
+import os
+import re
+import sys
+from pathlib import Path
+
+PENDING = None
+
+# The confirmed requirements each coach must show in model behaviour, because a script cannot check them.
+# A coach whose rules the owner has not confirmed is PENDING: it needs no cases yet, and must not be given invented
+# ones. Replace PENDING with its rules once they are confirmed.
+BEHAVIOUR_RULES = {
+    "roadmap-coach": ("R4", "R17", "R26"),
+}
+
+PROMPT_KEYS = {
+    "name",
+    "tags",
+    "plugins",
+    "runs",
+    "max_turns",
+    "timeout_seconds",
+    "allowed_tools",
+    "disallowed_tools",
+    "model",
+    "append_system_prompt",
+    "env",
+}
+REQUIRED_PROMPT_KEYS = ("max_turns", "timeout_seconds", "allowed_tools")
+GRADER_TYPES = {"regex", "file_exists", "llm", "tool_used", "tool_order", "baseline"}
+REQUIREMENT = re.compile(r"R\d+")
+
+
+def frontmatter(text):
+    """Returns (fields, body), or None when the frontmatter is missing or never closed."""
+    lines = text.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return None
+    end = lines.index("---", 1)
+    fields = {}
+    for line in lines[1:end]:
+        key, colon, value = line.partition(":")
+        if colon and not line.startswith((" ", "\t")):
+            fields[key.strip()] = value.strip()
+    return fields, "\n".join(lines[end + 1 :]).strip()
+
+
+def as_list(value):
+    value = value.strip()
+    if value.startswith("[") and value.endswith("]"):
+        return [part.strip().strip("'\"") for part in value[1:-1].split(",") if part.strip()]
+    return [value] if value else []
+
+
+def confirmed_requirements(path):
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    found = {}
+    for number, section in re.findall(r"^## (R\d+)\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL):
+        found[number] = bool(re.search(r"^- Status: confirmed", section, re.MULTILINE))
+    return found
+
+
+def case_yaml(path):
+    fields, context = {}, {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        top = re.match(r"^(\w+):\s*(.*)$", line)
+        nested = re.match(r"^  (\w+):\s*(.*)$", line)
+        if top:
+            fields[top.group(1)] = top.group(2).strip().strip("'\"")
+        elif nested:
+            context[nested.group(1)] = nested.group(2).strip().strip("'\"")
+    return fields, context
+
+
+def check_case(case, coaches, requirements, fail):
+    name = case.name
+    prompt = case / "prompt.md"
+    parsed = frontmatter(prompt.read_text(encoding="utf-8")) if prompt.is_file() else None
+    if parsed is None or not parsed[1]:
+        fail("B01", f"{name}: needs a prompt.md with closed frontmatter and a prompt below it")
+        return set(), set()
+    fields, _body = parsed
+
+    unknown = sorted(set(fields) - PROMPT_KEYS)
+    if unknown:
+        fail("B02", f"{name}: prompt.md has keys the evaluator does not read: {', '.join(unknown)}")
+    absent = [key for key in REQUIRED_PROMPT_KEYS if key not in fields]
+    if absent:
+        fail("B02", f"{name}: prompt.md must set {', '.join(absent)}")
+
+    if "runs" in fields and not (fields["runs"].isdigit() and int(fields["runs"]) >= 3):
+        fail("B03", f"{name}: runs is {fields['runs']}; fewer than 3 cannot tell a habit from chance")
+
+    tags = as_list(fields.get("tags", ""))
+    named = [tag for tag in tags if tag in coaches or tag.endswith("-coach")]
+    if len(named) != 1 or named[0] not in coaches:
+        fail("B04", f"{name}: tags must name exactly one coach of {', '.join(sorted(coaches))}; found {named or 'none'}")
+
+    cited = {tag for tag in tags if REQUIREMENT.fullmatch(tag)}
+    for number in sorted(cited):
+        if number not in requirements:
+            fail("B05", f"{name}: cites {number}, which is not in docs/requirements/README.md")
+        elif not requirements[number]:
+            fail("B05", f"{name}: cites {number}, which is proposed, not confirmed")
+
+    if (case / "case.yaml").is_file():
+        meta, context = case_yaml(case / "case.yaml")
+        if meta.get("schema_version") != "1.1":
+            fail("B06", f'{name}: case.yaml needs schema_version "1.1"')
+        if meta.get("name") != name:
+            fail("B06", f"{name}: case.yaml name is {meta.get('name')!r}, not the folder name")
+        script = context.get("scaffold_script")
+        if script and not (case / script).is_file():
+            fail("B06", f"{name}: scaffold_script {script} does not exist")
+        elif script and not os.access(case / script, os.X_OK):
+            fail("B06", f"{name}: scaffold_script {script} is not executable")
+
+    graders = sorted((case / "graders").glob("*.md")) if (case / "graders").is_dir() else []
+    types = []
+    for grader in graders:
+        parsed_grader = frontmatter(grader.read_text(encoding="utf-8"))
+        kind = parsed_grader[0].get("type") if parsed_grader else None
+        if kind not in GRADER_TYPES:
+            fail("B07", f"{name}: grader {grader.name} has type {kind!r}, which the evaluator does not know")
+        types.append(kind)
+    if not graders:
+        fail("B07", f"{name}: graders/ holds no grader")
+    elif all(kind == "tool_used" for kind in types):
+        fail("B07", f"{name}: every grader checks which tool was used; at least one must grade the outcome")
+
+    return set(named), cited
+
+
+def main():
+    root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+    cases_dir = root / "harness" / "behaviour"
+    cases = sorted(path for path in cases_dir.iterdir() if path.is_dir()) if cases_dir.is_dir() else []
+    if not cases:
+        print(f"behaviour-cases: no cases in {cases_dir}", file=sys.stderr)
+        return 2
+    skills = root / "plugin" / "skills"
+    coaches = {path.name for path in skills.iterdir() if path.is_dir()} if skills.is_dir() else set()
+    requirements = confirmed_requirements(root / "docs" / "requirements" / "README.md")
+
+    failures = []
+
+    def fail(rule, message):
+        failures.append(f"behaviour-cases: {rule} {message}")
+
+    covered = {}
+    for case in cases:
+        named, cited = check_case(case, coaches, requirements, fail)
+        for coach in named:
+            covered.setdefault(coach, set()).update(cited)
+
+    for coach in sorted(coaches):
+        if coach not in BEHAVIOUR_RULES:
+            fail("B09", f"{coach}: not in BEHAVIOUR_RULES; list its confirmed behaviour rules, or PENDING until they are confirmed")
+            continue
+        rules = BEHAVIOUR_RULES[coach]
+        if rules is PENDING:
+            print(f"behaviour-cases: {coach} is PENDING; its behaviour rules are not confirmed, so no case is required")
+            continue
+        for rule in rules:
+            if rule not in covered.get(coach, set()):
+                fail("B08", f"{coach}: no case is tagged {rule}")
+
+    for line in failures:
+        print(line, file=sys.stderr)
+    if failures:
+        return 1
+    print(f"behaviour-cases: {len(cases)} cases well formed; every confirmed behaviour rule has a case")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

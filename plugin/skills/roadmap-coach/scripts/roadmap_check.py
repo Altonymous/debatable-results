@@ -165,11 +165,38 @@ def dependencies_hold(roadmap):
     return None
 
 
-def questions_have_owners(roadmap):
+def open_questions_can_be_chased(roadmap):
+    known = {item["id"] for item in rows(roadmap.get("items"))} | {"roadmap"}
     for entry in rows(roadmap.get("open_questions")):
-        if not text(obj(entry).get("question")) or not text(obj(entry).get("owner")):
-            return "Every open question needs the question and a named owner"
+        entry = obj(entry)
+        gaps = missing(
+            [
+                ("the question", text(entry.get("question"))),
+                ("a named owner", text(entry.get("owner"))),
+                ("a due date (YYYY-MM-DD)", day(entry.get("due"))),
+                ("what it blocks (item ids, or 'roadmap')", rows(entry.get("blocks"))),
+            ]
+        )
+        if gaps:
+            return "An open question is missing " + gaps
+        for target in entry["blocks"]:
+            if target not in known:
+                return f"An open question blocks {target}, which is not on the roadmap"
     return None
+
+
+def waiting_on(roadmap, target):
+    """The open questions that block one item, or the roadmap as a whole."""
+    return [obj(entry) for entry in rows(roadmap.get("open_questions")) if target in rows(obj(entry).get("blocks")) and text(obj(entry).get("question"))]
+
+
+def question_line(entry):
+    blocks = ", ".join(str(target) for target in rows(entry.get("blocks"))) or "nothing named"
+    return f"- {text(entry.get('question'))} (owner: {text(entry.get('owner')) or 'none'}, due: {entry.get('due') or 'no date'}, blocks: {blocks})"
+
+
+def chase(entry):
+    return f"{text(entry.get('owner')) or 'nobody'}, by {entry.get('due') or 'no date'}: {text(entry.get('question'))}"
 
 
 # ---- Item gates ----------------------------------------------------------------------------------------------------
@@ -272,7 +299,7 @@ ROADMAP_GATES = [
     ("G03", "R14", "Something is listed as not being done, with the reason", says_what_is_cut),
     ("G04", "R12", "Now items fit the capacity left after the buffer for unplanned work", fits_capacity),
     ("G05", "R15", "Dependencies exist, do not loop, and never point to a later horizon", dependencies_hold),
-    ("G06", "R14", "Every open question has a named owner", questions_have_owners),
+    ("G06", "R25", "Every open question has an owner, a due date and what it blocks", open_questions_can_be_chased),
 ]
 ITEM_GATES = [
     ("G10", "R5", ("later", "next", "now"), False, "States the problem and who has it", states_the_problem),
@@ -368,6 +395,7 @@ def check(roadmap):
                 "total": count,
                 "failed": failed,
                 "ready_for": ready_for(item, roadmap),
+                "waiting_on": [chase(entry) for entry in waiting_on(roadmap, item["id"])],
             }
         )
     return {
@@ -376,6 +404,7 @@ def check(roadmap):
         "score": {"passed": passed, "total": total},
         "roadmap": {"passed": len(ROADMAP_GATES) - len(roadmap_failed), "total": len(ROADMAP_GATES), "failed": roadmap_failed},
         "items": items,
+        "waiting_on": [chase(entry) for entry in waiting_on(roadmap, "roadmap")],
         "warnings": warnings_for(roadmap),
     }
 
@@ -408,6 +437,10 @@ def report(result):
         if item["failed"]:
             lines.append(f"Item {item['id']} ({item['horizon']})")
             lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in item["failed"]]
+    waits = [("Roadmap", wait) for wait in result["waiting_on"]] + [(f"Item {item['id']}", wait) for item in result["items"] for wait in item["waiting_on"]]
+    if waits:
+        lines.append("Waiting on")
+        lines += [f"  {where}: {wait}" for where, wait in waits]
     if result["warnings"]:
         lines.append("Warnings (these do not block publishing)")
         lines += [f"  {w['id']} {w['message']}" for w in result["warnings"]]
@@ -472,12 +505,13 @@ def render(roadmap):
                 out.append(f"- **When:** {when(item)}")
             if text(item.get("owner")):
                 out.append(f"- **Owner:** {text(item.get('owner'))}")
+            out += [f"- **Waiting on:** {chase(entry)}" for entry in waiting_on(roadmap, item["id"])]
     cut = [entry for entry in rows(roadmap.get("not_doing")) if text(obj(entry).get("item"))]
     if cut:
         out += ["", "## Not doing", ""] + [f"- **{text(entry.get('item'))}:** {text(entry.get('reason'))}" for entry in cut]
     questions = [entry for entry in rows(roadmap.get("open_questions")) if text(obj(entry).get("question"))]
     if questions:
-        out += ["", "## Open questions", ""] + [f"- {text(entry.get('question'))} (owner: {text(entry.get('owner')) or 'none'})" for entry in questions]
+        out += ["", "## Open questions", ""] + [question_line(entry) for entry in questions]
     if not result["ready"]:
         out += ["", "## Gaps to close before publishing", ""]
         out += [f"- Roadmap: {f['message']}" for f in result["roadmap"]["failed"]]
@@ -510,7 +544,7 @@ TEMPLATE = {
         }
     ],
     "not_doing": [{"item": "", "reason": ""}],
-    "open_questions": [{"question": "", "owner": ""}],
+    "open_questions": [{"question": "", "owner": "", "due": "", "blocks": []}],
 }
 
 

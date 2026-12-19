@@ -1,0 +1,15 @@
+{
+  "about": "An open question may block the roadmap as a whole.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "roadmap"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 0
+  }
+}

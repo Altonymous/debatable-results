@@ -1,0 +1,15 @@
+{
+  "about": "An open question with no date can sit with its owner for ever.",
+  "change": [
+    [
+      "del",
+      "open_questions.0.due"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G06"
+    ]
+  }
+}

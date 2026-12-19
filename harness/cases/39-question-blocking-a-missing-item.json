@@ -1,0 +1,18 @@
+{
+  "about": "An open question cannot block an item that is not on the roadmap.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "Z"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G06"
+    ]
+  }
+}

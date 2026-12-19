@@ -104,6 +104,11 @@
     {"item": "Mobile app sign-in", "reason": "Under 5% of first sign-ins happen on mobile; revisit when that changes."}
   ],
   "open_questions": [
-    {"question": "Will the security review accept sign-in links for enterprise accounts?", "owner": "Security lead"}
+    {
+      "question": "Will the security review accept sign-in links for enterprise accounts?",
+      "owner": "Security lead",
+      "due": "2027-01-22",
+      "blocks": ["A"]
+    }
   ]
 }

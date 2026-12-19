@@ -102,7 +102,7 @@ The roadmap has an owner and a review date.
 
 ## R14
 
-The roadmap says what is not being done and why, and every open question has a named owner.
+The roadmap says what is not being done and why.
 
 - Status: proposed
 
@@ -125,3 +125,11 @@ The coach asks one question at a time, does not accept a vague answer, and never
 evidence or estimate. When the person does not know, the gap is recorded as an open question with an owner.
 
 - Status: proposed. This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R25
+
+An unknown is accepted into the roadmap file but never past a gate: the field stays empty and its gate fails. The
+unknown is recorded as an open question with a named owner, a due date, and the items it blocks, so that someone can
+chase it and the roadmap can say what each item is waiting on.
+
+- Status: confirmed (owner, 2026-12-19)

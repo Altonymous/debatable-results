@@ -7,7 +7,8 @@ from conftest import ROOT
 
 
 def tracked():
-    return subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    # Untracked files too, so a local run sees what continuous integration will once they are committed.
+    return subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
 
 
 def test_development_needs_only_pytest_and_ruff():

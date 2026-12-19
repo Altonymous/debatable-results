@@ -27,12 +27,19 @@
 
 ## Next
 
-1. The owner confirms, changes or strikes the proposed requirements.
-2. Run the behaviour cases and record the result here.
-3. Install into one organization by each route in decision 0003.
-4. Choose a licence, then make the repository public.
+1. The owner confirms, changes or strikes the proposed requirements: R5 to R17 for the roadmap coach, R19 to R24 for
+   the PRD coach.
+2. Build the PRD coach as a second skill (decision 0005). First make the harness and the criteria tests work per
+   skill.
+3. First test round, covering the roadmap coach and the PRD coach: run the behaviour cases, and use both in one real
+   session. Record the result here.
+4. Install into one organization by each route in decision 0003.
+5. Choose a licence, then make the repository public.
 
 ## Later
 
-- A first real roadmap session with a product manager, and what it changes.
+- Checks that follow ids from one document to the next: roadmap item, requirement, design, task, test.
+- Further coaches, in rough order of leverage: a task brief for an agent, a test plan, an RFC or design document, a
+  project instructions file, a decision record, a retrospective.
+- A broader name for the plugin and repository.
 - A package built on tagged releases, if a single file to hand over turns out to be needed.

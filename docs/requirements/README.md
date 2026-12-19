@@ -125,3 +125,52 @@ The coach asks one question at a time, does not accept a vague answer, and never
 evidence or estimate. When the person does not know, the gap is recorded as an open question with an owner.
 
 - Status: proposed. This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R18
+
+The plugin holds several coaches built by the same method, one skill per document. The first test round covers the
+roadmap coach and the PRD coach. Checks that follow ids from one document to the next come after that round.
+
+- Status: confirmed (owner, 2026-12-19)
+
+## R19
+
+A PRD is judged on its problem: who has it, what it costs them, and the evidence that it is real. It names the roadmap
+item it serves when there is one.
+
+- Status: proposed
+
+## R20
+
+A PRD is judged on its goals: at least one goal with a metric, a baseline number, a different target number and how it
+is measured, and at least one stated non-goal.
+
+- Status: proposed
+
+## R21
+
+A PRD is judged on its requirements: each has an id, a statement, a priority of must, should or could, and traces to a
+goal.
+
+- Status: proposed
+
+## R22
+
+A PRD is judged on its acceptance criteria: every must requirement has at least one criterion that states an
+observable result, so that a test can be written from it without asking the author.
+
+- Status: proposed
+
+## R23
+
+A PRD is judged on its scope: who the users are, what is out of scope, and the constraints and dependencies the work
+must respect.
+
+- Status: proposed
+
+## R24
+
+A PRD is judged on its readiness for engineering: it has an owner, a named engineering reviewer, a review date, and
+every open question and risk has a named owner.
+
+- Status: proposed

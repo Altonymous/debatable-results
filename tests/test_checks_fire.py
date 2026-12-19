@@ -47,6 +47,12 @@ def break_s09(skill):
     rewrite(skill / "scripts" / "roadmap_check.py", "import argparse\n", "import argparse\nimport urllib.request\n")
 
 
+def break_s10(skill):
+    (skill / "scripts" / "roadmap_check.py").rename(skill / "scripts" / "roadmap.py")
+    manifest = skill / "SKILL.md"
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace("roadmap_check.py", "roadmap.py"), encoding="utf-8")
+
+
 STRUCTURE_FAULTS = {
     "S01": break_s01,
     "S02": lambda skill: rewrite(skill / "SKILL.md", "---\nname:", "---\nauthor: someone\nname:"),
@@ -57,6 +63,7 @@ STRUCTURE_FAULTS = {
     "S07": lambda skill: (skill / "references" / "orphan.md").write_text("# Never mentioned\n", encoding="utf-8"),
     "S08": lambda skill: rewrite(skill / "SKILL.md", "## Before starting", "Files are kept in /home/someone/roadmaps.\n\n## Before starting"),
     "S09": break_s09,
+    "S10": break_s10,
 }
 
 
@@ -423,3 +430,27 @@ def test_the_text_sweep_is_clean_when_no_term_appears(tmp_path):
 def test_the_text_sweep_fails_closed_when_the_api_fails(tmp_path):
     status, _out, err = run(ROOT / "scripts" / "text-sweep", "other/repo", env=fake_gh(tmp_path, CANARY))
     assert status == 2 and "the GitHub API refused" in err
+
+
+# ---- repo-settings, against a fake gh ------------------------------------------------------------------------------
+
+GOOD_SETTINGS = {"allow_squash_merge": True, "allow_merge_commit": False, "allow_rebase_merge": False, "delete_branch_on_merge": True,
+                 "squash_merge_commit_title": "PR_TITLE", "squash_merge_commit_message": "COMMIT_MESSAGES"}  # fmt: skip
+
+
+def settings_gh(tmp_path, settings):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "gh").write_text(f"#!/usr/bin/env python3\nprint({json.dumps(json.dumps(settings))})\n", encoding="utf-8")
+    (bin_dir / "gh").chmod(0o755)
+    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+
+
+@pytest.mark.parametrize(
+    ("change", "status"),
+    [({}, 0), ({"allow_merge_commit": True}, 1), ({"squash_merge_commit_title": "COMMIT_OR_PR_TITLE"}, 1), ({"allow_squash_merge": None}, 2)],
+)
+def test_the_merge_settings_check_catches_drift_and_fails_closed(tmp_path, change, status):
+    settings = {key: value for key, value in {**GOOD_SETTINGS, **change}.items() if value is not None}
+    actual, _out, _err = run(ROOT / "scripts" / "repo-settings", "o/r", env=settings_gh(tmp_path, settings))
+    assert actual == status

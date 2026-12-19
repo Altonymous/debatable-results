@@ -25,13 +25,13 @@ publish.
 
 ## Install
 
-The repository is a plugin marketplace; the plugin is the `plugin/` folder. Nothing needs building. The routes, and
-what the official documentation says about each, are in `docs/decisions/0003-install-from-the-repository-as-a-plugin.md`.
-In short, once the repository is public:
+The repository is a plugin marketplace; the plugin is the `plugin/` folder, exactly what an installer receives.
+Nothing is packaged or built. Once the repository is public:
 
 - **For yourself:** in Claude, add a marketplace by this repository's address, then install the plugin.
-- **For an organization:** an owner lists this repository in the organization's own marketplace as a `git-subdir`
-  source with the path `plugin`, or uploads a zip of the `plugin/` folder.
+- **For an organization:** an owner lists this repository in the organization's own marketplace as
+  `{ "source": "git-subdir", "url": "<owner>/<repository>", "path": "plugin" }`, or zips the `plugin/` folder and
+  uploads it as a plugin.
 
 None of these routes has been exercised end to end yet (#11).
 

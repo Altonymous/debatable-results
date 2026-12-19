@@ -1,0 +1,16 @@
+name: repo-settings
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repo-settings:
+    name: repo-settings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/repo-settings "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -41,6 +41,12 @@ def empty_the_prompt(copy):
     prompt(copy).write_text(text[: text.index("---", 3) + 3] + "\n", encoding="utf-8")
 
 
+def uncite_r26_everywhere(copy):
+    for path in sorted((copy / "harness" / "behaviour").glob("*/prompt.md")):
+        if ", R26]" in path.read_text(encoding="utf-8"):
+            rewrite(path, ", R26]", "]")
+
+
 FAULTS = {
     "B01": empty_the_prompt,
     "B02": lambda copy: rewrite(prompt(copy), "max_turns: 20\n", "max_turn: 20\n"),
@@ -49,7 +55,7 @@ FAULTS = {
     "B05": lambda copy: rewrite(prompt(copy), "R17]", "R17, R999]"),
     "B06": lambda copy: os.chmod(case(copy, "renders-a-ready-roadmap") / "place-files.sh", 0o644),
     "B07": lambda copy: rewrite(case(copy, "presses-on-a-vague-goal") / "graders" / "01-asks-one-question.md", "type: llm", "type: vibes"),
-    "B08": lambda copy: rewrite(prompt(copy, "leads-the-person-to-their-own-metric"), ", R26]", "]"),
+    "B08": uncite_r26_everywhere,
     "B09": lambda copy: (copy / "plugin" / "skills" / "other").mkdir(),
 }
 

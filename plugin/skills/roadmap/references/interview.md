@@ -9,8 +9,9 @@ How to ask is in `SKILL.md` and wins over this page.
 
 Each step feeds the next, so keep to it.
 
-1. **The goal.** Open with what the person wants to be different for their customers by the end of the period, and
-   how they would know it had happened. Narrow from their answer towards one number. Fills `goal.statement`,
+1. **The goal.** Open with what the person already knows about their customers and product: what they have seen,
+   measured or decided. From there, find out what they want to be different for those customers by the end of the
+   period and how they would know it had happened, then narrow towards one number. Fills `goal.statement`,
    `goal.metric` (`name`, `baseline`, `target`, `unit`, `measured_by`) and `goal.deadline`. Take no items until the
    goal is complete; without it nothing can be ordered.
 2. **The candidates.** What they are considering doing, as short titles. Do not judge them yet. Fills each item's `id`

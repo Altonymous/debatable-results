@@ -44,8 +44,10 @@ roadmap coach and the task-brief coach. Checks that follow ids from one document
 ## R26
 
 The plugin coaches people in every role of a software company, not only product management. Each coach interviews by
-the Socratic method, so the person works out the answers and learns, and each ends in a document an agent or a person
-can act on, with a script that decides when it is ready.
+the Socratic method. The person's learning is the goal: they work out the answers themselves. The document is what
+that learning earns, not the purpose. When progress on the document and the person's understanding conflict,
+understanding wins. Each coach still ends in a document an agent or a person can act on, with a script that decides
+when it is ready.
 
 - Status: confirmed (owner, 2026-12-19)
 

@@ -1,7 +1,7 @@
 # Debatable Results
 
 A plugin of Claude skills that coach people in the roles of a software company by Socratic interview, each ending in a
-document an agent can build from. A bundled script per coach decides whether that document is ready. The first coach,
+document an agent or a person can act on. A bundled script per coach decides whether that document is ready. The first coach,
 `plugin/skills/roadmap-coach/`, turns a product manager's answers into an outcome-based roadmap.
 
 The name appears only here, in the README, in the skill's and plugin's display names, and in the repository name. Keep

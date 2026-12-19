@@ -1,6 +1,6 @@
 {
   "name": "debatable-results",
-  "description": "Coaches by Socratic interview into documents agents can build from, with a script that decides when each is ready. First coach: product roadmaps.",
+  "description": "Coaches by Socratic interview into documents agents and people can act on, with a script that decides when each is ready. First coach: product roadmaps.",
   "version": "0.1.0",
   "author": {
     "name": "Altonymous"

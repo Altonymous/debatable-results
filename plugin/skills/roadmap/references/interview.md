@@ -10,9 +10,10 @@ How to ask is in `SKILL.md` and wins over this page.
 Each step feeds the next, so this is the usual path. It is not a fence: when the person raises an item, a request or
 a question early, follow it if it serves their learning and come back (`SKILL.md`, "Following their thread").
 
-1. **The goal.** Open with what the person already knows about their customers and product: what they have seen,
-   measured or decided. From there, find out what they want to be different for those customers by the end of the
-   period and how they would know it had happened, then narrow towards one number. Fills `goal.statement`,
+1. **The goal.** Open with one question: what the person already knows about the people who use their product.
+   What they have seen, measured and decided comes out over the next questions, one at a time. From there, find out
+   what they want to be different for those customers by the end of the period and how they would know it had
+   happened, then narrow towards one number. Fills `goal.statement`,
    `goal.metric` (`name`, `baseline`, `target`, `unit`, `measured_by`) and `goal.deadline`. Items cannot be ordered
    without the goal, but a goal waiting on someone else's number does not hold the session: record the open question
    and go on to the candidates.

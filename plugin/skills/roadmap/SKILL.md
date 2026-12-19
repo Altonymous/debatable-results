@@ -1,5 +1,5 @@
 ---
-name: roadmap-coach
+name: roadmap
 description: "Coaches a product manager or team through building an outcome-based product roadmap by interview, and checks whether it is ready to publish: a measurable goal, each item scored on problem, success metric, evidence, risks, engineering sizing and time horizon, then sorted into Now, Next and Later. Use whenever someone wants to build, draft, plan, review, pressure-test or fix a product roadmap or quarterly product plan, asks whether a roadmap or a roadmap item is ready, or shares a feature list and asks what should go first, even if they never say 'coach'. Not for one-off questions about roadmap concepts, and not for project schedules, sprint plans or task lists."
 ---
 

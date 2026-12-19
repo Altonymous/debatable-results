@@ -56,7 +56,7 @@ def break_s10(skill):
 STRUCTURE_FAULTS = {
     "S01": break_s01,
     "S02": lambda skill: rewrite(skill / "SKILL.md", "---\nname:", "---\nauthor: someone\nname:"),
-    "S03": lambda skill: rewrite(skill / "SKILL.md", "name: roadmap-coach", "name: Roadmap_Coach"),
+    "S03": lambda skill: rewrite(skill / "SKILL.md", "name: roadmap", "name: Roadmap_Coach"),
     "S04": lambda skill: rewrite(skill / "SKILL.md", 'description: "Coaches', 'description: "<b>Coaches'),
     "S05": lambda skill: (skill / "SKILL.md").write_text((skill / "SKILL.md").read_text(encoding="utf-8") + "filler\n" * 501, encoding="utf-8"),
     "S06": break_s06,
@@ -100,7 +100,7 @@ def append(path, text):
 SCOPE_FAULTS = {
     "C01": lambda repo: append(repo / "docs" / "requirements" / "plugin.md", "\n## R5\n\nTwice.\n"),
     "C02": lambda repo: append(repo / "docs" / "requirements" / "README.md", "\n## R999\n\nNo scope.\n"),
-    "C03": lambda repo: (repo / "plugin" / "skills" / "retro-coach").mkdir(),
+    "C03": lambda repo: (repo / "plugin" / "skills" / "retro").mkdir(),
     "C04": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R999"'),
     "C05": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R19"'),
 }
@@ -597,8 +597,8 @@ def test_a_change_to_no_rule_may_say_decision_none():
 # The old template's ticked box stays in GOOD_BODY: descriptions written to it before P04 retired must still pass.
 OLD_TEMPLATE_BODY = GOOD_BODY
 NEW_TEMPLATE_BODY = GOOD_BODY.replace("\n- [x] Any changed readiness rule cites its requirement.\n", "")
-GATES = "plugin/skills/roadmap-coach/references/readiness-gates.md"
-SCRIPT = "plugin/skills/roadmap-coach/scripts/roadmap_check.py"
+GATES = "plugin/skills/roadmap/references/readiness-gates.md"
+SCRIPT = "plugin/skills/roadmap/scripts/roadmap_check.py"
 CASE = "harness/cases/05-no-review-date.json"
 CITED = GOOD_BODY.replace("(static analysis)\n", "(static analysis)\nRequirement: R5, R12\n")
 

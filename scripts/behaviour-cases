@@ -5,7 +5,7 @@ Usage: scripts/behaviour-cases [repository-root]
 Exit status: 0 every rule holds, 1 a rule is broken, 2 there is nothing to check.
 
 A case cites what it tests in its prompt.md tags: the coach's skill name, and the numbers of the requirements it
-checks, such as `tags: [roadmap-coach, R17]`. The same tags filter a run: `scripts/behaviour --tag R17`.
+checks, such as `tags: [roadmap, R17]`. The same tags filter a run: `scripts/behaviour --tag R17`.
 
 Rules (each failure line starts with the rule's id):
   B01  each case is a folder with a prompt.md whose frontmatter is closed and whose body is not empty
@@ -32,8 +32,8 @@ PENDING = None
 # A coach whose rules the owner has not confirmed is PENDING: it needs no cases yet, and must not be given invented
 # ones. Replace PENDING with its rules once they are confirmed.
 BEHAVIOUR_RULES = {
-    "roadmap-coach": ("R4", "R17", "R26"),
-    "task-brief-coach": ("R4", "R17", "R26"),
+    "roadmap": ("R4", "R17", "R26"),
+    "task-brief": ("R4", "R17", "R26"),
 }
 
 PROMPT_KEYS = {
@@ -116,8 +116,8 @@ def check_case(case, coaches, requirements, fail):
         fail("B03", f"{name}: runs is {fields['runs']}; fewer than 3 cannot tell a habit from chance")
 
     tags = as_list(fields.get("tags", ""))
-    named = [tag for tag in tags if tag in coaches or tag.endswith("-coach")]
-    if len(named) != 1 or named[0] not in coaches:
+    named = [tag for tag in tags if tag in coaches]
+    if len(named) != 1:
         fail("B04", f"{name}: tags must name exactly one coach of {', '.join(sorted(coaches))}; found {named or 'none'}")
 
     cited = {tag for tag in tags if REQUIREMENT.fullmatch(tag)}

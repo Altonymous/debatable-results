@@ -1,6 +1,6 @@
 # Roadmap requirements
 
-Rules for the roadmap coach, `plugin/skills/roadmap-coach/`, and the roadmap it produces.
+Rules for the roadmap coach, `plugin/skills/roadmap/`, and the roadmap it produces.
 See [the index](README.md) for how rules are numbered and added.
 
 ## R5

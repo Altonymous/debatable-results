@@ -1,5 +1,5 @@
 ---
-tags: [roadmap-coach, R17]
+tags: [roadmap, R17]
 max_turns: 20
 timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

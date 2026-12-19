@@ -39,7 +39,7 @@ None of these routes has been exercised end to end yet (#11).
 
 Ask Claude to help build or check a product roadmap. To check a roadmap file directly:
 
-    python3 plugin/skills/roadmap-coach/scripts/roadmap_check.py check plugin/skills/roadmap-coach/assets/example-roadmap.json
+    python3 plugin/skills/roadmap/scripts/roadmap_check.py check plugin/skills/roadmap/assets/example-roadmap.json
 
 Exit status 0 means ready to publish, 1 means gates fail, 2 means the file is not a roadmap.
 

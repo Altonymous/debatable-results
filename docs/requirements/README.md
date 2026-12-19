@@ -13,7 +13,7 @@ The file gives a rule's scope; its number is its id.
 | [prd.md](prd.md) | the PRD coach |
 | [task-brief.md](task-brief.md) | the task-brief coach |
 
-Each coach `plugin/skills/<name>-coach/` has its own file, `<name>.md`. Its readiness script and gates page may cite
+Each coach `plugin/skills/<name>/` has its own file, `<name>.md`. Its readiness script and gates page may cite
 only rules in `plugin.md` and in that file (`scripts/requirement-scope`).
 
 Numbers are unique across all the files and are never reused or changed when a rule moves between them. This index

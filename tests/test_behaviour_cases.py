@@ -45,12 +45,12 @@ FAULTS = {
     "B01": empty_the_prompt,
     "B02": lambda copy: rewrite(prompt(copy), "max_turns: 20\n", "max_turn: 20\n"),
     "B03": lambda copy: rewrite(prompt(copy), "max_turns: 20\n", "max_turns: 20\nruns: 1\n"),
-    "B04": lambda copy: rewrite(prompt(copy), "tags: [roadmap-coach,", "tags: [map-coach,"),
+    "B04": lambda copy: rewrite(prompt(copy), "tags: [roadmap,", "tags: [map,"),
     "B05": lambda copy: rewrite(prompt(copy), "R17]", "R17, R999]"),
     "B06": lambda copy: os.chmod(case(copy, "renders-a-ready-roadmap") / "place-files.sh", 0o644),
     "B07": lambda copy: rewrite(case(copy, "presses-on-a-vague-goal") / "graders" / "01-asks-one-question.md", "type: llm", "type: vibes"),
     "B08": lambda copy: rewrite(prompt(copy, "leads-the-person-to-their-own-metric"), ", R26]", "]"),
-    "B09": lambda copy: (copy / "plugin" / "skills" / "other-coach").mkdir(),
+    "B09": lambda copy: (copy / "plugin" / "skills" / "other").mkdir(),
 }
 
 
@@ -71,13 +71,26 @@ def test_every_behaviour_case_rule_in_the_script_has_a_fault_that_proves_it():
     assert listed == sorted(FAULTS)
 
 
+def test_a_tag_that_is_no_skill_folder_is_not_taken_for_a_coach(cases_copy):
+    rewrite(prompt(cases_copy), "tags: [roadmap,", "tags: [smoke, roadmap,")
+    status, _out, err = run(sys.executable, CHECK, cases_copy)
+    assert status == 0, err
+
+
+def test_a_case_tagged_with_two_coaches_names_both(cases_copy):
+    (cases_copy / "plugin" / "skills" / "other").mkdir()
+    rewrite(prompt(cases_copy), "tags: [roadmap,", "tags: [other, roadmap,")
+    _status, _out, err = run(sys.executable, CHECK, cases_copy)
+    assert "B04 presses-on-a-vague-goal" in err and "['other', 'roadmap']" in err
+
+
 def test_a_coach_whose_rules_are_not_confirmed_needs_no_case_while_pending(cases_copy):
-    (cases_copy / "plugin" / "skills" / "other-coach").mkdir()
+    (cases_copy / "plugin" / "skills" / "other").mkdir()
     pending = cases_copy / "behaviour-cases"
     shutil.copy(CHECK, pending)
-    rewrite(pending, '    "roadmap-coach": ("R4", "R17", "R26"),\n', '    "roadmap-coach": ("R4", "R17", "R26"),\n    "other-coach": PENDING,\n')
+    rewrite(pending, '    "roadmap": ("R4", "R17", "R26"),\n', '    "roadmap": ("R4", "R17", "R26"),\n    "other": PENDING,\n')
     status, out, _err = run(sys.executable, pending, cases_copy)
-    assert status == 0 and "other-coach is PENDING" in out
+    assert status == 0 and "other is PENDING" in out
 
 
 def requirement_file(copy, number):

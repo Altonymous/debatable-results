@@ -28,7 +28,7 @@ chat.
 - The readiness verdict comes from the script. Every case in `harness/cases/` must produce its expected verdict, and
   every gate must fail alone in at least one case.
 - The script's gates and thresholds match `references/readiness-gates.md`, and every gate cites a requirement that
-  exists in `plugin.md` or its own coach's file (`scripts/requirement-scope`).
+  exists in `plugin.md` or its own coach's file.
 - The skill is well formed (`scripts/skill-structure`) and `plugin/` holds only files of the allowed kinds
   (`scripts/install-unit`).
 - Bundled scripts use the standard library only and never the network.

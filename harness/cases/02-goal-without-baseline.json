@@ -1,5 +1,5 @@
 {
-  "about": "A goal with no baseline number is refused by G01 alone.",
+  "about": "A goal with no baseline number is refused by G01 alone, and by no other gate.",
   "change": [
     [
       "del",

@@ -318,6 +318,7 @@ def now_has_an_honest_timeline(item, _roadmap):
     return "Needs a date range with a confidence level, or a hard date with the reason it is fixed"
 
 
+# Throwaway citation of R27 for issue 13.
 # id, requirement, where it applies, what it checks, the check.
 # "shape" gates describe how a horizon writes its timeline; they are skipped when asking what an item would be ready for.
 ROADMAP_GATES = [

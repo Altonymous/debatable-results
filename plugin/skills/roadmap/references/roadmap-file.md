@@ -1,7 +1,8 @@
 # The roadmap file
 
-One JSON object. `python scripts/roadmap_check.py template` prints an empty one, and
-`assets/example-roadmap.json` is a full example. Leave a field empty (`""`, `null`, `[]`) when the answer is not known;
+One JSON object. `python scripts/roadmap_check.py template` prints an empty one with no items, and
+`assets/example-roadmap.json` is a full example. The check needs at least one item, each with the horizon the person
+chose, before it gives a verdict. Leave a field empty (`""`, `null`, `[]`) when the answer is not known;
 the check reports the gap.
 
 ## Top level
@@ -15,10 +16,15 @@ the check reports the gap.
 | `capacity` | `available` (number), `unit` (for example `person-weeks`), `buffer_pct` (percent held for unplanned work) |
 | `items` | The list of items, at least one |
 | `not_doing` | List of `{ "item", "reason" }` |
-| `open_questions` | List of `{ "question", "owner", "due", "blocks" }`: `due` is `YYYY-MM-DD`; `blocks` lists the item ids waiting on the answer, or `"roadmap"` for the whole |
+| `open_questions` | List of `{ "question", "owner", "due", "blocks" }`: `due` is `YYYY-MM-DD`; `blocks` is always a list, never text: the ids of the items waiting on the answer, such as `["A", "C"]`, or `["roadmap"]` when the whole roadmap waits |
 
 A **metric**, for the goal and for each Now item, is `{ "name", "baseline", "target", "unit", "measured_by" }`.
 `baseline` and `target` are numbers, not text: write `41`, not `"41%"`, and put `%` in `unit`.
+
+A target given only relative to an unknown baseline, such as "10 points over today", is not a target yet. Leave
+`baseline` and `target` as `null` and add an open question that names the change, for example "Confirm the target once
+the baseline is known: 10 points over it", blocking `["roadmap"]` for the goal or `["A"]` for an item. The person
+confirms the absolute number when the baseline arrives.
 
 ## An item
 

@@ -72,7 +72,7 @@ def test_a_draft_is_rendered_but_marked_and_lists_its_gaps(ready):
     assert page.startswith("# Sign-in and activation, Q1 2027") and "Draft" not in page
     for heading in ("## Goal", "## Now", "## Next", "## Later", "## Not doing", "## Open questions"):
         assert heading in page
-    assert "Seven-day activation rate: 41% to 48%" in page and "2027-02-08 to 2027-03-08 (80% confidence)" in page
+    assert "- **Baseline:** 41%" in page and "2027-02-08 to 2027-03-08 (80% confidence)" in page
     del ready["items"][0]["owner"]
     draft = rc.render(ready)
     assert "**Draft, not ready to publish.**" in draft and "## Gaps to close before publishing" in draft and "- A: No named owner" in draft
@@ -104,13 +104,42 @@ def test_the_exit_status_is_the_verdict(ready, tmp_path):
     assert status == 2
 
 
-def test_the_empty_template_is_a_roadmap_that_fails_its_gates_rather_than_a_broken_file(tmp_path):
+def test_the_template_holds_no_placeholder_item_and_fails_its_gates_once_an_item_is_added(tmp_path):
     status, out, _err = run(sys.executable, SCRIPT, "template")
     assert status == 0
+    roadmap = json.loads(out)
+    assert roadmap["items"] == []
     path = tmp_path / "roadmap.json"
     path.write_text(out, encoding="utf-8")
+    status, _out, err = run(sys.executable, SCRIPT, "check", path)
+    assert status == 2 and "at least one item" in err
+    roadmap["items"] = [{"id": "A", "title": "", "horizon": "next"}]
+    path.write_text(json.dumps(roadmap), encoding="utf-8")
     status, out, _err = run(sys.executable, SCRIPT, "check", path)
     assert status == 1 and "NOT READY TO PUBLISH" in out
+
+
+def test_the_goal_section_shows_every_part_of_the_goal_or_says_it_is_not_set(ready):
+    page = rc.render(ready)
+    for line in (
+        "- **Metric:** Seven-day activation rate",
+        "- **Measured by:** Weekly cohort report from product analytics",
+        "- **Baseline:** 41%",
+        "- **Target:** 48%",
+        "- **Deadline:** 2027-03-31",
+    ):
+        assert line in page
+    ready["goal"] = {"statement": "More accounts activate.", "metric": {"name": "Activation", "baseline": None, "target": None}}
+    page = rc.render(ready)
+    for line in ("- **Measured by:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set"):
+        assert line in page
+
+
+def test_blocks_written_as_text_is_named_as_text_not_as_missing(ready):
+    ready["open_questions"][0]["blocks"] = "roadmap"
+    failed = rc.check(ready)["roadmap"]["failed"]
+    assert [f["gate"] for f in failed] == ["G06"]
+    assert 'blocks is always a list, such as ["roadmap"]' in failed[0]["message"]
 
 
 def test_the_shipped_example_is_the_one_the_harness_starts_from():

@@ -169,6 +169,9 @@ def open_questions_can_be_chased(roadmap):
     known = {item["id"] for item in rows(roadmap.get("items"))} | {"roadmap"}
     for entry in rows(roadmap.get("open_questions")):
         entry = obj(entry)
+        if text(entry.get("blocks")):
+            written = entry["blocks"]
+            return f'An open question has blocks written as text ("{written}"); blocks is always a list, such as ["{written}"]'
         gaps = missing(
             [
                 ("the question", text(entry.get("question"))),
@@ -506,6 +509,11 @@ def measure(metric):
     )
 
 
+def amount(metric, field):
+    value = number(metric.get(field))
+    return "not set" if value is None else f"{value:g}{text(metric.get('unit'))}"
+
+
 def render(roadmap):
     """The roadmap as a page for people. A roadmap that fails its gates is still rendered, marked as a draft with the gaps."""
     result = check(roadmap)
@@ -520,9 +528,16 @@ def render(roadmap):
         "## Goal",
         "",
         text(goal.get("statement")) or "Not set.",
+        "",
     ]
-    if metric_gaps(goal.get("metric")) is None:
-        out += ["", f"- {measure(goal.get('metric'))}", f"- By {goal.get('deadline') or 'no deadline set'}"]
+    metric = obj(goal.get("metric"))
+    out += [
+        f"- **Metric:** {text(metric.get('name')) or 'not set'}",
+        f"- **Measured by:** {text(metric.get('measured_by')) or 'not set'}",
+        f"- **Baseline:** {amount(metric, 'baseline')}",
+        f"- **Target:** {amount(metric, 'target')}",
+        f"- **Deadline:** {text(goal.get('deadline')) or 'not set'}",
+    ]
     for horizon, heading in (("now", "Now"), ("next", "Next"), ("later", "Later")):
         chosen = [item for item in roadmap["items"] if item["horizon"] == horizon]
         if not chosen:
@@ -564,24 +579,7 @@ TEMPLATE = {
     "review_date": "",
     "goal": {"statement": "", "metric": {"name": "", "baseline": None, "target": None, "unit": "", "measured_by": ""}, "deadline": ""},
     "capacity": {"available": None, "unit": "person-weeks", "buffer_pct": 20},
-    "items": [
-        {
-            "id": "A",
-            "title": "",
-            "horizon": "later",
-            "problem": "",
-            "moves_goal": "",
-            "solution": "",
-            "metric": {"name": "", "baseline": None, "target": None, "unit": "", "measured_by": ""},
-            "evidence": [{"kind": "", "summary": ""}],
-            "confidence": "",
-            "risks": {name: {"status": "", "note": ""} for name in RISKS},
-            "size": {"label": "", "low": None, "high": None, "unit": "person-weeks", "sized_by": ""},
-            "owner": "",
-            "timeline": {"type": "none"},
-            "depends_on": [],
-        }
-    ],
+    "items": [],
     "not_doing": [{"item": "", "reason": ""}],
     "open_questions": [{"question": "", "owner": "", "due": "", "blocks": []}],
 }

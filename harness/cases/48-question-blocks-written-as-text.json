@@ -1,0 +1,16 @@
+{
+  "about": "An open question whose blocks is written as text, not a list, fails the open-question gate.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocks",
+      "roadmap"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G06"
+    ]
+  }
+}

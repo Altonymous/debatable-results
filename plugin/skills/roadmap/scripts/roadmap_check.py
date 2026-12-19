@@ -494,16 +494,22 @@ def report(result):
     return "\n".join(lines)
 
 
+def shown(value):
+    return text(value) or "not set"
+
+
 def when(item):
     timeline = obj(item.get("timeline"))
     kind = text(timeline.get("type")).lower()
     if kind == "range":
-        return f"{timeline.get('earliest')} to {timeline.get('latest')} ({number(timeline.get('confidence_pct')):g}% confidence)"
+        sure = number(timeline.get("confidence_pct"))
+        confidence = "confidence not set" if sure is None else f"{sure:g}% confidence"
+        return f"{shown(timeline.get('earliest'))} to {shown(timeline.get('latest'))} ({confidence})"
     if kind == "hard_date":
-        return f"{timeline.get('date')} (fixed: {text(timeline.get('reason'))})"
+        return f"{shown(timeline.get('date'))} (fixed: {shown(timeline.get('reason'))})"
     if kind == "quarter":
-        return text(timeline.get("quarter"))
-    return "not dated"
+        return shown(timeline.get("quarter"))
+    return "not set"
 
 
 def measure(metric):
@@ -531,8 +537,8 @@ def render(roadmap):
     if not result["ready"]:
         out += ["> **Draft, not ready to publish.** The gaps are listed at the end.", ""]
     out += [
-        f"**Owner:** {text(roadmap.get('owner')) or 'not set'}  ",
-        f"**Next review:** {roadmap.get('review_date') or 'not set'}",
+        f"**Owner:** {shown(roadmap.get('owner'))}  ",
+        f"**Next review:** {shown(roadmap.get('review_date'))}",
         "",
         "## Goal",
         "",
@@ -541,11 +547,11 @@ def render(roadmap):
     ]
     metric = obj(goal.get("metric"))
     out += [
-        f"- **Metric:** {text(metric.get('name')) or 'not set'}",
-        f"- **Measured by:** {text(metric.get('measured_by')) or 'not set'}",
+        f"- **Metric:** {shown(metric.get('name'))}",
+        f"- **Measured by:** {shown(metric.get('measured_by'))}",
         f"- **Baseline:** {amount(metric, 'baseline')}",
         f"- **Target:** {amount(metric, 'target')}",
-        f"- **Deadline:** {text(goal.get('deadline')) or 'not set'}",
+        f"- **Deadline:** {shown(goal.get('deadline'))}",
     ]
     for horizon, heading in (("now", "Now"), ("next", "Next"), ("later", "Later")):
         chosen = [item for item in roadmap["items"] if item["horizon"] == horizon]
@@ -571,7 +577,7 @@ def render(roadmap):
             out += [f"- **Waiting on:** {chase(entry)}" for entry in waiting_on(roadmap, item["id"])]
     cut = [entry for entry in rows(roadmap.get("not_doing")) if text(obj(entry).get("item"))]
     if cut:
-        out += ["", "## Not doing", ""] + [f"- **{text(entry.get('item'))}:** {text(entry.get('reason'))}" for entry in cut]
+        out += ["", "## Not doing", ""] + [f"- **{text(entry.get('item'))}:** {shown(entry.get('reason'))}" for entry in cut]
     questions = [entry for entry in rows(roadmap.get("open_questions")) if text(obj(entry).get("question"))]
     if questions:
         out += ["", "## Open questions", ""] + [question_line(entry) for entry in questions]

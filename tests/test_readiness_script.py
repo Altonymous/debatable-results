@@ -158,3 +158,13 @@ def test_an_item_shows_who_it_is_waiting_on_and_by_when(ready):
     assert f"- **Waiting on:** {wait}" in page and "(owner: Security lead, due: 2027-01-22, blocks: A)" in page
     ready["open_questions"][0]["blocks"] = ["roadmap"]
     assert rc.check(ready)["waiting_on"] == [wait] and f"  Roadmap: {wait}" in rc.report(rc.check(ready))
+
+
+def test_no_field_line_on_the_page_is_empty_and_a_missing_value_reads_not_set(ready):
+    ready["items"][0]["timeline"] = {"type": "range", "earliest": "2027-02-08", "latest": "", "confidence_pct": None}
+    ready["items"][1]["timeline"] = {"type": "hard_date", "date": "2027-03-01", "reason": ""}
+    ready["not_doing"][0]["reason"] = ""
+    page = rc.render(ready)
+    assert "- **When:** 2027-02-08 to not set (confidence not set)" in page
+    assert "- **When:** 2027-03-01 (fixed: not set)" in page
+    assert "- **Redesign of the settings area:** not set" in page

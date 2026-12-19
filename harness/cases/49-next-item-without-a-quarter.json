@@ -1,0 +1,13 @@
+{
+  "about": "A Next item with no quarter yet fails, and its page says the quarter is not set rather than printing an empty line.",
+  "change": [
+    ["set", "items.2.timeline", {"type": "quarter", "quarter": ""}]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "C": ["G15"]
+    },
+    "render": ["- **When:** not set"]
+  }
+}

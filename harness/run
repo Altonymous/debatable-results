@@ -5,6 +5,9 @@ A case starts from the example roadmap that ships with the skill, applies its ch
 expects: the exit status, the gates that fail for the roadmap and for each item, and what each named item is ready for.
 Anything not named must pass. The script is run as a program, the way the skill runs it, and its exit status is read.
 
+Every case's roadmap is also rendered as the page people read. No field line on it may be empty, and a case may name
+lines the page must hold under "render".
+
 After the cases, every gate must have at least one case in which it is the only gate that fails. A gate that has never
 been seen to fire on its own is not trusted.
 
@@ -14,6 +17,7 @@ Exit status: 0 every case matched and every gate is proven, 1 otherwise.
 
 import copy
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -23,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = next((ROOT / "plugin" / "skills").glob("*/scripts/roadmap_check.py"))
 EXAMPLE = SCRIPT.parent.parent / "assets" / "example-roadmap.json"
 CASES = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "harness" / "cases"
+EMPTY_FIELD = re.compile(r"^\s*(?:- )?\*\*[^*]+:\*\*\s*$")
 
 
 def step(holder, key):
@@ -46,12 +51,29 @@ def apply(roadmap, changes):
     return roadmap
 
 
-def run_check(roadmap):
+def run_script(roadmap, *command):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "roadmap.json"
         path.write_text(json.dumps(roadmap), encoding="utf-8")
-        done = subprocess.run([sys.executable, str(SCRIPT), "check", str(path), "--json"], capture_output=True, text=True, check=False)
+        return subprocess.run([sys.executable, str(SCRIPT), command[0], str(path), *command[1:]], capture_output=True, text=True, check=False)
+
+
+def run_check(roadmap):
+    done = run_script(roadmap, "check", "--json")
     return done.returncode, (json.loads(done.stdout) if done.returncode in (0, 1) else None)
+
+
+def compare_page(expect, roadmap, status):
+    """Returns what is wrong with the rendered page: an empty field line, or a line the case names that is missing."""
+    if status not in (0, 1):
+        return []
+    done = run_script(roadmap, "render")
+    if done.returncode != 0:
+        return [f"render exited {done.returncode}: {done.stderr.strip()}"]
+    lines = done.stdout.splitlines()
+    wrong = [f"the page has an empty field line: {line!r}" for line in lines if EMPTY_FIELD.match(line)]
+    wrong += [f"the page lacks the line {line!r}" for line in expect.get("render", []) if line not in lines]
+    return wrong
 
 
 def compare(expect, status, result):
@@ -105,8 +127,10 @@ def main():
     for path in paths:
         try:
             case = json.loads(path.read_text(encoding="utf-8"))
-            status, result = run_check(apply(copy.deepcopy(example), case.get("change", [])))
+            roadmap = apply(copy.deepcopy(example), case.get("change", []))
+            status, result = run_check(roadmap)
             wrong, failed = compare(case["expect"], status, result)
+            wrong += compare_page(case["expect"], roadmap, status)
         except (KeyError, IndexError, ValueError, TypeError) as error:
             wrong, failed = [f"the case could not be run: {error!r}"], []
         if len(failed) == 1:

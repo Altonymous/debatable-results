@@ -1,17 +1,19 @@
 # Running the check
 
 How to start, check and render the roadmap file with `scripts/roadmap_check.py`, and how to read what it prints. Run
-the script by its full path in this skill's folder, from the folder that holds the roadmap file.
+it from the folder that holds the roadmap file, by its full path: `<skill>` below stands for this skill's base
+directory, the folder this skill was loaded from. Never run it as `scripts/roadmap_check.py` from the person's
+folder, where no such path exists.
 
 ## Starting a file
 
-    python scripts/roadmap_check.py template > roadmap.json
+    python3 <skill>/scripts/roadmap_check.py template > roadmap.json
 
 prints an empty roadmap. The format is in `references/roadmap-file.md`.
 
 ## Checking
 
-    python scripts/roadmap_check.py check roadmap.json
+    python3 <skill>/scripts/roadmap_check.py check roadmap.json
 
 Do not show the readiness map unless the person asked for it ("show the map"); then show it in a code block exactly
 as printed. Otherwise tell them the verdict in two or three plain sentences about their roadmap: whether it is ready,
@@ -33,7 +35,7 @@ machine-checked.
 
 ## Rendering the page
 
-    python scripts/roadmap_check.py render roadmap.json
+    python3 <skill>/scripts/roadmap_check.py render roadmap.json
 
 Put its output, unchanged, where the person chose. Every destination gets the same rendered text: do not retype,
 reword or reformat it, and keep the draft mark a page with failing gates carries. With no file tools there is no file

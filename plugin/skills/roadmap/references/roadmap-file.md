@@ -1,6 +1,6 @@
 # The roadmap file
 
-One JSON object. `python scripts/roadmap_check.py template` prints an empty one with no items, and
+One JSON object. The script's `template` command (`references/checking.md`) prints an empty one with no items, and
 `assets/example-roadmap.json` is a full example. Until the first item is added, the check fails G08. Each item
 carries the horizon the person chose. Leave a field empty (`""`, `null`, `[]`) when the answer is not known;
 the check reports the gap.

@@ -65,9 +65,12 @@ commit, on push, and on every pull request.
     pip install -r requirements-dev.txt
     scripts/check
 
-To release, bump `version` in `plugin/.claude-plugin/plugin.json` in a pull request, then push a tag such as
-`v0.2.0` on the merged commit. The release workflow refuses a tag that does not match, and writes the notes from the
-merged pull requests, grouped by the label their title gets.
+Installers install from main, so a pull request that changes what they receive bumps `version` in
+`plugin/.claude-plugin/plugin.json` itself, to the number its title calls for: a breaking change raises major (minor
+before 1.0.0), `feat` raises minor, anything else raises patch. `scripts/version-check` refuses any other number. After
+it merges, push a tag such as `v0.3.2` on the merged commit, before the next such change merges. The release workflow
+refuses a tag that does not match, and writes the notes from the merged pull requests, grouped by the label their
+title gets.
 
 `CLAUDE.md` holds only what the code and the checks cannot show. Open work and known gaps are GitHub issues.
 

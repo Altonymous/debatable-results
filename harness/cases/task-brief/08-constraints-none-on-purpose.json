@@ -1,0 +1,18 @@
+{
+  "about": "The single entry none, written on purpose, passes.",
+  "change": [
+    [
+      "set",
+      "scope.constraints",
+      [
+        "none"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "render": [
+      "- none"
+    ]
+  }
+}

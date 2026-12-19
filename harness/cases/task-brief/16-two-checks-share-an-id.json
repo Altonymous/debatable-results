@@ -1,0 +1,31 @@
+{
+  "about": "Two checks with one id.",
+  "change": [
+    [
+      "set",
+      "checks.1.id",
+      "C1"
+    ],
+    [
+      "set",
+      "done.0.checked_by",
+      [
+        "C1",
+        "C3"
+      ]
+    ],
+    [
+      "set",
+      "done.1.checked_by",
+      [
+        "C1"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G04"
+    ]
+  }
+}

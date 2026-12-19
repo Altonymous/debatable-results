@@ -1,0 +1,18 @@
+{
+  "about": "No checks at all fails every gate that rests on them.",
+  "change": [
+    [
+      "set",
+      "checks",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G04",
+      "G05",
+      "G06"
+    ]
+  }
+}

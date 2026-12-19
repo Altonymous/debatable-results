@@ -1,0 +1,26 @@
+{
+  "about": "Nine places in scope is probably more than one task.",
+  "change": [
+    [
+      "set",
+      "scope.in",
+      [
+        "app/area1/",
+        "app/area2/",
+        "app/area3/",
+        "app/area4/",
+        "app/area5/",
+        "app/area6/",
+        "app/area7/",
+        "app/area8/",
+        "app/area9/"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G07"
+    ]
+  }
+}

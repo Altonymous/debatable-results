@@ -1,0 +1,16 @@
+{
+  "about": "Nothing is ruled out, so the agent cannot tell where to stop.",
+  "change": [
+    [
+      "set",
+      "scope.out",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G02"
+    ]
+  }
+}

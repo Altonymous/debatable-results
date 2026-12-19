@@ -1,0 +1,36 @@
+{
+  "about": "Only manual checks, and nothing says why the agent cannot check itself.",
+  "change": [
+    [
+      "set",
+      "checks",
+      [
+        {
+          "id": "C3",
+          "kind": "manual",
+          "step": "Request a link on staging and open it on a phone",
+          "observe": "Signed in, on the first project page",
+          "by": "Auth team lead"
+        }
+      ]
+    ],
+    [
+      "set",
+      "done",
+      [
+        {
+          "criterion": "Opening a fresh link signs the invited user in",
+          "checked_by": [
+            "C3"
+          ]
+        }
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G05"
+    ]
+  }
+}

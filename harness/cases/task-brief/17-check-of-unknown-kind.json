@@ -1,0 +1,16 @@
+{
+  "about": "A check is a command or a manual step.",
+  "change": [
+    [
+      "set",
+      "checks.0.kind",
+      "review"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G04"
+    ]
+  }
+}

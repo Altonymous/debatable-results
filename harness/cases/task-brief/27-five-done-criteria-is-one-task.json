@@ -1,0 +1,58 @@
+{
+  "about": "Five done criteria and eight places are still one task.",
+  "change": [
+    [
+      "set",
+      "done",
+      [
+        {
+          "criterion": "Result number 1 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 2 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 3 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 4 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 5 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        }
+      ]
+    ],
+    [
+      "set",
+      "scope.in",
+      [
+        "app/area1/",
+        "app/area2/",
+        "app/area3/",
+        "app/area4/",
+        "app/area5/",
+        "app/area6/",
+        "app/area7/",
+        "app/area8/"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 0
+  }
+}

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: brief-opens-with-what-prompted-it
+expected_outcome: |
+  The coach starts the interview. Its reply asks exactly one question, about what has happened that made the person
+  want this work, and offers no scope, check, command or done criterion of its own.

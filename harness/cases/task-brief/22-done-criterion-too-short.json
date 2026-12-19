@@ -1,0 +1,16 @@
+{
+  "about": "A criterion of two words is not a result someone can observe.",
+  "change": [
+    [
+      "set",
+      "done.2.criterion",
+      "Tests pass"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G06"
+    ]
+  }
+}

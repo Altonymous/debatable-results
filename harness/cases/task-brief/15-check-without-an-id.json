@@ -1,0 +1,23 @@
+{
+  "about": "A check with no id cannot be named by a done criterion.",
+  "change": [
+    [
+      "set",
+      "checks.0.id",
+      ""
+    ],
+    [
+      "set",
+      "done.2.checked_by",
+      [
+        "C2"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G04"
+    ]
+  }
+}

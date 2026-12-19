@@ -1,0 +1,19 @@
+{
+  "about": "A list of blanks is an empty list.",
+  "change": [
+    [
+      "set",
+      "scope.in",
+      [
+        "",
+        "  "
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G02"
+    ]
+  }
+}

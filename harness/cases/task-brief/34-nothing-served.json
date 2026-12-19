@@ -1,0 +1,16 @@
+{
+  "about": "A brief may serve nothing named; it then says so.",
+  "change": [
+    [
+      "set",
+      "serves",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "render": [
+      "**Serves:** nothing named"
+    ]
+  }
+}

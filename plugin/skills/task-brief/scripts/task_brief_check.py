@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""Decides whether a task brief is ready to hand to an agent.
+
+The coach asks questions and records the answers; this script applies the gates. Keeping the decision in
+code means the same brief always gets the same verdict, and nobody can talk their way past a gate.
+
+Usage:
+    task_brief_check.py check brief.json [--json]
+    task_brief_check.py render brief.json
+    task_brief_check.py template
+
+Exit status: 0 ready to hand over, 1 one or more gates fail, 2 the file cannot be read as a task brief.
+
+Standard library only, so it runs wherever the skill is installed with nothing to download.
+Each gate cites the requirement it implements (R numbers, from docs/requirements/ in the project repository).
+"""
+
+import argparse
+import json
+import re
+import sys
+from datetime import date
+
+CHECK_KINDS = ("command", "manual")
+
+# Thresholds. Each is listed in references/readiness-gates.md and rests on a requirement in docs/requirements/;
+# a test keeps the two in step, so change the requirement first.
+MIN_OUTCOME_WORDS = 6
+MIN_REASON_WORDS = 6
+MIN_CRITERION_WORDS = 4
+MAX_DONE_CRITERIA = 5
+MAX_PLACES_IN_SCOPE = 8
+ACTIVITY_VERBS = ("refactor", "look into", "work on", "investigate", "explore", "research", "clean up", "try")
+VAGUE_WORDS = ("works", "working", "clean", "cleaner", "properly", "as expected", "better")
+LISTS = ("context", "checks", "done", "open_questions")
+
+
+class NotABrief(Exception):
+    """The file is not shaped like a task brief, so no verdict can be given."""
+
+
+def text(value):
+    return value.strip() if isinstance(value, str) else ""
+
+
+def words(value):
+    return len(text(value).split())
+
+
+def day(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def obj(value):
+    return value if isinstance(value, dict) else {}
+
+
+def rows(value):
+    return value if isinstance(value, list) else []
+
+
+def entries(value):
+    """The entries of a list that hold text, so a list of blanks counts as empty."""
+    return [text(entry) for entry in rows(value) if text(entry)]
+
+
+def missing(parts):
+    """Joins the names of the parts that are absent, or returns None when nothing is."""
+    absent = [name for name, present in parts if not present]
+    return ", ".join(absent) if absent else None
+
+
+def check_ids(brief):
+    return {text(obj(check).get("id")) for check in rows(brief.get("checks"))} - {""}
+
+
+# ---- Gates ---------------------------------------------------------------------------------------------------------
+
+
+def states_the_outcome(brief):
+    gaps = missing(
+        [
+            ("a title", text(brief.get("title"))),
+            (f"an outcome of at least {MIN_OUTCOME_WORDS} words", words(brief.get("outcome")) >= MIN_OUTCOME_WORDS),
+            (f"a reason of at least {MIN_REASON_WORDS} words", words(brief.get("reason")) >= MIN_REASON_WORDS),
+        ]
+    )
+    return "The brief is missing " + gaps if gaps else None
+
+
+def draws_its_boundaries(brief):
+    scope = obj(brief.get("scope"))
+    gaps = missing(
+        [
+            ("a place in scope (a path, module or area)", entries(scope.get("in"))),
+            ("something out of scope", entries(scope.get("out"))),
+            ('its constraints (or the single entry "none")', entries(scope.get("constraints"))),
+        ]
+    )
+    return "The scope is missing " + gaps if gaps else None
+
+
+def gives_starting_context(brief):
+    context = rows(brief.get("context"))
+    if not context:
+        return "No starting point: name a file, document or command the agent reads first"
+    for place, entry in enumerate(context, 1):
+        gaps = missing([("what to read", text(obj(entry).get("source"))), ("why it matters", text(obj(entry).get("why")))])
+        if gaps:
+            return f"Starting point {place} is missing {gaps}"
+    return None
+
+
+def check_gaps(check):
+    kind = text(check.get("kind")).lower()
+    if kind == "command":
+        return missing([("the command", text(check.get("command"))), ("the expected exit status or output", text(check.get("expect")))])
+    if kind == "manual":
+        return missing([("the step", text(check.get("step"))), ("the result to observe", text(check.get("observe"))), ("who does it", text(check.get("by")))])
+    return "a kind of command or manual"
+
+
+def says_how_it_is_checked(brief):
+    checks = rows(brief.get("checks"))
+    if not checks:
+        return "No checks: say how the work will be checked"
+    seen = set()
+    for place, check in enumerate(checks, 1):
+        check = obj(check)
+        name = text(check.get("id"))
+        if not name:
+            return f"Check {place} has no id"
+        if name in seen:
+            return f"Two checks share the id {name}"
+        seen.add(name)
+        gaps = check_gaps(check)
+        if gaps:
+            return f"Check {name} is missing {gaps}"
+    return None
+
+
+def agent_can_check_itself(brief):
+    if any(text(obj(check).get("kind")).lower() == "command" for check in rows(brief.get("checks"))):
+        return None
+    if text(brief.get("no_command_reason")):
+        return None
+    return "No check is a command the agent can run itself, and no reason says why none can be"
+
+
+def says_what_done_looks_like(brief):
+    done = rows(brief.get("done"))
+    if not done:
+        return "No done criteria: say what someone will see when the work is done"
+    known = check_ids(brief)
+    for place, entry in enumerate(done, 1):
+        entry = obj(entry)
+        if words(entry.get("criterion")) < MIN_CRITERION_WORDS:
+            return f"Done criterion {place} is missing or shorter than {MIN_CRITERION_WORDS} words"
+        named = [text(name) for name in rows(entry.get("checked_by")) if text(name)]
+        if not named:
+            return f"Done criterion {place} names no check that covers it"
+        absent = [name for name in named if name not in known]
+        if absent:
+            return f"Done criterion {place} names {', '.join(absent)}, which is not a check in the brief"
+    return None
+
+
+def is_one_task(brief):
+    done, places = len(rows(brief.get("done"))), len(entries(obj(brief.get("scope")).get("in")))
+    if done > MAX_DONE_CRITERIA:
+        return f"{done} done criteria; more than {MAX_DONE_CRITERIA} is probably more than one task, so split it into several briefs"
+    if places > MAX_PLACES_IN_SCOPE:
+        return f"{places} places in scope; more than {MAX_PLACES_IN_SCOPE} is probably more than one task, so split it into several briefs"
+    return None
+
+
+def blocks(entry):
+    return entry.get("blocking") is True
+
+
+def open_questions_can_be_chased(brief):
+    for place, entry in enumerate(rows(brief.get("open_questions")), 1):
+        entry = obj(entry)
+        if isinstance(entry.get("blocking"), str):
+            return f'Open question {place} has blocking written as text ("{entry["blocking"]}"); it is true or false'
+        gaps = missing(
+            [
+                ("the question", text(entry.get("question"))),
+                ("a named owner", text(entry.get("owner"))),
+                ("a due date (YYYY-MM-DD)", day(entry.get("due"))),
+                ("blocking, or what the agent should assume until it is answered", blocks(entry) or text(entry.get("assumption"))),
+            ]
+        )
+        if gaps:
+            return f"Open question {place} is missing {gaps}"
+    return None
+
+
+def nothing_blocks(brief):
+    blocking = [text(obj(entry).get("question")) or "an unnamed question" for entry in rows(brief.get("open_questions")) if blocks(obj(entry))]
+    if blocking:
+        return "Waiting on an answer that blocks the work: " + "; ".join(blocking)
+    return None
+
+
+def names_who_accepts(brief):
+    return None if text(brief.get("owner")) else "No named owner to answer the agent's questions and accept the work"
+
+
+# id, requirement, what it checks, the check.
+BRIEF_GATES = [
+    ("G01", "R27", "States the outcome, as a result, and why it is wanted", states_the_outcome),
+    ("G02", "R28", "Says what is in scope, what is out, and the constraints", draws_its_boundaries),
+    ("G03", "R29", "Gives the agent its starting context, each with a reason", gives_starting_context),
+    ("G04", "R30", "Every check is complete: a command with its expected result, or a manual step with who does it", says_how_it_is_checked),
+    ("G05", "R30", "At least one check is a command the agent can run, or the brief says why none can be", agent_can_check_itself),
+    ("G06", "R31", "Every done criterion is observable and covered by a check that exists", says_what_done_looks_like),
+    ("G07", "R32", "Small enough to be one task", is_one_task),
+    ("G08", "R33", "Every open question has an owner, a due date, and is blocking or says what to assume", open_questions_can_be_chased),
+    ("G09", "R33", "No open question blocks the work", nothing_blocks),
+    ("G10", "R34", "Names who accepts the work", names_who_accepts),
+]
+
+
+def read_structure(brief):
+    """Raises NotABrief when the file cannot be judged at all."""
+    if not isinstance(brief, dict):
+        raise NotABrief("the file must hold one JSON object")
+    for name in LISTS:
+        if name in brief and not isinstance(brief[name], list):
+            raise NotABrief(f"'{name}' must be a list")
+    if "scope" in brief and not isinstance(brief["scope"], dict):
+        raise NotABrief("'scope' must be an object with in, out and constraints")
+    for name in ("in", "out", "constraints"):
+        if not isinstance(obj(brief.get("scope")).get(name, []), list):
+            raise NotABrief(f"'scope.{name}' must be a list")
+
+
+def starts_with_activity(outcome):
+    lowered = text(outcome).lower()
+    return next((verb for verb in ACTIVITY_VERBS if re.match(rf"{verb}\b", lowered)), None)
+
+
+def warnings_for(brief):
+    found = []
+    verb = starts_with_activity(brief.get("outcome"))
+    if verb:
+        found.append({"id": "W01", "message": f'The outcome starts with "{verb}", which describes effort; say what will be true when it is done'})
+    for place, entry in enumerate(rows(brief.get("done")), 1):
+        criterion = text(obj(entry).get("criterion")).lower()
+        vague = next((word for word in VAGUE_WORDS if re.search(rf"\b{word}\b", criterion)), None)
+        if vague:
+            found.append({"id": "W02", "message": f'Done criterion {place} rests on "{vague}"; say what someone will see'})
+    if re.search(r"\band\b", text(brief.get("outcome")).lower()):
+        found.append({"id": "W03", "message": 'The outcome is joined by "and"; it may be two tasks'})
+    return found
+
+
+def chase(entry):
+    return f"{text(entry.get('owner')) or 'nobody'}, by {entry.get('due') or 'no date'}: {text(entry.get('question'))}"
+
+
+def check(brief):
+    read_structure(brief)
+    failed = []
+    for gate, requirement, _what, test in BRIEF_GATES:
+        message = test(brief)
+        if message:
+            failed.append({"gate": gate, "requirement": requirement, "message": message})
+    total = len(BRIEF_GATES)
+    return {
+        "title": text(brief.get("title")) or "Untitled task brief",
+        "ready": not failed,
+        "score": {"passed": total - len(failed), "total": total},
+        "brief": {"passed": total - len(failed), "total": total, "failed": failed},
+        "waiting_on": [chase(obj(entry)) for entry in rows(brief.get("open_questions")) if blocks(obj(entry))],
+        "warnings": sorted(warnings_for(brief), key=lambda warning: warning["id"]),
+    }
+
+
+def bar(passed, total, width=10):
+    filled = round(width * passed / total) if total else 0
+    return "█" * filled + "░" * (width - filled)
+
+
+def report(result):
+    score = result["score"]
+    lines = [
+        f"Task brief: {result['title']}",
+        f"ready: {bar(score['passed'], score['total'])} {score['passed']}/{score['total']} gates",
+        "-" * 66,
+        "READY TO HAND OVER" if result["ready"] else f"NOT READY TO HAND OVER: {len(result['brief']['failed'])} gate(s) fail",
+    ]
+    lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in result["brief"]["failed"]]
+    if result["waiting_on"]:
+        lines.append("Waiting on")
+        lines += [f"  {wait}" for wait in result["waiting_on"]]
+    if result["warnings"]:
+        lines.append("Warnings (these do not block handing over)")
+        lines += [f"  {w['id']} {w['message']}" for w in result["warnings"]]
+    return "\n".join(lines)
+
+
+def shown(value):
+    return text(value) or "not set"
+
+
+def bullets(values, empty):
+    found = entries(values)
+    return [f"- {value}" for value in found] if found else [f"- {empty}"]
+
+
+def check_line(check):
+    check = obj(check)
+    name = text(check.get("id")) or "?"
+    if text(check.get("kind")).lower() == "command":
+        return f"- **{name}** (command): `{shown(check.get('command'))}`, expect {shown(check.get('expect'))}"
+    return f"- **{name}** (manual, by {shown(check.get('by'))}): {shown(check.get('step'))}; observe {shown(check.get('observe'))}"
+
+
+def question_line(entry):
+    then = "blocks the work" if blocks(entry) else f"until then, assume: {shown(entry.get('assumption'))}"
+    return f"- {shown(entry.get('question'))} (owner: {shown(entry.get('owner'))}, due: {shown(entry.get('due'))}; {then})"
+
+
+def render(brief):
+    """The brief as a page an agent and a person read. A brief that fails its gates is still rendered, marked as a draft."""
+    result = check(brief)
+    scope = obj(brief.get("scope"))
+    out = [f"# {result['title']}", ""]
+    if not result["ready"]:
+        out += ["> **Draft, not ready to hand over.** The gaps are listed at the end.", ""]
+    out += [f"**Accepted by:** {shown(brief.get('owner'))}  ", f"**Serves:** {text(brief.get('serves')) or 'nothing named'}", ""]
+    out += ["## Outcome", "", text(brief.get("outcome")) or "Not set.", "", "## Why", "", text(brief.get("reason")) or "Not set.", ""]
+    out += ["## Scope", "", "In scope:", "", *bullets(scope.get("in"), "not set"), "", "Out of scope:", "", *bullets(scope.get("out"), "not set")]
+    out += ["", "Constraints:", "", *bullets(scope.get("constraints"), "not set"), "", "## Start here", ""]
+    context = [obj(entry) for entry in rows(brief.get("context"))]
+    out += [f"- `{shown(entry.get('source'))}`: {shown(entry.get('why'))}" for entry in context] or ["- not set"]
+    out += ["", "## Checks", ""]
+    out += [check_line(entry) for entry in rows(brief.get("checks"))] or ["- not set"]
+    if text(brief.get("no_command_reason")):
+        out += ["", f"No command check, because {text(brief.get('no_command_reason'))}"]
+    out += ["", "## Done when", ""]
+    done = [obj(entry) for entry in rows(brief.get("done"))]
+    out += [f"- {shown(entry.get('criterion'))} (checked by {', '.join(entries(entry.get('checked_by'))) or 'no check'})" for entry in done] or ["- not set"]
+    questions = [obj(entry) for entry in rows(brief.get("open_questions"))]
+    if questions:
+        out += ["", "## Open questions", "", *[question_line(entry) for entry in questions]]
+    if not result["ready"]:
+        out += ["", "## Gaps to close before handing over", "", *[f"- {f['message']}" for f in result["brief"]["failed"]]]
+    return "\n".join(out) + "\n"
+
+
+TEMPLATE = {
+    "title": "",
+    "owner": "",
+    "serves": "",
+    "outcome": "",
+    "reason": "",
+    "scope": {"in": [], "out": [], "constraints": []},
+    "context": [],
+    "checks": [],
+    "no_command_reason": "",
+    "done": [],
+    "open_questions": [],
+}
+
+
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except OSError as error:
+        raise NotABrief(f"cannot read {path}: {error.strerror}") from error
+    except ValueError as error:
+        raise NotABrief(f"{path} is not valid JSON: {error}") from error
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Readiness check for a task brief file.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    checking = commands.add_parser("check", help="apply the gates and print the verdict")
+    checking.add_argument("file")
+    checking.add_argument("--json", action="store_true", help="print the result as JSON")
+    commands.add_parser("render", help="print the brief as a Markdown page").add_argument("file")
+    commands.add_parser("template", help="print an empty task brief file")
+    args = parser.parse_args(argv)
+    if args.command == "template":
+        print(json.dumps(TEMPLATE, indent=2))
+        return 0
+    try:
+        brief = load(args.file)
+        if args.command == "render":
+            sys.stdout.write(render(brief))
+            return 0
+        result = check(brief)
+    except NotABrief as error:
+        print(f"task_brief_check: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2) if args.json else report(result))
+    return 0 if result["ready"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

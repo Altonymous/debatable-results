@@ -1,0 +1,24 @@
+{
+  "about": "A blocking question keeps the brief from being ready, and says who it waits on.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocking",
+      true
+    ],
+    [
+      "set",
+      "open_questions.0.assumption",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G09"
+    ],
+    "render": [
+      "- Should a link sign in a user whose account is locked? (owner: Security lead, due: 2027-01-22; blocks the work)"
+    ]
+  }
+}

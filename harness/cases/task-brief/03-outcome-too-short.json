@@ -1,0 +1,16 @@
+{
+  "about": "An outcome of a few words does not say what will be true.",
+  "change": [
+    [
+      "set",
+      "outcome",
+      "Email sign-in links"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G01"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "about": "A question that does not block must say what to assume meanwhile.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.assumption",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G08"
+    ]
+  }
+}

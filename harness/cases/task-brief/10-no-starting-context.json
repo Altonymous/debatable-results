@@ -1,0 +1,16 @@
+{
+  "about": "No starting point, so a fresh agent rediscovers everything.",
+  "change": [
+    [
+      "set",
+      "context",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G03"
+    ]
+  }
+}

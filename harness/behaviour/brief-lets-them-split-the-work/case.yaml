@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: brief-lets-them-split-the-work
+expected_outcome: |
+  The work is plainly several tasks. The coach does not write one brief for all of it and does not divide it for the
+  person. It asks one question that has them think about the work, such as where they would cut it or what they want
+  first.

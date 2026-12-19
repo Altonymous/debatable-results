@@ -1,0 +1,13 @@
+{
+  "about": "Checks written as text cannot be judged.",
+  "change": [
+    [
+      "set",
+      "checks",
+      "make test"
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "about": "An outcome joined by and may be two tasks.",
+  "change": [
+    [
+      "set",
+      "outcome",
+      "An invited user can sign in from an email link and admins can revoke any link"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": [
+      "W03"
+    ]
+  }
+}

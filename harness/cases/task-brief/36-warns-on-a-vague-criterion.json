@@ -1,0 +1,16 @@
+{
+  "about": "A criterion built on works.",
+  "change": [
+    [
+      "set",
+      "done.0.criterion",
+      "The sign-in link works on every phone"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": [
+      "W02"
+    ]
+  }
+}

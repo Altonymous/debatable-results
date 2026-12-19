@@ -1,0 +1,16 @@
+{
+  "about": "A command with no expected result checks nothing.",
+  "change": [
+    [
+      "set",
+      "checks.0.expect",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G04"
+    ]
+  }
+}

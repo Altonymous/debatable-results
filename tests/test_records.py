@@ -1,5 +1,6 @@
 """Requirements and issue forms keep the shape their templates set."""
 
+import os
 import re
 import sys
 

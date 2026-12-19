@@ -9,7 +9,7 @@
   "expect": {
     "exit": 1,
     "roadmap": [
-      "G01"
+      "G02"
     ]
   }
 }

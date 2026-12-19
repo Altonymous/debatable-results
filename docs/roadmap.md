@@ -6,9 +6,23 @@
   structure and install-unit checks, commit hooks, and continuous integration.
 - 2026-12-19. Install route chosen from the official documentation and recorded in decision 0003. `claude plugin
   validate` passed on the marketplace and on the plugin.
+- 2026-12-19. The private repository was created and the first commit pushed to main. First run of continuous
+  integration: `lint`, `tests`, `harness`, `skill-structure` and `install-unit` passed; `privacy` failed closed, as
+  designed, because the `PRIVATE_TERMS` secret is not set; `pr-rules` did not run because it runs only on pull requests.
+- 2026-12-19. Every check was seen to fire on its own fault and on no other, locally, by `tests/test_checks_fire.py`:
+  nine structure rules, five install-unit rules, a harness case with the wrong expected verdict, a gate with no case
+  that isolates it, a private term (a made-up canary word) in a file and in a commit message, a missing private list, a
+  change over the size limit, a criteria change with no new decision record, and a push to main refused by the
+  pre-push hook. The harness itself requires each of the 18 readiness gates to fail alone in at least one case.
+- 2026-12-19. The owner built the private-terms list from real private details, kept outside the repository, and set
+  it as the `PRIVATE_TERMS` secret. The failed runs were re-run: every check passed on main and on pull requests 1 to
+  4.
 
 ## Known gaps
 
+- **The gates have not been proven on the server.** The guidance asks for one pull request per rule, each refused by
+  its intended check and no other, then closed unmerged. Seven are needed. The one for the privacy rule must not use
+  a real term: add a made-up canary word to the list and the secret for that pull request, and remove it afterwards.
 - **Requirements R5 to R10 have confirmed criteria but proposed pass conditions, and R11 to R17 are wholly proposed.**
   The owner has not said yes to the thresholds or to the roadmap-level gates. Every gate in the script that cites one
   of these rests on a proposal.
@@ -19,8 +33,6 @@
   organization by any of the three routes in decision 0003.
 - **Main is not protected on the server.** See decision 0004. A pull request with failing checks can still be merged
   by hand.
-- **The private-terms list holds no real terms.** The owner has to build it from this project's own private details,
-  locally and as the `PRIVATE_TERMS` secret.
 - **No licence has been chosen.** One is needed before the repository goes public.
 - **The plugin has no icon.** The validator reports it as a warning; it matters only for a public directory listing.
 - **The skill has only been dry-run by its author.** No product manager has used it.

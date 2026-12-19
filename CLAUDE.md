@@ -12,6 +12,8 @@ not repeated here: its error message says what to do.
 - A decided rule stands until a pull request replaces it and names what enforces the replacement. A small project is
   no reason to simplify or swap one: each was chosen over an alternative. Put a new rule on the cheapest layer that
   holds it: codebase, static analysis, verification, and prose last.
+- A product rule exists only if it is a numbered requirement the owner confirmed. Add anything else as proposed and
+  ask, because no check can know whether the owner said yes.
 - Anything not enforced, not tested or deferred gets an issue labelled `gap`, so it stays visible after the session
   that found it ends.
 - The behaviour cases in `harness/behaviour/` are not run by any check (#10). A change to a coach's `SKILL.md` is

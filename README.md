@@ -43,6 +43,22 @@ Ask Claude to help build or check a product roadmap. To check a roadmap file dir
 
 Exit status 0 means ready to publish, 1 means gates fail, 2 means the file is not a roadmap.
 
+## How it earns trust
+
+Every check sits on one layer of Lauren Tan's Poteto Pyramid. Cost rises down the table, so each rule is pushed as
+high as it will go.
+
+| Layer | What sits there |
+|---|---|
+| Codebase | The readiness verdict is code: `roadmap_check.py`, standard library only, same file in, same verdict out |
+| Static analysis | Lint and format, `skill-structure`, `install-unit`, `private-scan`, `pr-rules` |
+| Verification | Unit tests and the harness cases. The behaviour cases are written but not yet run (#10), and no install has been tried end to end (#11) |
+| Prose | The interview in `SKILL.md`, the rules in `CLAUDE.md`, the decision records and the requirements |
+| Human review | The owner confirms requirements and merges, never on a red check |
+
+The hooks and continuous integration are not layers. They decide when the static and verification checks run: on
+commit, on push, and on every pull request.
+
 ## Working on it
 
     git config core.hooksPath .githooks
@@ -55,3 +71,6 @@ Exit status 0 means ready to publish, 1 means gates fail, 2 means the file is no
 
 The interview style, one question at a time with strict acceptance, follows the Socratic tutor skill published by Jane
 Street under the MIT licence. No text from it is included.
+
+The layered view of where each check belongs comes from Lauren Tan's talk "All Code Is Slop (Except Mine)"
+(https://www.youtube.com/watch?v=O_zcc6Xl12g).

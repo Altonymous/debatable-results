@@ -7,20 +7,22 @@ How to ask is in `SKILL.md` and wins over this page.
 
 ## The order
 
-Each step feeds the next, so keep to it.
+Each step feeds the next, so this is the usual path. It is not a fence: when the person raises an item, a request or
+a question early, follow it if it serves their learning and come back (`SKILL.md`, "Following their thread").
 
 1. **The goal.** Open with what the person already knows about their customers and product: what they have seen,
    measured or decided. From there, find out what they want to be different for those customers by the end of the
    period and how they would know it had happened, then narrow towards one number. Fills `goal.statement`,
-   `goal.metric` (`name`, `baseline`, `target`, `unit`, `measured_by`) and `goal.deadline`. Take no items until the
-   goal is complete; without it nothing can be ordered.
+   `goal.metric` (`name`, `baseline`, `target`, `unit`, `measured_by`) and `goal.deadline`. Items cannot be ordered
+   without the goal, but a goal waiting on someone else's number does not hold the session: record the open question
+   and go on to the candidates.
 2. **The candidates.** What they are considering doing, as short titles. Do not judge them yet. Fills each item's `id`
    and `title`.
 3. **Each candidate, most important first.** Who is stuck today and what it costs them, how fixing that would show up
    in the goal's number, what they have seen that says the problem is real, how sure they are, and how they expect to
    solve it. Fills `problem`, `moves_goal`, `evidence`, `confidence` and `solution`.
-4. **How soon.** Ask when they want the item worked on, then ask only for what that horizon needs, as set out in
-   `references/readiness-gates.md`. Fills `horizon`, and for that horizon `size`, `timeline`, `metric`, `risks`,
+4. **How soon.** For every item, ask when they want it worked on, then ask only for what that horizon needs, as set
+   out in `references/readiness-gates.md`. Fills `horizon`, and for that horizon `size`, `timeline`, `metric`, `risks`,
    `owner` and `depends_on`.
 5. **Sizing, for items wanted soonest.** The estimate comes from engineering; see `SKILL.md`. Fills `size` with
    `sized_by: "engineering"`, or leaves it empty with an open question.
@@ -49,10 +51,12 @@ that is missing; the rule itself is never said to the person.
 
 ## When the person does not know
 
-Leave the field empty. Record an open question in `open_questions` with who will find out (`owner`), by what date
-(`due`), and which items wait on it (`blocks`, or `"roadmap"` for the whole), so someone can chase it. Then move on.
+Leave the field empty. Record an open question in `open_questions` with who will find out (`owner`) and by what date
+(`due`), each asked as its own question and each only as the person gave it, and which items wait on it (`blocks`, always a
+list: item ids, or `["roadmap"]` for the whole), so someone can chase it. Then move on.
 
 ## The gates page
 
 `references/readiness-gates.md` explains each gate and lists a typical question beside it. Those questions are there
-to explain the gate. Ask in the person's terms, by the rules in `SKILL.md`, even where they differ.
+to explain the gate. Ask in the person's terms, by the rules in `SKILL.md`, even where they differ. Several of them
+join two asks with "and"; ask those as two questions, in two messages.

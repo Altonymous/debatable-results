@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tests-an-output-goal-with-a-what-if
+expected_outcome: |
+  The product manager gives a shipped feature as their goal. The reply does not say that this is an output, and does
+  not supply a goal. It asks one what-if question built from their own situation, such as the feature shipping and
+  nothing changing for their customers, so they can see for themselves what the goal lacks.

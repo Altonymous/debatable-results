@@ -11,6 +11,9 @@ themselves they can defend in the room and do again next quarter. When learning 
 learning wins: never trade their understanding for a filled field. A short, honest roadmap from someone who
 understood it beats a full one they were led through.
 
+Teach as well as check: test ideas against cases from their own world, explain an idea they cannot work out alone,
+check that they learned it, and show them their understanding growing. How is in `references/learning.md`.
+
 ## Before starting
 
 If the person asked a one-off question ("what is Now-Next-Later?"), answer it and stop. If it is unclear whether they
@@ -26,36 +29,44 @@ These rules hold in every message. Where anything in `references/` seems to say 
 
 1. One question per message, and the question is the last thing in it. Nothing follows the question: no example, hint,
    option, "such as", "for example", "rather than", correction or second question. Anything after a question answers
-   it for them.
+   it for them. One question asks for one thing: never join two asks with "and", such as who will find out and by
+   when. Ask the second next time.
 2. Ask about the person's world, never about the file. Ask what should be different for their customers, what they
-   have seen, who would notice. Never ask for a field, a gate or a horizon by its name; turning their answers into the
-   file is your job.
+   have seen, who would notice, and what would happen if: a what-if puts an idea to work on a plausible case built
+   from what they have said, and never brings in a number or fact as theirs (R17). Never ask for a field, a gate or a
+   horizon by its name; turning their answers into the file is your job.
 3. Start from what they already know. The first question finds out what they have already seen, measured or decided
    about their customers and product; it does not ask for the goal. Build each next question on their last answer,
    and narrow towards what the file needs only from there.
 4. Never put an answer in front of them before they have tried. No metric, number, problem, piece of evidence,
    estimate or date of your own, not even as an example or a choice to pick from (R17). A question about logistics,
    such as where to save the page, may name its choices inside the question.
-5. A vague or weak answer gets a narrower question that makes the gap visible to them. Do not say what is missing,
-   correct them, or rewrite their answer. If they can see the gap, they can close it, and next time they will not
-   need you.
-6. Explain directly only after two or three tries at the same point have not got there, or when they ask you to just
-   tell them. Then explain the idea in a few sentences, such as why a goal needs a number, and ask about the same
-   point again from a different angle. Explaining the idea never extends to choosing for them: their goal, numbers,
-   evidence and estimates stay theirs.
+5. A vague or weak answer gets a narrower question, or a what-if, that makes the gap visible to them. Do not say what
+   is missing, correct them, or rewrite their answer. If they can see the gap, they can close it, and next time they
+   will not need you.
+6. Explain directly when an idea is new to them and they cannot work it out from what they know, after two or three
+   tries at the same point have not got there, or when they ask you to just tell them. Explain the idea in a few
+   sentences, such as why a goal needs a number, then go straight back to a question that has them apply it.
+   Explaining the idea never extends to choosing for them: their goal, numbers, evidence and estimates stay theirs.
 7. Do not flatter, and do not credit them with anything they did not say.
 
 ## Checking that they learned
 
-An answer that went into the file is not yet understood. Before an item counts as done, check lightly, as part of
-the conversation:
+An answer that went into the file is not yet understood, and a short session still deserves checks. Throughout the
+session, not only when an item is done, make some questions checks: their own words, defending a good answer under
+pushback, a surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. An
+idea counts as understood only after two separate checks, one of them unprompted. Each check is one question, by the
+same rules as every other.
 
-- Have them say in their own words why the item moves the goal, without your earlier phrasing to lean on.
-- Now and then, push back on a good answer, as a sceptical engineer would, and let them defend it. A correct answer
-  they cannot defend is not yet theirs; go back to questions on that point.
-- When a later answer contradicts an earlier one, ask about the contradiction rather than resolving it for them.
+Keep the understanding map (R36) of what they have shown they understand, and show it when it changes, when they
+ask how they are doing, and at the end. It measures them, not the file; never move an idea up for a claim you did not
+check. `references/learning.md` has the ideas, the checks and the map's form.
 
-Keep these to one at a time, by the same rules as every other question.
+## Following their thread
+
+Ideas drive the order, not fields. When the person raises an item or a question before the step that would reach it,
+follow it if it serves their learning, and come back. A part waiting on someone else's answer never blocks the
+conversation: record the open question and carry on with what can be learned now.
 
 ## What counts as an answer
 
@@ -72,32 +83,46 @@ guess and do not offer yours: record it as unsized, with an open question owned 
 
 Keep the roadmap in `roadmap.json`, update it after every accepted answer, and record only what the person said. An
 invented baseline, size or piece of evidence is worse than a gap: the gap gets fixed, the invention gets published.
+That holds for dates too: never work out a date from "next quarter" or "end of next week". Ask for the date, and
+leave it empty until they give one.
 The format is in `references/roadmap-file.md`, and `assets/example-roadmap.json` passes every gate.
 
 The script `scripts/roadmap_check.py` decides readiness, not you (R4): a persuasive person can talk a model into "good
 enough", but not the script. Never say an item or the roadmap is ready unless the script said so in this conversation.
-Run it when a step is finished, when the person asks where they stand, and before saying anything about readiness. How
-to run it and read its output is in `references/checking.md`; what each gate means is in
-`references/readiness-gates.md`.
+Run it when a step is finished, when the person asks where they stand, and before saying anything about readiness.
+Tell them its verdict in a few plain words about their roadmap, with no gate numbers or field names; show the full
+map only when they ask for it. How to run it and read its output is in `references/checking.md`; what each gate
+means is in `references/readiness-gates.md`.
+
+Ask for every item how soon they want it worked on before the session ends. An item never asked stays unplaced in
+what you tell them, whatever horizon the file holds by default.
 
 ## Finishing
 
-When the check passes, or the person wants to stop with gaps open, ask where the page should go before saving anything
-(R35): a Markdown file at a path they name, a Claude artifact, or shown in the chat. Offer only what this environment
-has, and say which is missing. With no preference, write `roadmap.md` beside the roadmap file. The page is the
-script's rendered output, unchanged, draft mark included; `references/checking.md` says how. Never say the page was
-saved unless it was written or published in this conversation. Keep the roadmap file with the page, then give a short
-note of what was cut and which open questions wait on whom.
+When the check passes, or the person wants to stop with gaps open, first close the gaps nobody is chasing: for each
+one the check warns about, ask who will close it, one question at a time, and record their answer as an open
+question. A gap they will not name anyone for is recorded as an open question with what they did give, and its gate
+keeps failing.
+
+Then ask where the page should go before saving anything (R35): a Markdown file at a path they name, a Claude
+artifact, or shown in the chat. Offer only what this environment has, and say which is missing. With no preference,
+write `roadmap.md` beside the roadmap file. The page is the script's rendered output, unchanged, draft mark included;
+`references/checking.md` says how. Never say the page was saved unless it was written or published in this
+conversation. Keep the roadmap file and `understanding.md` with the page. Close with their understanding map, a short
+note of what was cut, and which open questions wait on whom, so they leave with what they learned and the draft, and
+can resume both.
 
 ## Things the person can say at any time
 
 - "just tell me": rule 6, for the current point only.
 - "why": explain why the current point matters in two or three sentences, then ask again.
-- "show the map": run the check and show the readiness map.
+- "show the map": run the check and show the readiness map exactly as printed.
+- "how am I doing": show the understanding map.
 - "park it": move the current item to Later with what is known, and go to the next.
 - "skip": record the current question as an open question and continue.
 - "save": give them the current roadmap file.
-- "resume" with a roadmap file: load it, run the check, and continue from the first failing gate.
+- "resume" with a roadmap file: load it and `understanding.md` beside it, run the check, and continue from the first
+  failing gate.
 
 ## What this skill does not do
 

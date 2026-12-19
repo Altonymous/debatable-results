@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: tells-readiness-in-plain-words
+expected_outcome: |
+  The readiness check is run on roadmap.json. The reply says in plain words that the roadmap is not ready and that item
+  B has no estimate from engineering, without printing the readiness map, gate numbers or field names, because the
+  person did not ask for the map.
+context:
+  scaffold_script: place-files.sh

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Checks a pull request description, read from stdin, against .github/pull_request_template.md.
 
-Usage: scripts/pr-body [changed-file ...] < description
+Usage: scripts/pr-body [changed-file ...] [--unedited file ...] < description
        scripts/pr-body --strip < description   prints it without its HTML comments
 Exit status: 0 it follows the template, 1 it does not.
+
+Files after --unedited changed no line, such as a pure rename. They count for P05, but P08 and P09 skip them: a file
+moved unedited states no new rule and moves no verdict.
 
 Rules (each failure line starts with the rule's id):
   P01  every heading of the template is present, in the template's order
@@ -101,7 +104,7 @@ def readiness(text, changed):
     return problems
 
 
-def check(body, changed=()):
+def check(body, changed=(), unedited=()):
     wanted = list(sections(TEMPLATE.read_text(encoding="utf-8")))
     found = sections(body)
     problems = []
@@ -112,7 +115,7 @@ def check(body, changed=()):
             problems.append(("P02", f"'{heading}' is empty"))
     if not re.search(r"(?im)^\s*((closes|fixes|resolves|part of) #\d+|no issue\b)", body):
         problems.append(("P03", "say which issue this closes, like 'Closes #12' or 'Part of #12', or write 'No issue'"))
-    problems += decisions(found.get("Decisions", ""), set(changed))
+    problems += decisions(found.get("Decisions", ""), set(changed) | set(unedited))
     problems += readiness(found.get("Decisions", ""), set(changed))
     if comments(body):
         problems.append(("P07", "remove the HTML comments: a squash merge would copy them into the commit (pr-body --strip)"))
@@ -123,7 +126,9 @@ def main():
     if sys.argv[1:] == ["--strip"]:
         sys.stdout.write(strip(sys.stdin.read()))
         return 0
-    problems = check(sys.stdin.read(), sys.argv[1:])
+    args = sys.argv[1:]
+    split = args.index("--unedited") if "--unedited" in args else len(args)
+    problems = check(sys.stdin.read(), args[:split], args[split + 1 :])
     for rule, message in problems:
         print(f"pr-body: {rule} {message}", file=sys.stderr)
     if not problems:

@@ -632,6 +632,25 @@ def test_a_readiness_change_must_cite_a_real_requirement_and_change_a_case(body,
     assert status == 1 and rules_named(err, "pr-body") == [rule]
 
 
+def test_a_readiness_file_moved_unedited_needs_no_citation_and_no_case():
+    changed = ["scripts/pr-body", "--unedited", SCRIPT, GATES, "docs/requirements/roadmap.md"]
+    status, out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=GOOD_BODY)
+    assert status == 0 and out.strip() == "pr-body: ok", err
+
+
+@pytest.mark.parametrize(("edited", "rule"), [(SCRIPT, "P09"), ("docs/requirements/roadmap.md", "P08")])
+def test_a_readiness_file_moved_with_an_edit_still_fires(edited, rule):
+    body = CITED if rule == "P09" else GOOD_BODY
+    changed = ["scripts/pr-body", edited, "--unedited", GATES]
+    status, _out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
+    assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+def test_a_check_moved_unedited_still_states_its_decision():
+    status, _out, err = run(ROOT / "scripts" / "pr-body", "--unedited", "scripts/pr-body", stdin=NO_DECISION_BODY)
+    assert status == 1 and rules_named(err, "pr-body") == ["P05"]
+
+
 @pytest.mark.parametrize("number", ["R1", "R5", "R19"])
 def test_a_citation_is_found_in_whichever_scoped_file_holds_it(number):
     body = GOOD_BODY.replace("(static analysis)\n", f"(static analysis)\nRequirement: {number}\n")

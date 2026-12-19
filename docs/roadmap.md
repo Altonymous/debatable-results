@@ -7,7 +7,23 @@
 - 2026-12-19. Install route chosen from the official documentation and recorded in decision 0003. `claude plugin
   validate` passed on the marketplace and on the plugin.
 
+- 2026-12-19. The private repository was created and the first commit pushed to main. First run of continuous
+  integration: `lint`, `tests`, `harness`, `skill-structure` and `install-unit` passed; `privacy` failed closed, as
+  designed, because the `PRIVATE_TERMS` secret is not set; `pr-rules` did not run because it runs only on pull requests.
+- 2026-12-19. Every check was seen to fire on its own fault and on no other, locally, by `tests/test_checks_fire.py`:
+  nine structure rules, five install-unit rules, a harness case with the wrong expected verdict, a gate with no case
+  that isolates it, a private term (a made-up canary word) in a file and in a commit message, a missing private list, a
+  change over the size limit, a criteria change with no new decision record, and a push to main refused by the
+  pre-push hook. The harness itself requires each of the 18 readiness gates to fail alone in at least one case.
+
 ## Known gaps
+
+- **The gates have not been proven on the server.** The guidance asks for one pull request per rule, each refused by
+  its intended check and no other, then closed unmerged. That needs the `PRIVATE_TERMS` secret set to a canary word
+  first, otherwise `privacy` fails on every pull request and nothing can be shown to fail alone. Setting the secret was
+  not permitted from the session that built this; the owner sets it, then the seven pull requests can be opened.
+- **Continuous integration on main is red** until the owner sets `PRIVATE_TERMS`. No pull request should be merged
+  while it is.
 
 - **Requirements R5 to R10 have confirmed criteria but proposed pass conditions, and R11 to R17 are wholly proposed.**
   The owner has not said yes to the thresholds or to the roadmap-level gates. Every gate in the script that cites one

@@ -6,7 +6,7 @@ A rule is **confirmed** when the owner stated it. A rule is **proposed** when th
 yet said yes. A proposed rule is not a rule: it is the builder's best reading, kept visible so it can be confirmed,
 changed or struck. Do not turn a remark from a conversation into a confirmed rule; add it as proposed and ask.
 
-Changing this file needs a new decision record in the same pull request (`scripts/pr-rules`).
+A pull request that changes this file states its decision and what enforces it (`scripts/pr-body` P05).
 
 ## R1
 

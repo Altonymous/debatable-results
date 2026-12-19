@@ -178,9 +178,7 @@ def git_repo(tmp_path):
            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "PRIVATE_TERMS": CANARY, "HOME": str(tmp_path)}  # fmt: skip
     repo = tmp_path / "repo"
     (repo / "docs" / "requirements").mkdir(parents=True)
-    (repo / "docs" / "decisions").mkdir()
     (repo / "docs" / "requirements" / "README.md").write_text("# Requirements\n", encoding="utf-8")
-    (repo / "docs" / "decisions" / "README.md").write_text("# Decisions\n", encoding="utf-8")
 
     def git(*arguments):
         status, out, err = run("git", *arguments, cwd=repo, env=env)
@@ -248,24 +246,9 @@ def test_a_change_over_the_size_limit_is_refused_unless_a_commit_says_why(git_re
 
 
 @pytest.mark.parametrize("criteria_file", ["docs/requirements/README.md", "plugin/skills/any-skill/references/readiness-gates.md"])
-def test_a_criteria_change_is_refused_without_a_new_decision_record(git_repo, criteria_file):
-    repo, env, git = git_repo
-    (repo / criteria_file).parent.mkdir(parents=True, exist_ok=True)
-    (repo / criteria_file).write_text("changed\n", encoding="utf-8")
-    git("add", ".")
-    git("commit", "-q", "-m", "feat: move a threshold")
-    status, _out, err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
-    assert status == 1 and err.startswith("pr-rules: criteria:")
-    (repo / "docs" / "decisions" / "README.md").write_text("# Decisions, edited\n", encoding="utf-8")
-    git("add", ".")
-    git("commit", "-q", "-m", "docs: edit the index")
-    status, _out, _err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
-    assert status == 1, "editing an existing file is not a new decision record"
-    (repo / "docs" / "decisions" / "0009-move-a-threshold.md").write_text("# 0009\n", encoding="utf-8")
-    git("add", ".")
-    git("commit", "-q", "-m", "docs: record the decision")
-    status, _out, _err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
-    assert status == 0
+def test_a_criteria_change_must_state_its_decision(criteria_file):
+    status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, stdin=NO_DECISION_BODY)
+    assert status == 1 and rules_named(err, "pr-body") == ["P05"]
 
 
 def test_the_pre_push_hook_refuses_main_and_allows_a_branch():
@@ -354,9 +337,14 @@ scripts/check: exit 0.
 
 ## Decisions
 
-- [x] No change to the readiness criteria.
+Decision: pr-body refuses a description that skips the template.
+Enforced by: scripts/pr-body (static analysis)
+
 - [x] Any changed readiness rule cites its requirement.
 """
+
+
+NO_DECISION_BODY = GOOD_BODY.replace("Decision: pr-body refuses a description that skips the template.\nEnforced by: scripts/pr-body (static analysis)", "Decision: none")
 
 
 @pytest.mark.parametrize(
@@ -365,11 +353,11 @@ scripts/check: exit 0.
         (GOOD_BODY.replace("## Why\n", ""), "P01"),
         (GOOD_BODY.replace("Descriptions drifted.", "<!-- only a comment -->"), "P02"),
         (GOOD_BODY.replace("Closes #37", "Related to the templates work."), "P03"),
-        (GOOD_BODY.replace("- [x] No change", "- [ ] No change"), "P04"),
+        (GOOD_BODY.replace("- [x] Any", "- [ ] Any"), "P04"),
     ],
 )
 def test_a_pull_request_description_must_follow_the_template(body, rule):
-    status, out, _err = run(ROOT / "scripts" / "pr-body", stdin=GOOD_BODY)
+    status, out, _err = run(ROOT / "scripts" / "pr-body", "scripts/pr-body", stdin=GOOD_BODY)
     assert status == 0 and out.strip() == "pr-body: ok"
     status, _out, err = run(ROOT / "scripts" / "pr-body", stdin=body)
     assert status == 1 and rules_named(err, "pr-body") == [rule]
@@ -454,3 +442,26 @@ def test_the_merge_settings_check_catches_drift_and_fails_closed(tmp_path, chang
     settings = {key: value for key, value in {**GOOD_SETTINGS, **change}.items() if value is not None}
     actual, _out, _err = run(ROOT / "scripts" / "repo-settings", "o/r", env=settings_gh(tmp_path, settings))
     assert actual == status
+
+
+@pytest.mark.parametrize(
+    ("body", "changed", "rule"),
+    [
+        (GOOD_BODY.replace("Decision: pr-body refuses a description that skips the template.", "Decision: none"), ["scripts/pr-body"], "P05"),
+        (GOOD_BODY, ["scripts/check"], "P05"),
+        (GOOD_BODY.replace("(static analysis)", "(vibes)"), ["scripts/pr-body"], "P05"),
+        (GOOD_BODY.replace("(static analysis)", "(prose)"), ["scripts/pr-body"], "P06"),
+    ],
+)
+def test_a_changed_check_names_what_enforces_it_and_at_which_layer(body, changed, rule):
+    status, _out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
+    assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+def test_a_costly_layer_passes_when_it_says_why_nothing_cheaper_holds_it():
+    body = GOOD_BODY.replace("(static analysis)", "(human review)\nWhy not lower: taste in naming cannot be checked.")
+    assert run(ROOT / "scripts" / "pr-body", "scripts/pr-body", stdin=body)[0] == 0
+
+
+def test_a_change_to_no_rule_may_say_decision_none():
+    assert run(ROOT / "scripts" / "pr-body", "README.md", stdin=NO_DECISION_BODY)[0] == 0

@@ -1,7 +1,7 @@
 """The script, the page that explains the gates, and the requirements say the same thing.
 
-pr-rules refuses a change to the gates page or the requirements without a decision record. These tests are what make
-that cover the script too: its gates and thresholds cannot differ from the page.
+pr-body P05 refuses a change to the gates page or the requirements that does not state its decision and what enforces
+it. These tests are what make that cover the script too: its gates and thresholds cannot differ from the page.
 """
 
 import re

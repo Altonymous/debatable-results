@@ -27,5 +27,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: description follows the template
         env:
+          GH_TOKEN: ${{ github.token }}
           BODY: ${{ github.event.pull_request.body }}
-        run: printf '%s\n' "$BODY" | scripts/pr-body
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mapfile -t changed < <(gh pr view "$NUMBER" --json files -q '.files[].path')
+          printf '%s\n' "$BODY" | scripts/pr-body "${changed[@]}"

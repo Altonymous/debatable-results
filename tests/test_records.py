@@ -1,37 +1,10 @@
-"""Decision records, requirements and issue forms keep the shape their templates set."""
+"""Requirements and issue forms keep the shape their templates set."""
 
 import re
 import sys
 
 import pytest
 from conftest import ROOT, run
-
-DECISIONS = ROOT / "docs" / "decisions"
-RECORDS = sorted(DECISIONS.glob("[0-9][0-9][0-9][0-9]-*.md"))
-# Options considered is left out: 0004 predates the template, and a record is replaced, never edited.
-REQUIRED = ["Context", "Choice", "What was given up"]
-
-
-def headings(path):
-    return re.findall(r"^## (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
-
-
-def test_the_template_has_every_required_heading_in_order():
-    found = headings(DECISIONS / "TEMPLATE.md")
-    assert [h for h in found if h in REQUIRED] == REQUIRED
-
-
-@pytest.mark.parametrize("record", RECORDS, ids=lambda path: path.name)
-def test_each_decision_record_follows_the_template(record):
-    text = record.read_text(encoding="utf-8")
-    number = record.name[:4]
-    assert re.match(rf"# {number} \S", text), "the title starts with '# ' and the record's own number"
-    assert re.search(r"^Date: \d{4}-\d{2}-\d{2}$", text, re.MULTILINE), "a 'Date: YYYY-MM-DD' line"
-    assert [h for h in headings(record) if h in REQUIRED] == REQUIRED, f"headings in order: {', '.join(REQUIRED)}"
-
-
-def test_decision_numbers_run_from_0001_without_gaps():
-    assert [int(path.name[:4]) for path in RECORDS] == list(range(1, len(RECORDS) + 1))
 
 
 def test_requirement_numbers_run_from_r1_without_gaps_or_repeats():

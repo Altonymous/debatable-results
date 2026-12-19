@@ -1,0 +1,23 @@
+{
+  "about": "A roadmap with no items yet is a roadmap that is not ready, not a broken file.",
+  "change": [
+    [
+      "set",
+      "items",
+      []
+    ],
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "roadmap"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G08"
+    ]
+  }
+}

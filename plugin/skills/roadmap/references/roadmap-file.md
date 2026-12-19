@@ -1,8 +1,8 @@
 # The roadmap file
 
 One JSON object. `python scripts/roadmap_check.py template` prints an empty one with no items, and
-`assets/example-roadmap.json` is a full example. The check needs at least one item, each with the horizon the person
-chose, before it gives a verdict. Leave a field empty (`""`, `null`, `[]`) when the answer is not known;
+`assets/example-roadmap.json` is a full example. Until the first item is added, the check fails G08. Each item
+carries the horizon the person chose. Leave a field empty (`""`, `null`, `[]`) when the answer is not known;
 the check reports the gap.
 
 ## Top level
@@ -14,7 +14,7 @@ the check reports the gap.
 | `review_date` | When it is next reviewed, `YYYY-MM-DD` |
 | `goal` | `statement`, `metric`, `deadline` (`YYYY-MM-DD`) |
 | `capacity` | `available` (number), `unit` (for example `person-weeks`), `buffer_pct` (percent held for unplanned work) |
-| `items` | The list of items, at least one |
+| `items` | The list of items; empty until the first is added |
 | `not_doing` | List of `{ "item", "reason" }` |
 | `open_questions` | List of `{ "question", "owner", "due", "blocks" }`: `due` is `YYYY-MM-DD`; `blocks` is always a list, never text: the ids of the items waiting on the answer, such as `["A", "C"]`, or `["roadmap"]` when the whole roadmap waits |
 

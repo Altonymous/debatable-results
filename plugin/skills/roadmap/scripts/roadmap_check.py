@@ -101,6 +101,10 @@ def goal_is_measurable(roadmap):
     return "The goal is missing " + ", ".join(gaps) if gaps else None
 
 
+def has_items(roadmap):
+    return None if roadmap["items"] else "No items yet; add the first item, with the horizon the person chooses"
+
+
 def has_owner_and_review(roadmap):
     gaps = missing([("an owner", text(roadmap.get("owner"))), ("a review date (YYYY-MM-DD)", day(roadmap.get("review_date")))])
     return "The roadmap is missing " + gaps if gaps else None
@@ -331,6 +335,7 @@ ROADMAP_GATES = [
     ("G05", "R15", "Dependencies exist, do not loop, and never point to a later horizon", dependencies_hold),
     ("G06", "R25", "Every open question has an owner, a due date and what it blocks", open_questions_can_be_chased),
     ("G07", "R25", "Every open question is due before what it blocks needs the answer", answers_arrive_in_time),
+    ("G08", "R25", "The roadmap has at least one item", has_items),
 ]
 ITEM_GATES = [
     ("G10", "R5", ("later", "next", "now"), False, "States the problem and who has it", states_the_problem),
@@ -353,8 +358,8 @@ def read_structure(roadmap):
     if not isinstance(roadmap, dict):
         raise NotARoadmap("the file must hold one JSON object")
     items = roadmap.get("items")
-    if not isinstance(items, list) or not items:
-        raise NotARoadmap("'items' must be a list with at least one item")
+    if not isinstance(items, list):
+        raise NotARoadmap("'items' must be a list")
     seen = set()
     for place, item in enumerate(items, 1):
         if not isinstance(item, dict):
@@ -504,14 +509,18 @@ def when(item):
 def measure(metric):
     metric = obj(metric)
     unit = text(metric.get("unit"))
-    return (
-        f"{text(metric.get('name'))}: {number(metric.get('baseline')):g}{unit} to {number(metric.get('target')):g}{unit}, measured by {text(metric.get('measured_by'))}"
-    )
+    span = f"{with_unit(number(metric.get('baseline')), unit)} to {with_unit(number(metric.get('target')), unit)}"
+    return f"{text(metric.get('name'))}: {span}, measured by {text(metric.get('measured_by'))}"
+
+
+def with_unit(value, unit):
+    """41% stays tight; a word unit such as person-weeks gets a space."""
+    return f"{value:g}{unit}" if not unit[:1].isalpha() else f"{value:g} {unit}"
 
 
 def amount(metric, field):
     value = number(metric.get(field))
-    return "not set" if value is None else f"{value:g}{text(metric.get('unit'))}"
+    return "not set" if value is None else with_unit(value, text(metric.get("unit")))
 
 
 def render(roadmap):

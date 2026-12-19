@@ -48,3 +48,11 @@ the Socratic method, so the person works out the answers and learns, and each en
 can act on, with a script that decides when it is ready.
 
 - Status: confirmed (owner, 2026-12-19)
+
+## R35
+
+Before a coach saves its finished document, it asks the person where it should go: a Markdown file at a path they
+name, a Claude artifact, or shown in the chat. If they have no preference, it writes a Markdown file. The structured
+file (the JSON) is kept with it, so the session can be resumed.
+
+- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

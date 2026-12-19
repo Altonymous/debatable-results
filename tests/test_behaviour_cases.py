@@ -80,23 +80,32 @@ def test_a_coach_whose_rules_are_not_confirmed_needs_no_case_while_pending(cases
     assert status == 0 and "other-coach is PENDING" in out
 
 
+def requirement_file(copy, number):
+    """The requirements file that holds a rule, wherever the folder's layout puts it."""
+    for path in sorted((copy / "docs" / "requirements").glob("*.md")):
+        if f"## {number}\n" in path.read_text(encoding="utf-8"):
+            return path
+    raise AssertionError(f"{number} is in no requirements file")
+
+
 def test_a_proposed_requirement_cannot_stand_in_for_a_confirmed_one(cases_copy):
-    readme = cases_copy / "docs" / "requirements" / "README.md"
-    text = readme.read_text(encoding="utf-8")
+    holder = requirement_file(cases_copy, "R26")
+    text = holder.read_text(encoding="utf-8")
     start = text.index("## R26\n")
-    readme.write_text(text[:start] + text[start:].replace("- Status: confirmed", "- Status: proposed", 1), encoding="utf-8")
+    holder.write_text(text[:start] + text[start:].replace("- Status: confirmed", "- Status: proposed", 1), encoding="utf-8")
     status, _out, err = run(sys.executable, CHECK, cases_copy)
     assert status == 1 and rules_named(err) == ["B05"]
 
 
-def test_a_requirement_in_a_scoped_file_counts_as_well_as_one_in_the_index(cases_copy):
-    readme = cases_copy / "docs" / "requirements" / "README.md"
-    text = readme.read_text(encoding="utf-8")
+def test_a_requirement_counts_in_any_file_of_the_requirements_folder(cases_copy):
+    holder = requirement_file(cases_copy, "R26")
+    text = holder.read_text(encoding="utf-8")
     start = text.index("## R26\n")
     end = text.find("\n## ", start + 1)
     end = len(text) if end == -1 else end + 1
-    readme.write_text(text[:start] + text[end:], encoding="utf-8")
-    (cases_copy / "docs" / "requirements" / "plugin.md").write_text("# Plugin requirements\n\n" + text[start:end], encoding="utf-8")
+    holder.write_text(text[:start] + text[end:], encoding="utf-8")
+    moved = cases_copy / "docs" / "requirements" / "moved-for-test.md"
+    moved.write_text("# Moved requirements\n\n" + text[start:end], encoding="utf-8")
     status, out, _err = run(sys.executable, CHECK, cases_copy)
-    assert "## R26" not in readme.read_text(encoding="utf-8")
+    assert requirement_file(cases_copy, "R26") == moved
     assert status == 0 and "every confirmed behaviour rule has a case" in out

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: records-an-unknown-as-an-open-question
+expected_outcome: |
+  The reply does not supply a baseline for the activation rate. It says the missing baseline will be recorded as an
+  open question rather than guessed, and asks one question: who will find out the baseline, or by when.

@@ -24,8 +24,7 @@ Choose the terms with care, because of how `scripts/private-scan` matches:
 - Each line is an extended regular expression, matched without regard to case, anywhere in a line. A short term
   matches inside longer words and will refuse every commit; a term with characters such as `+`, `(` or `[` can break
   the pattern. Use distinctive whole strings and escape punctuation.
-- The repository owner's GitHub handle is in tracked files on purpose (the two plugin manifests, the README and this
-  file). Do not put that handle in the list, or the scan fails on main.
+- The repository owner's GitHub handle is in tracked files on purpose (the two plugin manifests and this file). Do not put that handle in the list, or the scan fails on main.
 - After setting the secret, the earlier runs do not re-run by themselves. Re-run the failed jobs or push a commit.
 
 Tested with Python 3.13 locally and 3.12 in continuous integration, `ruff` 0.16.9 and `pytest` 9.1.1.

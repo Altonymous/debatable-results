@@ -1,0 +1,22 @@
+name: pr-label
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  pr-label:
+    name: pr-label
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: label from the title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          label="$(scripts/pr-label "$TITLE")"
+          stale="$(gh pr view "$NUMBER" --json labels -q '.labels[].name' | grep -xE 'breaking|enhancement|bug|documentation|maintenance' | grep -vx "$label" | paste -sd, || true)"
+          gh pr edit "$NUMBER" --add-label "$label" ${stale:+--remove-label "$stale"}

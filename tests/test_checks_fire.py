@@ -270,3 +270,60 @@ def test_the_pre_push_hook_refuses_main_and_allows_a_branch():
     assert status == 0
     status, _out, _err = run(hook, env={**env, "FIRST_COMMIT": "1"}, stdin="refs/heads/main abc refs/heads/main def\n")
     assert status == 0
+
+
+# ---- release-check and pr-label ------------------------------------------------------------------------------------
+
+
+def set_version(repo, git, version, message):
+    manifest = repo / "plugin" / ".claude-plugin" / "plugin.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps({"name": "p", "version": version}), encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", message)
+
+
+def test_a_release_tag_must_match_the_manifest_be_on_main_and_move_forward(git_repo):
+    repo, env, git = git_repo
+    check = ROOT / "scripts" / "release-check"
+    git("checkout", "-q", "main")
+    set_version(repo, git, "0.2.0", "chore: release 0.2.0")
+    git("tag", "v0.2.0")
+    status, out, _err = run(check, "v0.2.0", "main", cwd=repo, env=env)
+    assert status == 0 and out.strip() == "release-check: ok (v0.2.0)"
+    for tag, rule in (("0.2.0", "R01"), ("v0.3.0", "R02")):
+        if tag == "v0.3.0":
+            git("tag", tag)
+        status, _out, err = run(check, tag, "main", cwd=repo, env=env)
+        assert status == 1 and f"release-check: {rule} " in err
+    git("checkout", "-q", "change")
+    set_version(repo, git, "0.4.0", "chore: unmerged")
+    git("tag", "v0.4.0")
+    status, _out, err = run(check, "v0.4.0", "main", cwd=repo, env=env)
+    assert status == 1 and "release-check: R03 " in err
+    git("checkout", "-q", "main")
+    set_version(repo, git, "0.1.0", "chore: backwards")
+    git("tag", "v0.1.0")
+    status, _out, err = run(check, "v0.1.0", "main", cwd=repo, env=env)
+    assert status == 1 and "release-check: R04 " in err
+
+
+@pytest.mark.parametrize(
+    ("title", "label"),
+    [
+        ("feat: add a coach", "enhancement"),
+        ("fix(scan): refuse x", "bug"),
+        ("docs: credit", "documentation"),
+        ("ci: cache", "maintenance"),
+        ("feat!: rename", "breaking"),
+    ],
+)
+def test_a_pull_request_title_maps_to_one_release_notes_label(title, label):
+    status, out, _err = run(ROOT / "scripts" / "pr-label", title)
+    assert status == 0 and out.strip() == label
+
+
+@pytest.mark.parametrize("title", ["Update stuff", "wip: thing", "feat:no space"])
+def test_a_pull_request_title_that_is_not_a_conventional_commit_is_refused(title):
+    status, _out, err = run(ROOT / "scripts" / "pr-label", title)
+    assert status == 1 and err.startswith("pr-label: ")

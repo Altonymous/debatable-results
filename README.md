@@ -65,6 +65,10 @@ commit, on push, and on every pull request.
     pip install -r requirements-dev.txt
     scripts/check
 
+To release, bump `version` in `plugin/.claude-plugin/plugin.json` in a pull request, then push a tag such as
+`v0.2.0` on the merged commit. The release workflow refuses a tag that does not match, and writes the notes from the
+merged pull requests, grouped by the label their title gets.
+
 `CLAUDE.md` has the map and the rules. Open work and known gaps are GitHub issues.
 
 ## Acknowledgement

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Prints the release-notes label for a pull request title, which must follow Conventional Commits.
+# The title becomes the squash commit's subject and the release-notes line, so a title that doesn't parse is refused.
+# Usage: scripts/pr-label "<title>"
+set -euo pipefail
+title="${1:?title}"
+if ! [[ "$title" =~ ^([a-z]+)(\([a-z0-9._/-]+\))?(!)?:\ [^[:space:]] ]]; then
+  echo "pr-label: title is not like 'type(scope): summary', for example 'fix: refuse an empty list'" >&2
+  exit 1
+fi
+type="${BASH_REMATCH[1]}"
+if [ -n "${BASH_REMATCH[3]}" ]; then echo breaking; exit 0; fi
+case "$type" in
+  feat) echo enhancement ;;
+  fix) echo bug ;;
+  docs) echo documentation ;;
+  build | chore | ci | perf | refactor | revert | style | test) echo maintenance ;;
+  *) echo "pr-label: unknown type '$type'; use feat, fix, docs, build, chore, ci, perf, refactor, revert, style or test" >&2; exit 1 ;;
+esac

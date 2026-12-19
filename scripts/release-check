@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# A release tag is refused unless installers will see the same version, and it moves forward from main.
+# Usage: scripts/release-check <tag> [main ref]
+set -euo pipefail
+tag="${1:?tag, like v1.2.3}"
+main="${2:-origin/main}"
+root="$(git rev-parse --show-toplevel)"
+if ! [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  echo "release-check: R01 tag $tag is not like v1.2.3" >&2
+  exit 1
+fi
+version="${BASH_REMATCH[1]}"
+manifest="$(git -C "$root" show "$tag:plugin/.claude-plugin/plugin.json" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("version", ""))')"
+if [ "$manifest" != "$version" ]; then
+  echo "release-check: R02 plugin.json says $manifest at $tag; bump it to $version in a pull request first" >&2
+  exit 1
+fi
+if ! git -C "$root" merge-base --is-ancestor "$tag" "$main"; then
+  echo "release-check: R03 $tag is not on $main; tag a merged commit" >&2
+  exit 1
+fi
+newest="$(git -C "$root" tag --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -vx "$tag" | sed 's/^v//' | sort -V | tail -1 || true)"
+if [ -n "$newest" ]; then
+  later="$(printf '%s\n%s\n' "$newest" "$version" | sort -V | tail -1)"
+  if [ "$newest" = "$version" ] || [ "$later" != "$version" ]; then
+    echo "release-check: R04 $tag does not come after v$newest" >&2
+    exit 1
+  fi
+fi
+echo "release-check: ok ($tag)"

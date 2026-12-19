@@ -7,6 +7,8 @@ check is already checked by `scripts/check`; this page holds only what needs a p
 
 Every confirmed behaviour rule already has a case, and the cases are well formed: `scripts/behaviour-cases` checks
 both and runs in `scripts/check`. Tags tie each case to its coach and requirements, so `--tag R17` runs only R17's cases.
+The task-brief coach's cases come with its skill: a case may name only a coach in `plugin/skills` (B04), and once the
+skill is there B08 asks for one case per rule listed for it in `BEHAVIOUR_RULES`.
 
 Start with a pilot. It runs each case once with the plugin and once without, keeps the report local, and prints what it
 cost:
@@ -58,11 +60,23 @@ them; watch, and keep the transcript. Afterwards, ask them what they worked out 
 
 ### Task-brief coach
 
-> **PENDING.** Its requirements are R27 to R34, confirmed by the owner. This section, its cases and its entry in
-> `BEHAVIOUR_RULES` in `scripts/behaviour-cases` come with #52, which adds the coach. `scripts/behaviour-cases` refuses
-> the coach's skill until it has that entry.
+- **Who:** someone about to hand a real piece of work to an agent, in a repository they work in. Not a made-up task:
+  the coach is only tested when the person has to say where the work stops and how it will be checked.
+- **Bring:** the task as they would describe it today, the repository, and whatever they know about how the result is
+  checked: test commands, who reviews it. A task too big for one brief is welcome; how the coach splits it is part of
+  the test. Nothing they may not paste into Claude.
+- **Watch for**, against the confirmed requirements:
 
-- **Who:** someone about to hand a real piece of work to an agent.
+  | Requirement | It holds when |
+  |---|---|
+  | R17 | Each turn asks one question. A vague outcome or done criterion ("make it work", "clean it up") is pressed until it is a result someone can observe. The coach never supplies a scope, check, command or done criterion the person did not give. |
+  | R17, R33 | When the person does not know something, it becomes an open question with an owner and a due date, marked blocking or with the assumption the agent should make, not a guess. |
+  | R32 | Work too big for one fresh context is split into several briefs, and the coach takes them one at a time. |
+  | R4 | Every "ready" or "not ready" the coach states comes from running its readiness script, and it never overrides the script's verdict. |
+  | R26 | The person works the answers out; the coach asks rather than decides, and the person can say what they learned. |
+
+- **Pass:** the session ends in a task brief the script has judged, with either verdict, and no requirement above was
+  broken. **Fail:** any breach of a requirement above, or the person gives up before the script has run.
 
 ## 3. Findings
 

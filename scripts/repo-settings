@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Checks the repository's merge settings, which live on GitHub rather than in any file here.
 
-Pull requests are squash-merged only, the title becomes the commit and the branch's commit messages its body, and
-merged branches are deleted. A change in the settings page would undo that silently, so a scheduled run reads them.
+Pull requests are squash-merged only, the title becomes the commit and the description its body, so the checked
+description (and its Decision and Enforced by lines) is kept in git history; merged branches are deleted. A change in the settings page would undo that silently, so a scheduled run reads them.
 
 Usage: scripts/repo-settings <owner/repo>
 Exit status: 0 the settings hold, 1 one has drifted, 2 they could not be read.
@@ -18,7 +18,7 @@ WANTED = {
     "allow_rebase_merge": False,
     "delete_branch_on_merge": True,
     "squash_merge_commit_title": "PR_TITLE",
-    "squash_merge_commit_message": "COMMIT_MESSAGES",
+    "squash_merge_commit_message": "PR_BODY",
 }
 
 

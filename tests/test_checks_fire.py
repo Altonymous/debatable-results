@@ -423,7 +423,7 @@ def test_the_text_sweep_fails_closed_when_the_api_fails(tmp_path):
 # ---- repo-settings, against a fake gh ------------------------------------------------------------------------------
 
 GOOD_SETTINGS = {"allow_squash_merge": True, "allow_merge_commit": False, "allow_rebase_merge": False, "delete_branch_on_merge": True,
-                 "squash_merge_commit_title": "PR_TITLE", "squash_merge_commit_message": "COMMIT_MESSAGES"}  # fmt: skip
+                 "squash_merge_commit_title": "PR_TITLE", "squash_merge_commit_message": "PR_BODY"}  # fmt: skip
 
 
 def settings_gh(tmp_path, settings):

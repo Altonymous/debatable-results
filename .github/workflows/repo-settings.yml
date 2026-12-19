@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # An unset secret arrives empty, and the script fails closed on that rather than reading with no token.
       - run: scripts/repo-settings "$GITHUB_REPOSITORY"
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.REPO_SETTINGS_TOKEN }}

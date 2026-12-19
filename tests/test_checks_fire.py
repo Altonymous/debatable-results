@@ -7,13 +7,14 @@ check as a program, and reads its exit status and which rule it named.
 import json
 import os
 import re
+import secrets
 import shutil
 import sys
 
 import pytest
 from conftest import ROOT, run
 
-CANARY = "zqxcanaryword"  # a made-up word, never a real private term
+CANARY = f"zqx{secrets.token_hex(6)}"  # new each run, so it can never also be in the real list
 
 
 def rules_named(stderr, prefix):
@@ -148,9 +149,17 @@ def test_the_harness_fails_when_a_case_expects_the_wrong_verdict(tmp_path):
 def test_the_harness_fails_when_a_gate_is_never_seen_to_fire_alone(tmp_path):
     cases = tmp_path / "cases"
     shutil.copytree(ROOT / "harness" / "cases", cases)
-    next(cases.glob("*-now-item-without-an-owner.json")).unlink()
+    isolating = {}
+    for path in cases.glob("*.json"):
+        expect = json.loads(path.read_text(encoding="utf-8"))["expect"]
+        gates = expect.get("roadmap", []) + [gate for item in expect.get("items", {}).values() for gate in item]
+        if len(gates) == 1:
+            isolating.setdefault(gates[0], []).append(path)
+    gate = sorted(isolating)[0]
+    for path in isolating[gate]:
+        path.unlink()
     status, _out, err = run(sys.executable, ROOT / "harness" / "run", cases)
-    assert status == 1 and "no case shows these gates failing alone: G20" in err
+    assert status == 1 and f"no case shows these gates failing alone: {gate}" in err
 
 
 # ---- private-scan and pr-rules, in throwaway git repositories -----------------------------------------------------
@@ -201,6 +210,13 @@ def test_the_privacy_scan_fails_closed_when_there_is_no_list(git_repo):
     repo, env, _git = git_repo
     status, _out, err = run(ROOT / "scripts" / "private-scan", cwd=repo, env={**env, "PRIVATE_TERMS": ""})
     assert status == 2 and "no list of private terms found" in err
+
+
+@pytest.mark.parametrize(("term", "reason"), [("a(b", "not a valid extended regular expression"), ("x*", "matches an empty line"), ("REPO", "owner or name")])
+def test_the_privacy_scan_refuses_a_term_that_cannot_work(git_repo, term, reason):
+    repo, env, _git = git_repo
+    status, _out, err = run(ROOT / "scripts" / "private-scan", cwd=repo, env={**env, "PRIVATE_TERMS": f"{CANARY}\n{term}"})
+    assert status == 2 and "list line 2 " in err and reason in err and term not in err
 
 
 def test_a_small_change_passes_the_pull_request_rules(git_repo):

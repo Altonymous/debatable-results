@@ -32,6 +32,10 @@ ALLOWED = (
 )
 
 
+def cache_hint(path):
+    return "; it is a bytecode cache, so set sys.dont_write_bytecode = True in whatever imports the script" if "__pycache__" in path or path.endswith(".pyc") else ""
+
+
 def read_json(path):
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
@@ -72,7 +76,7 @@ def check(root):
             if path.is_symlink():
                 problems.append(("U05", f"plugin {name}: {relative} is a link"))
             elif path.is_file() and not any(re.fullmatch(pattern, relative) for pattern in ALLOWED):
-                problems.append(("U04", f"plugin {name}: {relative} would ship but is not an allowed file"))
+                problems.append(("U04", f"plugin {name}: {relative} would ship but is not an allowed file{cache_hint(relative)}"))
     return problems, folders
 
 

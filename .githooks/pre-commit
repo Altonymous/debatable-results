@@ -2,6 +2,7 @@
 # Cheap checks before a commit exists. Continuous integration runs the full set.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
-git diff --cached --no-color -U0 | grep '^+' | "$root/scripts/private-scan" --stdin
+git diff --cached --no-color -U0 | { grep '^+' || true; } | "$root/scripts/private-scan" --stdin
 cd "$root"
+command -v ruff >/dev/null || { echo "pre-commit: ruff not found; install requirements-dev.txt into an environment on PATH" >&2; exit 1; }
 ruff format --check .

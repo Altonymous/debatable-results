@@ -18,16 +18,17 @@ chat.
 - `harness/cases/` roadmaps with their expected verdicts. `harness/run` runs them all.
 - `harness/behaviour/` cases for model behaviour. Not run by any check; see `scripts/behaviour`.
 - `tests/` unit tests for the readiness script and for the project's own checks.
-- `docs/requirements/` numbered product rules. Open work, known gaps and what comes next are GitHub issues.
-- `scripts/` `check`, `skill-structure`, `install-unit`, `private-scan`, `pr-rules`, `pr-label`, `pr-body`,
-  `issue-body`, `text-sweep`, `repo-settings`, `release-check`, `behaviour`.
+- `docs/requirements/` numbered product rules: `plugin.md` for every coach, one file per coach; `README.md` is the
+  index. Open work, known gaps and what comes next are GitHub issues.
+- `scripts/` `check`, `skill-structure`, `requirement-scope`, `install-unit`, `private-scan`, `pr-rules`, `pr-label`,
+  `pr-body`, `issue-body`, `text-sweep`, `repo-settings`, `release-check`, `behaviour`.
 
 ## Rules that are enforced, not suggested
 
 - The readiness verdict comes from the script. Every case in `harness/cases/` must produce its expected verdict, and
   every gate must fail alone in at least one case.
 - The script's gates and thresholds match `references/readiness-gates.md`, and every gate cites a requirement that
-  exists.
+  exists in `plugin.md` or its own coach's file (`scripts/requirement-scope`).
 - The skill is well formed (`scripts/skill-structure`) and `plugin/` holds only files of the allowed kinds
   (`scripts/install-unit`).
 - Bundled scripts use the standard library only and never the network.
@@ -50,8 +51,8 @@ chat.
 ## Commands
 
 - After cloning: `git config core.hooksPath .githooks`, and `pip install -r requirements-dev.txt`.
-- Before opening a pull request: `scripts/check`. It runs lint, format, tests, harness, skill-structure, install-unit
-  and privacy, and stops at the first non-zero exit status.
+- Before opening a pull request: `scripts/check`. It runs lint, format, tests, harness, skill-structure,
+  requirement-scope, install-unit and privacy, and stops at the first non-zero exit status.
 - One readiness check by hand: `python3 plugin/skills/*/scripts/roadmap_check.py check <file>`.
 
 ## Definition of done

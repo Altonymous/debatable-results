@@ -51,7 +51,7 @@ high as it will go.
 | Layer | What sits there |
 |---|---|
 | Codebase | The readiness verdict is code: `roadmap_check.py`, standard library only, same file in, same verdict out |
-| Static analysis | Lint and format, `skill-structure`, `install-unit`, `private-scan`, `pr-rules` |
+| Static analysis | Lint and format, `skill-structure`, `requirement-scope`, `install-unit`, `private-scan`, `pr-rules` |
 | Verification | Unit tests and the harness cases. The behaviour cases are written but not yet run (#10), and no install has been tried end to end (#11) |
 | Prose | The interview in `SKILL.md`, the rules in `CLAUDE.md` and the requirements |
 | Human review | The owner confirms requirements and merges, never on a red check |

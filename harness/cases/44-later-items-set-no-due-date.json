@@ -1,0 +1,21 @@
+{
+  "about": "A question blocking a Later item can be due at any time.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "D"
+      ]
+    ],
+    [
+      "set",
+      "open_questions.0.due",
+      "2028-01-01"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": []
+  }
+}

@@ -15,6 +15,7 @@ These apply once, to the whole roadmap.
 | G04 | The upper size estimates of all Now items add up to no more than capacity minus the buffer, in the same unit | "How many person-weeks does the team have, and how much goes to unplanned work?" |
 | G05 | Every dependency is on the roadmap, none loop, and no item depends on one in a later horizon | "Can this start before that one is done?" |
 | G06 | Every open question has a named owner, a due date, and the items it blocks (or `roadmap` for the whole) | "Who will find that out, by when, and what is waiting on it?" |
+| G07 | Every open question is due on or before the date its blocked item needs the answer: a Now item's earliest or hard date, the first day of a Next item's quarter, or the goal's deadline for `roadmap`. Later items set no date | "Will that answer arrive before the work needs it?" |
 
 ## Item gates
 
@@ -65,6 +66,8 @@ Warnings do not block publishing.
 - **W01:** the problem starts with a building verb ("Ship", "Build", "Add"). It probably describes an output.
 - **W02:** the buffer for unplanned work is under 20 percent.
 - **W03:** an item is committed to Now with low confidence.
+- **W04:** something fails a gate and no open question blocks it, so nobody is named as closing the gap. This never
+  changes the verdict, because the failing gate already blocks; it says the gap has no owner.
 
 ## Thresholds
 

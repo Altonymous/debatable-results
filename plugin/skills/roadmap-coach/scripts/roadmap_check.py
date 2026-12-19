@@ -185,6 +185,33 @@ def open_questions_can_be_chased(roadmap):
     return None
 
 
+def needed_by(roadmap, target):
+    """The date by which whatever a question blocks needs its answer, with words for it; None when there is no date."""
+    if target == "roadmap":
+        return day(obj(roadmap.get("goal")).get("deadline")), "the goal's deadline"
+    item = next((item for item in rows(roadmap.get("items")) if item.get("id") == target), {})
+    timeline = obj(item.get("timeline"))
+    kind = text(timeline.get("type")).lower()
+    if item.get("horizon") == "now" and kind == "range":
+        return day(timeline.get("earliest")), f"{target}'s earliest date"
+    if item.get("horizon") == "now" and kind == "hard_date":
+        return day(timeline.get("date")), f"{target}'s hard date"
+    quarter = re.fullmatch(r"(\d{4})-Q([1-4])", text(timeline.get("quarter")))
+    if item.get("horizon") == "next" and kind == "quarter" and quarter:
+        return date(int(quarter.group(1)), 3 * int(quarter.group(2)) - 2, 1), f"the start of {target}'s quarter"
+    return None, ""
+
+
+def answers_arrive_in_time(roadmap):
+    for entry in rows(roadmap.get("open_questions")):
+        due = day(obj(entry).get("due"))
+        for target in rows(obj(entry).get("blocks")):
+            needed, what = needed_by(roadmap, target) if isinstance(target, str) else (None, "")
+            if due and needed and due > needed:
+                return f"An open question blocking {target} is due {due.isoformat()}, after {what} ({needed.isoformat()})"
+    return None
+
+
 def waiting_on(roadmap, target):
     """The open questions that block one item, or the roadmap as a whole."""
     return [obj(entry) for entry in rows(roadmap.get("open_questions")) if target in rows(obj(entry).get("blocks")) and text(obj(entry).get("question"))]
@@ -300,6 +327,7 @@ ROADMAP_GATES = [
     ("G04", "R12", "Now items fit the capacity left after the buffer for unplanned work", fits_capacity),
     ("G05", "R15", "Dependencies exist, do not loop, and never point to a later horizon", dependencies_hold),
     ("G06", "R25", "Every open question has an owner, a due date and what it blocks", open_questions_can_be_chased),
+    ("G07", "R25", "Every open question is due before what it blocks needs the answer", answers_arrive_in_time),
 ]
 ITEM_GATES = [
     ("G10", "R5", ("later", "next", "now"), False, "States the problem and who has it", states_the_problem),
@@ -372,7 +400,18 @@ def warnings_for(roadmap):
             found.append({"id": "W01", "message": f'Item {item["id"]}: the problem reads like something to build ("{words[0]} ..."), not a problem someone has'})
         if item["horizon"] == "now" and text(item.get("confidence")).lower() == "low":
             found.append({"id": "W03", "message": f"Item {item['id']}: committed to Now with low confidence; consider a smaller test first"})
-    return sorted(found, key=lambda warning: warning["id"])
+    return found
+
+
+def unchased(roadmap_failed, items, roadmap):
+    """W04: something fails a gate and no open question says who is closing the gap."""
+    found = []
+    if any(f["gate"] not in ("G06", "G07") for f in roadmap_failed) and not waiting_on(roadmap, "roadmap"):
+        found.append({"id": "W04", "message": "The roadmap has gaps and no open question blocking 'roadmap' says who is closing them"})
+    for item in items:
+        if item["failed"] and not item["waiting_on"]:
+            found.append({"id": "W04", "message": f"Item {item['id']} has gaps and no open question blocking it says who is closing them"})
+    return found
 
 
 def check(roadmap):
@@ -405,7 +444,7 @@ def check(roadmap):
         "roadmap": {"passed": len(ROADMAP_GATES) - len(roadmap_failed), "total": len(ROADMAP_GATES), "failed": roadmap_failed},
         "items": items,
         "waiting_on": [chase(entry) for entry in waiting_on(roadmap, "roadmap")],
-        "warnings": warnings_for(roadmap),
+        "warnings": sorted(warnings_for(roadmap) + unchased(roadmap_failed, items, roadmap), key=lambda warning: warning["id"]),
     }
 
 

@@ -94,7 +94,8 @@ Next can either have its gaps closed or move down. Offer both and let the person
 failure; publishing it under Now without its evidence is.
 
 Exit status 1 means gates fail. Exit status 2 means the file itself is malformed: fix the file, do not report it to the
-person as a roadmap problem. Warnings do not block publishing; mention them once.
+person as a roadmap problem. Warnings do not block publishing; mention them once. The exception is the warning that a
+gap has no open question: act on it by asking who will close the gap and by when, and record the answer.
 
 If you cannot run code in this conversation, say so, apply `references/readiness-gates.md` by hand, gate by gate, and
 tell the person the verdict was not machine-checked.

@@ -37,11 +37,11 @@ None of these routes has been exercised end to end yet (#11).
 
 ## Use
 
-Ask Claude to help build or check a product roadmap. To check a roadmap file directly:
+Ask Claude to help build a product roadmap, or to check one you already have. The coach interviews you, then tells you
+which items are ready for Now, Next or Later and what still blocks publishing.
 
-    python3 plugin/skills/roadmap/scripts/roadmap_check.py check plugin/skills/roadmap/assets/example-roadmap.json
-
-Exit status 0 means ready to publish, 1 means gates fail, 2 means the file is not a roadmap.
+On claude.ai, skills need code execution turned on
+(https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 ## How it earns trust
 
@@ -74,7 +74,8 @@ merged pull requests, grouped by the label their title gets.
 ## Acknowledgement
 
 The interview style, one question at a time with strict acceptance, follows the Socratic tutor skill published by Jane
-Street under the MIT licence. No text from it is included.
+Street under the MIT licence (https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md). No text
+from it is included.
 
 The layered view of where each check belongs comes from Lauren Tan's talk "All Code Is Slop (Except Mine)"
 (https://www.youtube.com/watch?v=O_zcc6Xl12g).

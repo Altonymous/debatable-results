@@ -58,3 +58,13 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
 file (the JSON) is kept with it, so the session can be resumed.
 
 - Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R36
+
+The coach keeps a plain-words map of the ideas the person has shown they understand, kept apart from the document's
+readiness. An idea counts as understood only after two separate checks, at least one of them not prompted by the coach
+just before. The coach shows the map when it changes, when asked, and at the end of the session, so a short session
+still leaves the person with what they learned. Readiness is told in plain words, and the script's full map is shown
+only on request.
+
+- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

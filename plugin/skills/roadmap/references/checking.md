@@ -13,8 +13,10 @@ prints an empty roadmap. The format is in `references/roadmap-file.md`.
 
     python scripts/roadmap_check.py check roadmap.json
 
-Show the readiness map in a code block exactly as printed. Then, in plain words, say which parts are not ready yet,
-and go back to asking: the next question is about the first gap, in the person's terms.
+Do not show the readiness map unless the person asked for it ("show the map"); then show it in a code block exactly
+as printed. Otherwise tell them the verdict in two or three plain sentences about their roadmap: whether it is ready,
+and what it still needs, in their terms. Never pass on a gate number, a field name or a rule's wording. Then go back
+to asking: the next question is about the first gap, or about whatever idea serves their learning most.
 
 - Exit status 0: every gate passes.
 - Exit status 1: gates fail. An item filed under Now that is only ready for Next can have its gaps closed or move
@@ -22,8 +24,9 @@ and go back to asking: the next question is about the first gap, in the person's
   is.
 - Exit status 2: the file is malformed. Fix the file rather than report it as a roadmap problem.
 
-Mention warnings once; they do not block. The exception is W04, a gap with no open question: ask who will close it and
-by when, and record the answer.
+Mention warnings once, in plain words; they do not block. The exception is W04, a gap with no open question: ask who
+will close it, then by when, as two questions, and record the answer. Before finishing, every W04 gap has been asked
+about (`SKILL.md`, "Finishing").
 
 If you cannot run code, say so, apply `references/readiness-gates.md` by hand and tell the person the verdict was not
 machine-checked.

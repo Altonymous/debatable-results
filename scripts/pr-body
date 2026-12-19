@@ -15,7 +15,7 @@ Rules (each failure line starts with the rule's id):
   P06  a decision enforced only by prose or human review, the costliest layers, says "Why not lower:"
   P07  no HTML comment is left outside code, since a squash merge copies the description into git history
   P08  when a changed file holds a readiness rule (a skill's scripts, its gates page, the requirements), Decisions has
-       a "Requirement: R<n>[, R<n>]" line and every number it cites exists in docs/requirements/README.md
+       a "Requirement: R<n>[, R<n>]" line and every number it cites exists in a file in docs/requirements/
   P09  when a changed file decides a verdict (a skill's scripts or its gates page), a harness case is changed or added
 """
 
@@ -34,7 +34,7 @@ HARNESS_CASE = re.compile(r"^harness/cases/")
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / ".github" / "pull_request_template.md"
-REQUIREMENTS = ROOT / "docs" / "requirements" / "README.md"
+REQUIREMENTS = ROOT / "docs" / "requirements"
 
 # Code is matched first so a comment quoted in backticks or a fence is kept: it renders as text, not as a comment.
 # An unclosed comment runs to the end, as GitHub hides everything after it.
@@ -90,11 +90,11 @@ def readiness(text, changed):
         return problems
     line = re.search(r"(?im)^requirements?:[ \t]*(.*)$", text)
     cited = re.findall(r"\bR(\d+)\b", line.group(1)) if line else []
-    known = set(re.findall(r"(?m)^## R(\d+)\s*$", REQUIREMENTS.read_text(encoding="utf-8")))
+    known = {number for path in REQUIREMENTS.glob("*.md") for number in re.findall(r"(?m)^## R(\d+)\s*$", path.read_text(encoding="utf-8"))}
     if not cited:
         problems.append(("P08", f"{touched[0]} holds a readiness rule, so cite what it rests on: 'Requirement: R<n>'"))
     elif missing := [f"R{number}" for number in cited if number not in known]:
-        problems.append(("P08", f"{', '.join(missing)} is not in docs/requirements/README.md"))
+        problems.append(("P08", f"{', '.join(missing)} is not in docs/requirements/"))
     verdict = [name for name in touched if VERDICT.match(name)]
     if verdict and not any(HARNESS_CASE.match(name) for name in changed):
         problems.append(("P09", f"{verdict[0]} can change a verdict, so change or add a case in harness/cases/"))

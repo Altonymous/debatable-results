@@ -610,7 +610,7 @@ def test_a_change_to_no_readiness_rule_needs_no_box_and_no_citation(body):
 
 @pytest.mark.parametrize(
     ("body", "changed"),
-    [(CITED, [SCRIPT, "scripts/pr-body", CASE]), (CITED, [GATES, "scripts/pr-body", CASE]), (CITED, ["docs/requirements/README.md", "scripts/pr-body"])],
+    [(CITED, [SCRIPT, "scripts/pr-body", CASE]), (CITED, [GATES, "scripts/pr-body", CASE]), (CITED, ["docs/requirements/roadmap.md", "scripts/pr-body"])],
 )
 def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(body, changed):
     status, out, _err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
@@ -621,7 +621,7 @@ def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(bod
     ("body", "changed", "rule"),
     [
         (GOOD_BODY, [SCRIPT, "scripts/pr-body", CASE], "P08"),
-        (GOOD_BODY, ["docs/requirements/README.md", "scripts/pr-body"], "P08"),
+        (GOOD_BODY, ["docs/requirements/roadmap.md", "scripts/pr-body"], "P08"),
         (CITED.replace("R12", "R999"), [GATES, "scripts/pr-body", CASE], "P08"),
         (CITED, [SCRIPT, "scripts/pr-body"], "P09"),
         (CITED, [GATES, "scripts/pr-body"], "P09"),
@@ -630,3 +630,10 @@ def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(bod
 def test_a_readiness_change_must_cite_a_real_requirement_and_change_a_case(body, changed, rule):
     status, _out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
     assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+@pytest.mark.parametrize("number", ["R1", "R5", "R19"])
+def test_a_citation_is_found_in_whichever_scoped_file_holds_it(number):
+    body = GOOD_BODY.replace("(static analysis)\n", f"(static analysis)\nRequirement: {number}\n")
+    status, _out, err = run(ROOT / "scripts" / "pr-body", "docs/requirements/plugin.md", "scripts/pr-body", stdin=body)
+    assert status == 0, err

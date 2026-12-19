@@ -42,3 +42,29 @@ def test_the_shortened_name_is_told_apart_from_the_full_one():
     allowed = ["Debatable Results", "debatable-results", "Debatable, Results.", "Debatable\nResults", "debatable.com"]
     assert all(SHORTENED.search(text) for text in caught)
     assert not any(SHORTENED.search(text) for text in allowed)
+
+
+# Agent instructions are read by a model that already follows plain prose. Capitals and rituals add no information,
+# and they crowd out the reason a rule exists (Anthropic, "Unhobbling agent harnesses").
+SHOUTED = re.compile(r"\b(?:IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS|REQUIRED|MANDATORY)\b")
+RITUAL = re.compile(r"\b(?:double|triple)[ -]check", re.IGNORECASE)
+
+
+def boosters(text):
+    return [*SHOUTED.finditer(text), *RITUAL.finditer(text)]
+
+
+def test_agent_instructions_carry_no_boosters():
+    hits = []
+    for name in tracked():
+        if name.rsplit("/", 1)[-1] in {"SKILL.md", "CLAUDE.md"}:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            hits += [f"{name}:{text.count(chr(10), 0, match.start()) + 1} {match.group(0)!r}" for match in boosters(text)]
+    assert not hits, f"say why the rule exists instead of raising its volume: {hits}"
+
+
+def test_boosters_are_told_apart_from_plain_words():
+    caught = ["IMPORTANT: read this", "You MUST ask", "NEVER guess", "Double-check the file", "triple check it"]
+    allowed = ["It is important to ask", "you must ask", "never guess", "Run the check", "JSON and PR", "check twice"]
+    assert all(boosters(text) for text in caught)
+    assert not any(boosters(text) for text in allowed)

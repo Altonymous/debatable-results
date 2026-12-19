@@ -129,7 +129,7 @@ evidence or estimate. When the person does not know, the gap is recorded as an o
 ## R18
 
 The plugin holds several coaches built by the same method, one skill per document. The first test round covers the
-roadmap coach and the PRD coach. Checks that follow ids from one document to the next come after that round.
+roadmap coach and the task-brief coach. Checks that follow ids from one document to the next come after that round.
 
 - Status: confirmed (owner, 2026-12-19)
 

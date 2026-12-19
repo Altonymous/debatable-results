@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Checks a pull request description, read from stdin, against .github/pull_request_template.md.
+
+Usage: scripts/pr-body < description
+Exit status: 0 it follows the template, 1 it does not.
+
+Rules (each failure line starts with the rule's id):
+  P01  every heading of the template is present, in the template's order
+  P02  every section has text of its own, beyond the template's comments
+  P03  the description says which issue it closes ("Closes #12", "Part of #12"), or says "No issue"
+  P04  every checkbox under Decisions is ticked
+"""
+
+import re
+import sys
+from pathlib import Path
+
+TEMPLATE = Path(__file__).resolve().parent.parent / ".github" / "pull_request_template.md"
+
+
+def sections(text):
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    found, heading = {}, None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            heading = line[3:].strip()
+            found[heading] = []
+        elif heading is not None:
+            found[heading].append(line)
+    return {heading: "\n".join(lines).strip() for heading, lines in found.items()}
+
+
+def check(body):
+    wanted = list(sections(TEMPLATE.read_text(encoding="utf-8")))
+    found = sections(body)
+    problems = []
+    if [heading for heading in found if heading in wanted] != wanted:
+        problems.append(("P01", f"headings must be, in order: {', '.join(wanted)}"))
+    for heading in wanted:
+        if heading in found and not re.sub(r"(?im)^closes #\s*$", "", found[heading]).strip():
+            problems.append(("P02", f"'{heading}' is empty"))
+    if not re.search(r"(?im)^\s*((closes|fixes|resolves|part of) #\d+|no issue\b)", body):
+        problems.append(("P03", "say which issue this closes, like 'Closes #12' or 'Part of #12', or write 'No issue'"))
+    if re.search(r"^\s*- \[ \]", found.get("Decisions", ""), re.MULTILINE):
+        problems.append(("P04", "tick every box under Decisions"))
+    return problems
+
+
+def main():
+    problems = check(sys.stdin.read())
+    for rule, message in problems:
+        print(f"pr-body: {rule} {message}", file=sys.stderr)
+    if not problems:
+        print("pr-body: ok")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

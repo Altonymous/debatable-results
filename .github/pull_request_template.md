@@ -1,12 +1,14 @@
 ## What this changes
 
-One concern only. If you need the word "and" to describe it, split it.
+<!-- One concern only. If you need the word "and" to describe it, split it. -->
+
+Closes #
 
 ## Why
 
 ## How it was checked
 
-What was run, with exit statuses, and what was not checked.
+<!-- What was run, with exit statuses, and what was not checked. -->
 
 ## Decisions
 

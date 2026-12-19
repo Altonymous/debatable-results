@@ -1,3 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-"$(git rev-parse --show-toplevel)/scripts/private-scan" --stdin < "$1"
+root="$(git rev-parse --show-toplevel)"
+"$root/scripts/private-scan" --stdin < "$1"
+subject="$(head -n1 "$1")"
+# Git writes these subjects itself; the squash merge replaces them with the pull request title.
+[[ "$subject" =~ ^(Merge |Revert \"|fixup! |squash! |amend! ) ]] && exit 0
+"$root/scripts/pr-label" "$subject" > /dev/null

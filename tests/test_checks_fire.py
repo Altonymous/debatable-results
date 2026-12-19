@@ -327,3 +327,56 @@ def test_a_pull_request_title_maps_to_one_release_notes_label(title, label):
 def test_a_pull_request_title_that_is_not_a_conventional_commit_is_refused(title):
     status, _out, err = run(ROOT / "scripts" / "pr-label", title)
     assert status == 1 and err.startswith("pr-label: ")
+
+
+# ---- pr-body and the commit-msg hook -------------------------------------------------------------------------------
+
+GOOD_BODY = """## What this changes
+
+Adds a check.
+
+Closes #37
+
+## Why
+
+Descriptions drifted.
+
+## How it was checked
+
+scripts/check: exit 0.
+
+## Decisions
+
+- [x] No change to the readiness criteria.
+- [x] Any changed readiness rule cites its requirement.
+"""
+
+
+@pytest.mark.parametrize(
+    ("body", "rule"),
+    [
+        (GOOD_BODY.replace("## Why\n", ""), "P01"),
+        (GOOD_BODY.replace("Descriptions drifted.", "<!-- only a comment -->"), "P02"),
+        (GOOD_BODY.replace("Closes #37", "Related to the templates work."), "P03"),
+        (GOOD_BODY.replace("- [x] No change", "- [ ] No change"), "P04"),
+    ],
+)
+def test_a_pull_request_description_must_follow_the_template(body, rule):
+    status, out, _err = run(ROOT / "scripts" / "pr-body", stdin=GOOD_BODY)
+    assert status == 0 and out.strip() == "pr-body: ok"
+    status, _out, err = run(ROOT / "scripts" / "pr-body", stdin=body)
+    assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+@pytest.mark.parametrize("answer", ["No issue: a typo.", "Part of #37"])
+def test_part_of_an_issue_or_no_issue_are_accepted_answers(answer):
+    status, _out, _err = run(ROOT / "scripts" / "pr-body", stdin=GOOD_BODY.replace("Closes #37", answer))
+    assert status == 0
+
+
+@pytest.mark.parametrize(("subject", "status"), [("fix: tidy", 0), ("Merge branch 'main' into x", 0), ("tidy things", 1)])
+def test_the_commit_msg_hook_wants_a_conventional_subject(tmp_path, subject, status):
+    message = tmp_path / "MSG"
+    message.write_text(f"{subject}\n\nbody\n", encoding="utf-8")
+    actual, _out, _err = run(ROOT / ".githooks" / "commit-msg", message, cwd=ROOT, env={**os.environ, "PRIVATE_TERMS": CANARY})
+    assert actual == status

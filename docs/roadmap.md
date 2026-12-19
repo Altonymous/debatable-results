@@ -17,8 +17,15 @@
 - 2026-12-19. The owner built the private-terms list from real private details, kept outside the repository, and set
   it as the `PRIVATE_TERMS` secret. The failed runs were re-run: every check passed on main and on pull requests 1 to
   4.
+- 2026-12-19. Pull requests 1 to 4 merged. The plugin was named Debatable Results, for coaches across every role
+  (decision 0008, proposed requirement R26).
 
 ## Known gaps
+
+- **The old name is still on the repository.** The GitHub repository, the local folder and the private-terms files
+  keyed by folder name still say `roadmap-coach`; they are renamed once decision 0008 merges.
+- **The name has no trademark search.** No trademark database could be reached on 2026-12-19. Needed before any paid
+  or marketed use.
 
 - **The gates have not been proven on the server.** The guidance asks for one pull request per rule, each refused by
   its intended check and no other, then closed unmerged. Seven are needed. The one for the privacy rule must not use
@@ -40,7 +47,7 @@
 ## Next
 
 1. The owner confirms, changes or strikes the proposed requirements: R5 to R17 for the roadmap coach, R19 to R24 for
-   the PRD coach.
+   the PRD coach, and R26 for the wider aim.
 2. Build the PRD coach as a second skill (decision 0005). First make the harness and the criteria tests work per
    skill.
 3. First test round, covering the roadmap coach and the PRD coach: run the behaviour cases, and use both in one real
@@ -52,6 +59,6 @@
 
 - Checks that follow ids from one document to the next: roadmap item, requirement, design, task, test.
 - Further coaches, in rough order of leverage: a task brief for an agent, a test plan, an RFC or design document, a
-  project instructions file, a decision record, a retrospective.
-- A broader name for the plugin and repository.
+  project instructions file, a decision record, a retrospective. Then coaches for roles beyond product and engineering
+  (R26).
 - A package built on tagged releases, if a single file to hand over turns out to be needed.

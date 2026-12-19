@@ -1,14 +1,14 @@
 {
-  "name": "roadmap-coach",
-  "description": "A coach that interviews a product manager into an outcome-based roadmap, with a script that decides readiness.",
+  "name": "debatable-results",
+  "description": "Debatable, Results. Socratic coaches for every role in a software company, each ending in a document an agent can build from.",
   "owner": {
     "name": "Altonymous"
   },
   "plugins": [
     {
-      "name": "roadmap-coach",
+      "name": "debatable-results",
       "source": "./plugin",
-      "description": "Builds a product roadmap by interview and checks each item against readiness gates before it is published."
+      "description": "Coaches by Socratic interview into documents agents can build from, with a script that decides when each is ready. First coach: product roadmaps."
     }
   ]
 }

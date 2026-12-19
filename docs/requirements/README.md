@@ -186,3 +186,11 @@ it, and a gap that no open question covers is reported.
 - Pass condition, proposed: a question is due on or before a Now item's earliest or hard date, the first day of a Next
   item's quarter, or the goal's deadline when it blocks the roadmap. A gap with no open question draws a warning, not a
   second failure, because the gate that found the gap already blocks.
+
+## R26
+
+The plugin coaches people in every role of a software company, not only product management. Each coach interviews by
+the Socratic method, so the person works out the answers and learns, and each ends in a document an agent can build
+from, with a script that decides when it is ready.
+
+- Status: proposed

@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Checks that the plugin's version follows Semantic Versioning, worked out from the Conventional Commits since the
+last release tag.
+
+Installers install from main and refresh only when the manifest's version changes, so a change to what they receive
+needs its new version in the same merge. The version is worked out, not picked: a breaking change ("!" after the type,
+or a "BREAKING CHANGE:" footer) raises major, or minor before 1.0.0; feat raises minor; any other commit that changes
+what installers receive raises patch. A commit that changes nothing installers receive raises nothing. What installers
+receive is every file in the plugin folders scripts/install-unit finds, with the manifest's own version left out.
+
+Usage: scripts/version-check <ref>
+         the commits on <ref>'s first-parent line since the last tag before it, as at a release tag
+       scripts/version-check --pull-request <base> <title> < description
+         the commits since the last tag on <base>, then HEAD as one commit with that title and description, which is
+         how a squash merge will write it
+Exit status: 0 the version holds, 1 it does not.
+
+Rules (each failure line starts with the rule's id):
+  V01  a commit changes what installers receive, but the version is still the last tag's
+  V02  the version is not the one the commits since the last tag call for
+  V03  a version on main was never tagged, and a later commit changes what installers receive or the version again
+  V04  no release tag like v1.2.3 comes before the commits to check
+  V05  a ref cannot be read, or install-unit finds no plugin with a version like 1.2.3 in it
+"""
+
+import importlib.machinery
+import importlib.util
+import io
+import json
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # loading install-unit must not leave a cache in scripts/
+
+ROOT = Path(__file__).resolve().parent
+SUBJECT = re.compile(r"^([a-z]+)(\([^)]*\))?(!)?: ")
+BREAKING_FOOTER = re.compile(r"(?m)^BREAKING[ -]CHANGE: ")
+TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+KIND = {1: "a patch-level change", 2: "a feat", 3: "a breaking change"}
+
+
+class Refusal(Exception):
+    def __init__(self, rule, message):
+        super().__init__(message)
+        self.rule = rule
+
+
+def install_unit():
+    path = ROOT / "install-unit"
+    loader = importlib.machinery.SourceFileLoader("install_unit", str(path))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("install_unit", loader))
+    loader.exec_module(module)
+    return module
+
+
+def git(*arguments):
+    done = subprocess.run(["git", *arguments], capture_output=True, check=False)
+    if done.returncode != 0:
+        raise Refusal("V05", f"git {' '.join(arguments)} failed; pass a commit, branch or tag that exists here")
+    return done.stdout.decode("utf-8")
+
+
+def commit_of(ref):
+    if subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], capture_output=True, check=False).returncode != 0:
+        raise Refusal("V05", f"{ref} is not a commit here; pass a commit, branch or tag that exists, fetched with its history")
+    return ref
+
+
+class Shipped:
+    """What installers receive at one commit: file contents, and the version that is left out of them."""
+
+    def __init__(self, unit, ref):
+        archive = subprocess.run(["git", "archive", "--format=tar", ref], capture_output=True, check=False)
+        if archive.returncode != 0:
+            raise Refusal("V05", f"cannot read {ref}; pass a commit, branch or tag that exists here")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+                tar.extractall(root, filter="data")
+            _problems, folders = unit.check(root)
+            if not folders:
+                raise Refusal("V05", f"install-unit finds no plugin at {ref}; run scripts/install-unit there")
+            self.files, versions = {}, []
+            for folder in folders:
+                for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
+                    content = path.read_bytes()
+                    if path.relative_to(folder).as_posix() == ".claude-plugin/plugin.json":
+                        try:
+                            manifest = json.loads(content)
+                        except ValueError:
+                            manifest = {}
+                        versions.append(str(manifest.pop("version", "")))
+                        content = json.dumps(manifest, sort_keys=True).encode()
+                    self.files[path.relative_to(root).as_posix()] = content
+        if len(set(versions)) != 1 or not VERSION.match(versions[0]):
+            raise Refusal("V05", f"the plugin manifest at {ref} has no version like 1.2.3; fix it so install-unit passes")
+        self.version = versions[0]
+
+
+def parse(version):
+    return tuple(int(part) for part in VERSION.match(version).groups())
+
+
+def bump(version, level):
+    major, minor, patch = parse(version)
+    if level == 3 and major > 0:
+        return f"{major + 1}.0.0"
+    if level >= 2:
+        return f"{major}.{minor + 1}.0"
+    if level == 1:
+        return f"{major}.{minor}.{patch + 1}"
+    return version
+
+
+def level_of(subject, body):
+    match = SUBJECT.match(subject)
+    if (match and match.group(3)) or BREAKING_FOOTER.search(body):
+        return 3
+    if match and match.group(1) == "feat":
+        return 2
+    return 1
+
+
+def last_tag(ref):
+    done = subprocess.run(
+        ["git", "describe", "--tags", "--abbrev=0", "--first-parent", "--match", "v[0-9]*.[0-9]*.[0-9]*", ref],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    tag = done.stdout.strip()
+    if done.returncode != 0 or not TAG.match(tag):
+        raise Refusal("V04", f"no release tag like v1.2.3 comes before {ref}; tag the first release by hand")
+    return tag
+
+
+def commits_since(tag, ref):
+    entries = []
+    for sha in git("rev-list", "--first-parent", "--reverse", f"{tag}..{ref}").split():
+        subject, _, body = git("log", "-1", "--format=%s%x00%b", sha).partition("\0")
+        entries.append({"label": f'{sha[:7]} "{subject}"', "subject": subject, "body": body, "before": f"{sha}^", "after": sha})
+    return entries
+
+
+def verdict(entries, tag, newest):
+    unit, shipped = install_unit(), {}
+
+    def at(ref):
+        if ref not in shipped:
+            shipped[ref] = Shipped(unit, ref)
+        return shipped[ref]
+
+    tagged = tag[1:]
+    level, strongest, bumped = 0, None, None
+    for entry in entries:
+        before, after = at(entry["before"]), at(entry["after"])
+        changed = before.files != after.files
+        moved = before.version != after.version
+        if bumped is not None and (changed or moved):
+            raise Refusal(
+                "V03",
+                f"{bumped['label']} set the version to {at(bumped['after']).version}, which was never tagged; "
+                f"tag v{at(bumped['after']).version} on that commit before {entry['label']} changes more",
+            )
+        if moved:
+            bumped = entry
+        if changed and level_of(entry["subject"], entry["body"]) > level:
+            level, strongest = level_of(entry["subject"], entry["body"]), entry
+    expected, version = bump(tagged, level), at(newest).version
+    if level and version == tagged:
+        raise Refusal("V01", f"{strongest['label']} changes what installers receive, but the version is still {tagged}; set it to {expected}")
+    if version != expected:
+        why = f"{strongest['label']} is {KIND[level]}" if level else "none changes what installers receive"
+        raise Refusal("V02", f"the version is {version}, but the commits since {tag} call for {expected} ({why}); set it to {expected}")
+    return version
+
+
+def main(argv):
+    arguments = argv[1:]
+    try:
+        if arguments[:1] == ["--pull-request"] and len(arguments) == 3:
+            base, title = commit_of(arguments[1]), arguments[2]
+            tag = last_tag(base)
+            entries = commits_since(tag, base)
+            entries.append({"label": f'this pull request "{title}"', "subject": title, "body": sys.stdin.read(), "before": base, "after": "HEAD"})
+        elif len(arguments) == 1 and not arguments[0].startswith("-"):
+            tag = last_tag(f"{commit_of(arguments[0])}^")
+            entries = commits_since(tag, arguments[0])
+        else:
+            print("usage: scripts/version-check <ref> | --pull-request <base> <title> < description", file=sys.stderr)
+            return 1
+        version = verdict(entries, tag, entries[-1]["after"] if entries else tag)
+    except Refusal as refusal:
+        print(f"version-check: {refusal.rule} {refusal}", file=sys.stderr)
+        return 1
+    print(f"version-check: ok ({version} after {tag}, commits checked: {len(entries)})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -74,11 +74,12 @@ def as_list(value):
     return [value] if value else []
 
 
-def confirmed_requirements(path):
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+def confirmed_requirements(folder):
     found = {}
-    for number, section in re.findall(r"^## (R\d+)\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL):
-        found[number] = bool(re.search(r"^- Status: confirmed", section, re.MULTILINE))
+    for path in sorted(folder.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for number, section in re.findall(r"^## (R\d+)\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL):
+            found[number] = bool(re.search(r"^- Status: confirmed", section, re.MULTILINE))
     return found
 
 
@@ -121,7 +122,7 @@ def check_case(case, coaches, requirements, fail):
     cited = {tag for tag in tags if REQUIREMENT.fullmatch(tag)}
     for number in sorted(cited):
         if number not in requirements:
-            fail("B05", f"{name}: cites {number}, which is not in docs/requirements/README.md")
+            fail("B05", f"{name}: cites {number}, which is in no file in docs/requirements/")
         elif not requirements[number]:
             fail("B05", f"{name}: cites {number}, which is proposed, not confirmed")
 
@@ -162,7 +163,7 @@ def main():
         return 2
     skills = root / "plugin" / "skills"
     coaches = {path.name for path in skills.iterdir() if path.is_dir()} if skills.is_dir() else set()
-    requirements = confirmed_requirements(root / "docs" / "requirements" / "README.md")
+    requirements = confirmed_requirements(root / "docs" / "requirements")
 
     failures = []
 

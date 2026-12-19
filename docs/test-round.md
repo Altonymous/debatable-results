@@ -23,20 +23,10 @@ headline is the difference between the score with the plugin and without it. The
 scripts/behaviour -j 4 --max-cost-usd <dollars>
 ```
 
-What a run costs and how long it takes, from `claude plugin eval --help` and the evaluator's authoring reference built
-into Claude Code 2.1.331 (no published documentation page covers `claude plugin eval` yet):
-
-| | Pilot | Full run |
-|---|---|---|
-| Agent runs (6 cases × runs × 2 arms) | 12 | 36 (3 runs per case, the evaluator's floor) |
-| Judge calls (20 graders, each judged 3 times by Haiku) | 120 | 360 |
-| Longest it can take (each run stops at its 600 s timeout) | 2 h, or 30 min with `-j 4` | 6 h, or 1.5 h with `-j 4` |
-| Cost | the `costUsd` it reports | the pilot's `costUsd` × 3, which is the reference's own estimate |
-
-No documentation gives a dollar figure per run: it depends on the model and how long each conversation runs. The
-agent runs use Claude Code's default model unless you pass `--model`; judge calls use Haiku, at $0.10 per million
-input tokens and $0.50 per million output tokens (Haiku 5.5). `--max-cost-usd` stops the run before the next agent run
-starts once the ceiling is passed. The full run publishes its report to claude.ai, private to you; add `--no-publish`
+What a run costs: the pilot reports its cost as `costUsd`, and a full run, at three runs per case, costs about three
+times that. `--max-cost-usd` sets a ceiling: no further agent run starts once it is passed. How long: a run makes
+cases × runs × 2 agent runs (with the plugin and without), and each stops at its case's `timeout_seconds`, so `-j`
+divides the longest it can take. The full run publishes its report to claude.ai, private to you; add `--no-publish`
 to keep it local.
 
 The evaluator itself has never read these cases: a run filtered to no case does not parse them, so a malformed case
@@ -68,10 +58,9 @@ them; watch, and keep the transcript. Afterwards, ask them what they worked out 
 
 ### Task-brief coach
 
-> **PENDING.** Its requirements (R27 to R34, proposed in #52) are not confirmed, so this section has no rules, cases or
-> pass condition yet. Fill it in once they are confirmed: list its behaviour rules in `BEHAVIOUR_RULES` in
-> `scripts/behaviour-cases`, add a case for each, and write its rows here the way the roadmap coach's are written.
-> `scripts/behaviour-cases` refuses the coach's skill until it has an entry there.
+> **PENDING.** Its requirements are R27 to R34, confirmed by the owner. This section, its cases and its entry in
+> `BEHAVIOUR_RULES` in `scripts/behaviour-cases` come with #52, which adds the coach. `scripts/behaviour-cases` refuses
+> the coach's skill until it has that entry.
 
 - **Who:** someone about to hand a real piece of work to an agent.
 

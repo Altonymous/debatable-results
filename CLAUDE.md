@@ -36,6 +36,11 @@ chat.
   most 400 changed lines unless a commit says why.
 - A pull request that changes the criteria, a script, a hook or a workflow states its decision and names the changed
   file that enforces it, with its Poteto Pyramid layer (`scripts/pr-body` P05, P06).
+- An agent edits a check (`scripts/`, `.githooks/`, `.github/workflows/`, `tests/test_checks_fire.py`, and the guard
+  itself) only after the owner approves that edit at the prompt. `.claude/settings.json` ask rules and the
+  `.claude/hooks/protect-checks` Bash hook raise the prompt in every permission mode; a headless or `dontAsk` session
+  is refused instead. A sub-session that needs a check changed waits at the prompt, or reports the change it needs.
+  `.github/CODEOWNERS` names the owner for the same paths.
 
 ## Rules that need judgement
 

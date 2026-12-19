@@ -13,7 +13,7 @@ until there is a measurable goal and each item is written as a problem with a su
 timeline. Its script decides whether each item is ready for Now, Next or Later and whether the roadmap is ready to
 publish.
 
-**PRD coach** (next). The others are open issues labelled `later`.
+**Task-brief coach** (next), then the **PRD coach**. The others are open issues labelled `later`.
 
 ## Who does what
 

@@ -101,6 +101,10 @@ def goal_is_measurable(roadmap):
     return "The goal is missing " + ", ".join(gaps) if gaps else None
 
 
+def has_items(roadmap):
+    return None if roadmap["items"] else "No items yet; add the first item, with the horizon the person chooses"
+
+
 def has_owner_and_review(roadmap):
     gaps = missing([("an owner", text(roadmap.get("owner"))), ("a review date (YYYY-MM-DD)", day(roadmap.get("review_date")))])
     return "The roadmap is missing " + gaps if gaps else None
@@ -169,6 +173,9 @@ def open_questions_can_be_chased(roadmap):
     known = {item["id"] for item in rows(roadmap.get("items"))} | {"roadmap"}
     for entry in rows(roadmap.get("open_questions")):
         entry = obj(entry)
+        if text(entry.get("blocks")):
+            written = entry["blocks"]
+            return f'An open question has blocks written as text ("{written}"); blocks is always a list, such as ["{written}"]'
         gaps = missing(
             [
                 ("the question", text(entry.get("question"))),
@@ -328,6 +335,7 @@ ROADMAP_GATES = [
     ("G05", "R15", "Dependencies exist, do not loop, and never point to a later horizon", dependencies_hold),
     ("G06", "R25", "Every open question has an owner, a due date and what it blocks", open_questions_can_be_chased),
     ("G07", "R25", "Every open question is due before what it blocks needs the answer", answers_arrive_in_time),
+    ("G08", "R25", "The roadmap has at least one item", has_items),
 ]
 ITEM_GATES = [
     ("G10", "R5", ("later", "next", "now"), False, "States the problem and who has it", states_the_problem),
@@ -350,8 +358,8 @@ def read_structure(roadmap):
     if not isinstance(roadmap, dict):
         raise NotARoadmap("the file must hold one JSON object")
     items = roadmap.get("items")
-    if not isinstance(items, list) or not items:
-        raise NotARoadmap("'items' must be a list with at least one item")
+    if not isinstance(items, list):
+        raise NotARoadmap("'items' must be a list")
     seen = set()
     for place, item in enumerate(items, 1):
         if not isinstance(item, dict):
@@ -501,9 +509,18 @@ def when(item):
 def measure(metric):
     metric = obj(metric)
     unit = text(metric.get("unit"))
-    return (
-        f"{text(metric.get('name'))}: {number(metric.get('baseline')):g}{unit} to {number(metric.get('target')):g}{unit}, measured by {text(metric.get('measured_by'))}"
-    )
+    span = f"{with_unit(number(metric.get('baseline')), unit)} to {with_unit(number(metric.get('target')), unit)}"
+    return f"{text(metric.get('name'))}: {span}, measured by {text(metric.get('measured_by'))}"
+
+
+def with_unit(value, unit):
+    """41% stays tight; a word unit such as person-weeks gets a space."""
+    return f"{value:g}{unit}" if not unit[:1].isalpha() else f"{value:g} {unit}"
+
+
+def amount(metric, field):
+    value = number(metric.get(field))
+    return "not set" if value is None else with_unit(value, text(metric.get("unit")))
 
 
 def render(roadmap):
@@ -520,9 +537,16 @@ def render(roadmap):
         "## Goal",
         "",
         text(goal.get("statement")) or "Not set.",
+        "",
     ]
-    if metric_gaps(goal.get("metric")) is None:
-        out += ["", f"- {measure(goal.get('metric'))}", f"- By {goal.get('deadline') or 'no deadline set'}"]
+    metric = obj(goal.get("metric"))
+    out += [
+        f"- **Metric:** {text(metric.get('name')) or 'not set'}",
+        f"- **Measured by:** {text(metric.get('measured_by')) or 'not set'}",
+        f"- **Baseline:** {amount(metric, 'baseline')}",
+        f"- **Target:** {amount(metric, 'target')}",
+        f"- **Deadline:** {text(goal.get('deadline')) or 'not set'}",
+    ]
     for horizon, heading in (("now", "Now"), ("next", "Next"), ("later", "Later")):
         chosen = [item for item in roadmap["items"] if item["horizon"] == horizon]
         if not chosen:
@@ -564,24 +588,7 @@ TEMPLATE = {
     "review_date": "",
     "goal": {"statement": "", "metric": {"name": "", "baseline": None, "target": None, "unit": "", "measured_by": ""}, "deadline": ""},
     "capacity": {"available": None, "unit": "person-weeks", "buffer_pct": 20},
-    "items": [
-        {
-            "id": "A",
-            "title": "",
-            "horizon": "later",
-            "problem": "",
-            "moves_goal": "",
-            "solution": "",
-            "metric": {"name": "", "baseline": None, "target": None, "unit": "", "measured_by": ""},
-            "evidence": [{"kind": "", "summary": ""}],
-            "confidence": "",
-            "risks": {name: {"status": "", "note": ""} for name in RISKS},
-            "size": {"label": "", "low": None, "high": None, "unit": "person-weeks", "sized_by": ""},
-            "owner": "",
-            "timeline": {"type": "none"},
-            "depends_on": [],
-        }
-    ],
+    "items": [],
     "not_doing": [{"item": "", "reason": ""}],
     "open_questions": [{"question": "", "owner": "", "due": "", "blocks": []}],
 }

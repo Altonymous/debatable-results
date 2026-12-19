@@ -55,7 +55,7 @@ def test_the_bar_for_now_includes_everything_next_asks_except_how_the_timeline_i
 
 def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
     result = rc.check(ready)
-    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 7 + 9 + 9 + 5 + 3
+    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 8 + 9 + 9 + 5 + 3
     assert "READY TO PUBLISH" in rc.report(result) and "NOT READY" not in rc.report(result)
 
 
@@ -72,15 +72,13 @@ def test_a_draft_is_rendered_but_marked_and_lists_its_gaps(ready):
     assert page.startswith("# Sign-in and activation, Q1 2027") and "Draft" not in page
     for heading in ("## Goal", "## Now", "## Next", "## Later", "## Not doing", "## Open questions"):
         assert heading in page
-    assert "Seven-day activation rate: 41% to 48%" in page and "2027-02-08 to 2027-03-08 (80% confidence)" in page
+    assert "- **Baseline:** 41%" in page and "2027-02-08 to 2027-03-08 (80% confidence)" in page
     del ready["items"][0]["owner"]
     draft = rc.render(ready)
     assert "**Draft, not ready to publish.**" in draft and "## Gaps to close before publishing" in draft and "- A: No named owner" in draft
 
 
-@pytest.mark.parametrize(
-    "bad", [[], "text", {"items": "A"}, {"items": []}, {"items": ["A"]}, {"items": [{"horizon": "now"}]}, {"items": [{"id": "A", "horizon": "soon"}]}]
-)
+@pytest.mark.parametrize("bad", [[], "text", {"items": "A"}, {"items": ["A"]}, {"items": [{"horizon": "now"}]}, {"items": [{"id": "A", "horizon": "soon"}]}])
 def test_a_file_that_is_not_shaped_like_a_roadmap_gets_no_verdict(bad):
     with pytest.raises(rc.NotARoadmap):
         rc.check(bad)
@@ -104,13 +102,46 @@ def test_the_exit_status_is_the_verdict(ready, tmp_path):
     assert status == 2
 
 
-def test_the_empty_template_is_a_roadmap_that_fails_its_gates_rather_than_a_broken_file(tmp_path):
+def test_the_template_holds_no_placeholder_item_and_is_a_roadmap_that_fails_its_gates(tmp_path):
     status, out, _err = run(sys.executable, SCRIPT, "template")
     assert status == 0
+    roadmap = json.loads(out)
+    assert roadmap["items"] == []
     path = tmp_path / "roadmap.json"
     path.write_text(out, encoding="utf-8")
-    status, out, _err = run(sys.executable, SCRIPT, "check", path)
-    assert status == 1 and "NOT READY TO PUBLISH" in out
+    status, out, _err = run(sys.executable, SCRIPT, "check", path, "--json")
+    assert status == 1 and "G08" in [f["gate"] for f in json.loads(out)["roadmap"]["failed"]]
+
+
+def test_the_goal_section_shows_every_part_of_the_goal_or_says_it_is_not_set(ready):
+    page = rc.render(ready)
+    for line in (
+        "- **Metric:** Seven-day activation rate",
+        "- **Measured by:** Weekly cohort report from product analytics",
+        "- **Baseline:** 41%",
+        "- **Target:** 48%",
+        "- **Deadline:** 2027-03-31",
+    ):
+        assert line in page
+    ready["goal"] = {"statement": "More accounts activate.", "metric": {"name": "Activation", "baseline": None, "target": None}}
+    page = rc.render(ready)
+    for line in ("- **Measured by:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set"):
+        assert line in page
+
+
+def test_a_word_unit_is_spaced_from_its_number_and_a_symbol_is_not(ready):
+    ready["goal"]["metric"].update({"baseline": 60, "target": 70, "unit": "person-weeks"})
+    page = rc.render(ready)
+    assert "- **Baseline:** 60 person-weeks" in page and "- **Target:** 70 person-weeks" in page
+    ready["items"][0]["metric"]["unit"] = "%"
+    assert "First sign-in failure rate: 20% to 10%" in rc.render(ready)
+
+
+def test_blocks_written_as_text_is_named_as_text_not_as_missing(ready):
+    ready["open_questions"][0]["blocks"] = "roadmap"
+    failed = rc.check(ready)["roadmap"]["failed"]
+    assert [f["gate"] for f in failed] == ["G06"]
+    assert 'blocks is always a list, such as ["roadmap"]' in failed[0]["message"]
 
 
 def test_the_shipped_example_is_the_one_the_harness_starts_from():

@@ -37,6 +37,8 @@ chat.
   most 400 changed lines unless a commit says why.
 - A pull request that changes the criteria, a script, a hook or a workflow states its decision and names the changed
   file that enforces it, with its Poteto Pyramid layer (`scripts/pr-body` P05, P06).
+- A pull request that changes a skill's scripts, its gates page or the requirements cites the requirements it rests on
+  on a `Requirement:` line, and one that can change a verdict changes a harness case (`scripts/pr-body` P08, P09).
 
 ## Rules that need judgement
 

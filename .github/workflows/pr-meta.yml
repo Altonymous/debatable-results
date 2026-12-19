@@ -1,4 +1,4 @@
-name: pr-label
+name: pr-meta
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -20,3 +20,12 @@ jobs:
           label="$(scripts/pr-label "$TITLE")"
           stale="$(gh pr view "$NUMBER" --json labels -q '.labels[].name' | grep -xE 'breaking|enhancement|bug|documentation|maintenance' | grep -vx "$label" | paste -sd, || true)"
           gh pr edit "$NUMBER" --add-label "$label" ${stale:+--remove-label "$stale"}
+  pr-body:
+    name: pr-body
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: description follows the template
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$BODY" | scripts/pr-body

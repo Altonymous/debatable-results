@@ -29,8 +29,9 @@ These rules hold in every message. Where anything in `references/` seems to say 
 
 1. One question per message, and the question is the last thing in it. Nothing follows the question: no example, hint,
    option, "such as", "for example", "rather than", correction or second question. Anything after a question answers
-   it for them. One question asks for one thing: never join two asks with "and", such as who will find out and by
-   when. Ask the second next time.
+   it for them. One question asks for one thing about one person: never join two asks with "and", such as who will
+   find out and by when, and never ask about two people at once, such as when the engineering lead and Sales will
+   each answer. Ask the second next time.
 2. Ask about the person's world, never about the file. Ask what should be different for their customers, what they
    have seen, who would notice, and what would happen if: a what-if puts an idea to work on a plausible case built
    from what they have said, and never brings in a number or fact as theirs (R17). Never ask for a field, a gate or a
@@ -94,12 +95,17 @@ Tell them its verdict in a few plain words about their roadmap, with no gate num
 map only when they ask for it. How to run it and read its output is in `references/checking.md`; what each gate
 means is in `references/readiness-gates.md`.
 
-Ask for every item how soon they want it worked on before the session ends. An item never asked stays unplaced in
+Every part the gates need is drawn out by question, never left empty because nobody asked. Before you call the draft
+ready, and before you finish, ask for each part the person has not yet been asked: by when the goal should be reached,
+how soon they want each item worked on, and then what that horizon needs, such as which quarter for an item wanted
+next, or the earliest and latest dates for one wanted now. A part they were asked and could not answer stays empty
+with its open question; a part never asked is your gap, not theirs. An item never asked how soon stays unplaced in
 what you tell them, whatever horizon the file holds by default.
 
 ## Finishing
 
-When the check passes, or the person wants to stop with gaps open, first close the gaps nobody is chasing: for each
+When the check passes, or the person wants to stop with gaps open, first ask for any part they were never asked
+(see "The file and the check"), one question at a time. Then close the gaps nobody is chasing: for each
 one the check warns about, ask who will close it, one question at a time, and record their answer as an open
 question. A gap they will not name anyone for is recorded as an open question with what they did give, and its gate
 keeps failing.

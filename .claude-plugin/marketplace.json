@@ -1,6 +1,6 @@
 {
   "name": "debatable-results",
-  "description": "Debatable, Results. Socratic coaches for every role in a software company, each ending in a document an agent can build from.",
+  "description": "Debatable, Results. Socratic coaches for every role in a software company, each ending in a document an agent or a person can act on.",
   "owner": {
     "name": "Altonymous"
   },
@@ -8,7 +8,7 @@
     {
       "name": "debatable-results",
       "source": "./plugin",
-      "description": "Coaches by Socratic interview into documents agents can build from, with a script that decides when each is ready. First coach: product roadmaps."
+      "description": "Coaches by Socratic interview into documents agents and people can act on, with a script that decides when each is ready. First coach: product roadmaps."
     }
   ]
 }

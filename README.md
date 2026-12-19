@@ -4,7 +4,7 @@
 
 A set of Claude skills that coach people in every role of a software company. Each coach works the Socratic way: it
 asks, one question at a time, so the person works the answer out and learns while doing it. Each ends in a document an
-agent can build from, and a bundled script, not the model, decides when that document is ready.
+agent or a person can act on, and a bundled script, not the model, decides when that document is ready.
 
 ## Coaches
 

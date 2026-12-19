@@ -85,46 +85,46 @@ An item is judged on its time horizon.
 
 The roadmap has one measurable goal: a metric with a baseline, a different target, how it is measured, and a deadline.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R12
 
 The upper estimates of all Now items fit within capacity less a buffer for unplanned work. A buffer under 20 percent
 draws a warning.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R13
 
 The roadmap has an owner and a review date.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R14
 
 The roadmap says what is not being done and why.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R15
 
 Dependencies between items exist on the roadmap, do not loop, and never point to a later horizon.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R16
 
 Each horizon has its own bar. Beyond the six criteria, a Next or Now item has a solution hypothesis and a Now item has a
 named owner. The check also reports the most committed horizon an item is ready for.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R17
 
 The coach asks one question at a time, does not accept a vague answer, and never invents a goal, number, piece of
 evidence or estimate. When the person does not know, the gap is recorded as an open question with an owner.
 
-- Status: proposed. This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 
 ## R18
 
@@ -138,42 +138,43 @@ roadmap coach and the PRD coach. Checks that follow ids from one document to the
 A PRD is judged on its problem: who has it, what it costs them, and the evidence that it is real. It names the roadmap
 item it serves when there is one.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R20
 
 A PRD is judged on its goals: at least one goal with a metric, a baseline number, a different target number and how it
 is measured, and at least one stated non-goal.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R21
 
 A PRD is judged on its requirements: each has an id, a statement, a priority of must, should or could, and traces to a
 goal.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R22
 
 A PRD is judged on its acceptance criteria: every must requirement has at least one criterion that states an
-observable result, so that a test can be written from it without asking the author.
+observable result under named conditions (device, data, environment), so that a test can be written from it without
+asking the author.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R23
 
 A PRD is judged on its scope: who the users are, what is out of scope, and the constraints and dependencies the work
 must respect.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R24
 
 A PRD is judged on its readiness for engineering: it has an owner, a named engineering reviewer, a review date, and
 every open question and risk has a named owner.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)
 
 ## R25
 
@@ -190,7 +191,7 @@ it, and a gap that no open question covers is reported.
 ## R26
 
 The plugin coaches people in every role of a software company, not only product management. Each coach interviews by
-the Socratic method, so the person works out the answers and learns, and each ends in a document an agent can build
-from, with a script that decides when it is ready.
+the Socratic method, so the person works out the answers and learns, and each ends in a document an agent or a person
+can act on, with a script that decides when it is ready.
 
-- Status: proposed
+- Status: confirmed (owner, 2026-12-19)

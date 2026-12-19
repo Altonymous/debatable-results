@@ -678,3 +678,119 @@ def test_a_citation_is_found_in_whichever_scoped_file_holds_it(number):
     body = GOOD_BODY.replace("(static analysis)\n", f"(static analysis)\nRequirement: {number}\n")
     status, _out, err = run(ROOT / "scripts" / "pr-body", "docs/requirements/plugin.md", "scripts/pr-body", stdin=body)
     assert status == 0, err
+
+
+# ---- version-check -------------------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def plugin_repo(git_repo):
+    """A repository whose main holds the real plugin at 0.3.1, tagged v0.3.1, with the branch change checked out."""
+    repo, env, git = git_repo
+    git("checkout", "-q", "main")
+    for part in (".claude-plugin", "plugin"):
+        shutil.copytree(ROOT / part, repo / part, ignore=shutil.ignore_patterns("__pycache__"))
+    edit_json(repo / "plugin" / ".claude-plugin" / "plugin.json", lambda m: m.update(version="0.3.1"))
+    git("add", ".")
+    git("commit", "-q", "-m", "chore: release 0.3.1")
+    git("tag", "v0.3.1")
+    git("checkout", "-q", "-B", "change")
+
+    def commit(message, version=None, shipped=True):
+        if shipped:
+            append(skill_in(repo) / "SKILL.md", "\nOne more line.\n")
+        else:
+            append(repo / "docs" / "requirements" / "README.md", "\nOne more line.\n")
+        if version:
+            edit_json(repo / "plugin" / ".claude-plugin" / "plugin.json", lambda m: m.update(version=version))
+        git("add", ".")
+        git("commit", "-q", "-m", message)
+
+    def check(*arguments, title=None, body=""):
+        command = ("--pull-request", "main", title) if title else arguments
+        return run(sys.executable, ROOT / "scripts" / "version-check", *command, cwd=repo, env=env, stdin=body)
+
+    return git, commit, check
+
+
+def merged(git, commit, message, version=None, shipped=True):
+    git("checkout", "-q", "main")
+    commit(message, version, shipped)
+    git("checkout", "-q", "-B", "change")
+
+
+@pytest.mark.parametrize(
+    ("title", "body", "version", "shipped"),
+    [
+        ("fix(roadmap): ask again", "", "0.3.2", True),
+        ("feat(roadmap): new question", "", "0.4.0", True),
+        ("refactor(skills)!: rename", "", "0.4.0", True),
+        ("fix: x", "Text.\n\nBREAKING CHANGE: the field is gone\n", "0.4.0", True),
+        ("docs(roadmap): reword a page", "", "0.3.2", True),
+        ("feat(ci): a new check", "", None, False),
+        ("chore: tidy", "", None, False),
+    ],
+)
+def test_a_pull_request_passes_with_the_version_its_title_calls_for(plugin_repo, title, body, version, shipped):
+    _git, commit, check = plugin_repo
+    commit("wip", version, shipped)
+    status, out, err = check(title=title, body=body)
+    assert status == 0 and out.startswith(f"version-check: ok ({version or '0.3.1'} after v0.3.1,"), err
+
+
+def test_a_breaking_change_after_one_point_zero_raises_major(plugin_repo):
+    git, commit, check = plugin_repo
+    merged(git, commit, "feat!: go stable", "1.0.0")
+    git("tag", "v1.0.0")
+    git("checkout", "-q", "-B", "change")
+    commit("wip", "2.0.0")
+    status, _out, err = check(title="fix: drop a field", body="BREAKING-CHANGE: the field is gone\n")
+    assert status == 0, err
+
+
+def test_a_release_tag_passes_when_main_followed_the_rules(plugin_repo):
+    git, commit, check = plugin_repo
+    merged(git, commit, "ci: a check", shipped=False)
+    merged(git, commit, "feat(roadmap): ask more", "0.4.0")
+    merged(git, commit, "docs: readme", shipped=False)
+    status, out, err = check("main")
+    assert status == 0 and out.startswith("version-check: ok (0.4.0 after v0.3.1, commits checked: 3)"), err
+
+
+def merged_twice_untagged(git, commit):
+    merged(git, commit, "fix(roadmap): one", "0.3.2")
+    commit("wip", "0.3.3")
+
+
+VERSION_FAULTS = {
+    "V01": lambda git, commit, check: (commit("wip"), check(title="fix(roadmap): ask again"))[1],
+    "V02": lambda git, commit, check: (commit("wip", "0.3.2"), check(title="feat(roadmap): new question"))[1],
+    "V03": lambda git, commit, check: (merged_twice_untagged(git, commit), check(title="fix(roadmap): two"))[1],
+    "V04": lambda git, commit, check: (git("tag", "-d", "v0.3.1"), check(title="chore: tidy"))[1],
+    "V05": lambda git, commit, check: check("no-such-ref"),
+}
+
+
+@pytest.mark.parametrize("rule", sorted(VERSION_FAULTS))
+def test_each_version_rule_fires_alone_on_its_own_fault(rule, plugin_repo):
+    status, out, err = VERSION_FAULTS[rule](*plugin_repo)
+    assert status == 1 and out == "" and rules_named(err, "version-check") == [rule] and len(err.splitlines()) == 1, err
+    assert "Traceback" not in err and "; " in err
+
+
+def test_every_version_rule_in_the_script_has_a_fault_that_proves_it():
+    listed = re.findall(r"^  (V\d\d)  ", (ROOT / "scripts" / "version-check").read_text(encoding="utf-8"), re.MULTILINE)
+    assert listed == sorted(VERSION_FAULTS)
+
+
+def test_a_version_raised_with_nothing_shipped_is_refused(plugin_repo):
+    _git, commit, check = plugin_repo
+    commit("wip", "0.3.2", shipped=False)
+    status, _out, err = check(title="chore: bump")
+    assert status == 1 and rules_named(err, "version-check") == ["V02"] and "set it to 0.3.1" in err
+
+
+def test_ci_checks_the_version_on_every_pull_request_and_release_tag():
+    workflows = ROOT / ".github" / "workflows"
+    assert 'scripts/version-check --pull-request HEAD^1 "$title"' in (workflows / "pr-meta.yml").read_text(encoding="utf-8")
+    assert 'scripts/version-check "$GITHUB_REF_NAME"' in (workflows / "release.yml").read_text(encoding="utf-8")

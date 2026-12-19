@@ -44,3 +44,22 @@ jobs:
           mapfile -t changed < <(gh pr view "$NUMBER" --json files -q '.files[] | select(.additions + .deletions > 0) | .path')
           mapfile -t unedited < <(gh pr view "$NUMBER" --json files -q '.files[] | select(.additions + .deletions == 0) | .path')
           gh pr view "$NUMBER" --json body -q .body | scripts/pr-body "${changed[@]}" --unedited "${unedited[@]}"
+  # Installers install from main, so a merge is a delivery: the version is checked before it, against the title and
+  # description GitHub stored, which the squash merge will write as the commit on main.
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: version follows the commits since the last tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          title="$(gh pr view "$NUMBER" --json title -q .title)"
+          gh pr view "$NUMBER" --json body -q .body | scripts/version-check --pull-request HEAD^1 "$title"

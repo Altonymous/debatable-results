@@ -14,6 +14,8 @@ Rules (each failure line starts with the rule's id):
   S07  every bundled file is mentioned in SKILL.md, so nothing ships that the skill never points to
   S08  no absolute paths in SKILL.md or the references
   S09  bundled scripts import only the standard library, and nothing that reaches the network
+  S10  each skill is a coach with its own readiness script (scripts/*_check.py) and gates page
+       (references/readiness-gates.md), so no coach shares another's rules
 """
 
 import ast
@@ -111,6 +113,8 @@ def check_skill(folder):
                 problems.append(("S09", f"{folder.name}: {path.name} imports {module}, which reaches the network"))
             elif module not in sys.stdlib_module_names:
                 problems.append(("S09", f"{folder.name}: {path.name} imports {module}, which is not in the standard library"))
+    if not list((folder / "scripts").glob("*_check.py")) or not (folder / "references" / "readiness-gates.md").is_file():
+        problems.append(("S10", f"{folder.name}: a coach needs its own scripts/*_check.py and references/readiness-gates.md"))
     return problems
 
 

@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Checks that every skill in the plugin is well formed, so an install never fails on shape.
+
+Usage: scripts/skill-structure [plugin-directory]
+Exit status: 0 every rule holds, 1 a rule is broken, 2 there is nothing to check.
+
+Rules (each failure line starts with the rule's id):
+  S01  one SKILL.md per skill, at the top of its folder
+  S02  frontmatter is present, uses only known keys, and each value fits on one line
+  S03  the name is lowercase words joined by hyphens, at most 64 characters, and equals the folder name
+  S04  the description is 1 to 1024 characters with no angle brackets
+  S05  the body is at most 500 lines
+  S06  every bundled file the skill mentions exists
+  S07  every bundled file is mentioned in SKILL.md, so nothing ships that the skill never points to
+  S08  no absolute paths in SKILL.md or the references
+  S09  bundled scripts import only the standard library, and nothing that reaches the network
+"""
+
+import ast
+import json
+import re
+import sys
+from pathlib import Path
+
+KEYS = {"name", "description", "license", "compatibility", "allowed-tools", "metadata"}
+BUNDLES = ("scripts", "references", "assets")
+NETWORK = {"socket", "ssl", "urllib", "http", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib", "xmlrpc", "requests", "httpx", "aiohttp"}
+ABSOLUTE = re.compile(r"(?<![\w.$}])(/home/|/Users/|/mnt/|/root/|/tmp/|~/|[A-Za-z]:\\)")
+MENTION = re.compile(r"(?<![\w/.-])((?:scripts|references|assets)/[\w./-]+\w)")
+
+
+def frontmatter(content):
+    """Returns (fields, body, problem). Deliberately strict: one `key: value` per line, nothing nested."""
+    lines = content.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return {}, content, "SKILL.md must start with frontmatter between two '---' lines"
+    end = lines.index("---", 1)
+    fields = {}
+    for line in lines[1:end]:
+        key, colon, value = line.partition(": ")
+        if not colon or not re.fullmatch(r"[a-z-]+", key):
+            return {}, "", f"frontmatter line is not 'key: value' on one line: {line[:40]!r}"
+        value = value.strip()
+        if value.startswith('"'):
+            try:
+                value = json.loads(value)
+            except ValueError:
+                return {}, "", f"frontmatter value for {key} has unbalanced quotes"
+        fields[key] = value
+    unknown = sorted(set(fields) - KEYS)
+    if unknown:
+        return fields, "", f"unknown frontmatter key(s): {', '.join(unknown)}"
+    return fields, "\n".join(lines[end + 1 :]), None
+
+
+def imports(tree):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            yield from (alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            yield node.module.split(".")[0]
+
+
+def check_skill(folder):
+    problems = []
+    manifest = folder / "SKILL.md"
+    nested = sorted(str(path.relative_to(folder)) for path in folder.rglob("SKILL.md") if path != manifest)
+    if not manifest.is_file():
+        return [("S01", f"{folder.name}: no SKILL.md at the top of the skill folder")]
+    if nested:
+        problems.append(("S01", f"{folder.name}: more than one SKILL.md ({', '.join(nested)})"))
+    content = manifest.read_text(encoding="utf-8")
+    fields, body, problem = frontmatter(content)
+    if problem:
+        problems.append(("S02", f"{folder.name}: {problem}"))
+        body = content if not body else body
+    else:
+        name, description = fields.get("name", ""), fields.get("description", "")
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) or len(name) > 64:
+            problems.append(("S03", f"{folder.name}: name {name!r} must be lowercase words joined by hyphens, at most 64 characters"))
+        elif name != folder.name:
+            problems.append(("S03", f"{folder.name}: name {name!r} must equal the folder name"))
+        if not 1 <= len(description) <= 1024:
+            problems.append(("S04", f"{folder.name}: description is {len(description)} characters; it must be 1 to 1024"))
+        elif "<" in description or ">" in description:
+            problems.append(("S04", f"{folder.name}: description must not contain angle brackets"))
+    if body.count("\n") > 500:
+        problems.append(("S05", f"{folder.name}: body is {body.count(chr(10))} lines; the limit is 500"))
+    bundled = sorted(str(path.relative_to(folder)) for part in BUNDLES for path in (folder / part).rglob("*") if path.is_file() and path.name != "SKILL.md")
+    mentioned = set(MENTION.findall(content))
+    for path in sorted(mentioned - set(bundled)):
+        problems.append(("S06", f"{folder.name}: SKILL.md mentions {path}, which does not exist"))
+    for path in sorted(set(bundled) - mentioned):
+        problems.append(("S07", f"{folder.name}: {path} is bundled but SKILL.md never mentions it"))
+    for path in [manifest, *sorted((folder / "references").glob("*.md"))]:
+        for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            if ABSOLUTE.search(line):
+                problems.append(("S08", f"{folder.name}: absolute path at {path.relative_to(folder)}:{number}"))
+    for path in sorted((folder / "scripts").glob("*.py")):
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except SyntaxError as error:
+            problems.append(("S09", f"{folder.name}: {path.name} does not parse: {error.msg}"))
+            continue
+        for module in sorted(set(imports(tree))):
+            if module in NETWORK:
+                problems.append(("S09", f"{folder.name}: {path.name} imports {module}, which reaches the network"))
+            elif module not in sys.stdlib_module_names:
+                problems.append(("S09", f"{folder.name}: {path.name} imports {module}, which is not in the standard library"))
+    return problems
+
+
+def main(argv):
+    plugin = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent / "plugin"
+    folders = sorted(path for path in (plugin / "skills").glob("*") if path.is_dir())
+    if not folders:
+        print(f"skill-structure: no skills found under {plugin}/skills", file=sys.stderr)
+        return 2
+    problems = [problem for folder in folders for problem in check_skill(folder)]
+    for rule, message in problems:
+        print(f"skill-structure: {rule} {message}", file=sys.stderr)
+    if problems:
+        return 1
+    print(f"skill-structure: {len(folders)} skill(s) well formed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

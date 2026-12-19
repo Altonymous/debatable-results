@@ -1,0 +1,26 @@
+{
+  "about": "A Now item sized 'M' has no numbers, so its own gate and the capacity gate both fail.",
+  "change": [
+    [
+      "set",
+      "items.1.size",
+      {
+        "label": "M"
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G04"
+    ],
+    "items": {
+      "B": [
+        "G16"
+      ]
+    },
+    "ready_for": {
+      "B": "next"
+    }
+  }
+}

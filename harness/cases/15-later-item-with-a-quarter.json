@@ -1,0 +1,21 @@
+{
+  "about": "A Later item carries no date or quarter.",
+  "change": [
+    [
+      "set",
+      "items.3.timeline",
+      {
+        "type": "quarter",
+        "quarter": "2027-Q4"
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "D": [
+        "G12"
+      ]
+    }
+  }
+}

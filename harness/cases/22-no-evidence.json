@@ -1,0 +1,21 @@
+{
+  "about": "A Now item with no evidence is refused by G18 alone.",
+  "change": [
+    [
+      "set",
+      "items.1.evidence",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "B": [
+        "G18"
+      ]
+    },
+    "ready_for": {
+      "B": "next"
+    }
+  }
+}

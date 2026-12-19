@@ -1,0 +1,16 @@
+{
+  "about": "A Now item held with low confidence draws a warning but does not block.",
+  "change": [
+    [
+      "set",
+      "items.0.confidence",
+      "low"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": [
+      "W03"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "about": "Now items that need more than capacity less the buffer are refused by G04 alone.",
+  "change": [
+    [
+      "set",
+      "capacity.available",
+      40
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G04"
+    ]
+  }
+}

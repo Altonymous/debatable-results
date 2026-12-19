@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Runs the behaviour cases: does the model, given the skill, ask one question at a time, refuse to invent numbers,
+# and leave the verdict to the script? This is model behaviour, so it is evaluated with the Claude Code plugin
+# evaluator, not with unit tests. These are real, billed model runs; nothing runs them automatically.
+#
+# The evaluator reads cases from an evals/ folder inside the skill, and the plugin folder must hold only what ships,
+# so the skill and the cases are put together in a temporary folder for the run.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+command -v claude >/dev/null || { echo "behaviour: the claude command is not installed" >&2; exit 2; }
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+skill="$(find "$root/plugin/skills" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+cp -R "$skill" "$work/"
+cp -R "$root/harness/behaviour" "$work/$(basename "$skill")/evals"
+cd "$work/$(basename "$skill")"
+claude plugin eval . --allow-tools Write,Edit,Bash --scaffold "$@"

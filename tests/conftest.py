@@ -1,0 +1,37 @@
+"""Shared paths and helpers. The readiness script is imported from where it ships, never copied."""
+
+import copy
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILL = next((ROOT / "plugin" / "skills").glob("*/SKILL.md")).parent
+SCRIPT = SKILL / "scripts" / "roadmap_check.py"
+
+sys.dont_write_bytecode = True  # a cache file inside the plugin folder would ship with it
+sys.path.insert(0, str(SCRIPT.parent))
+
+
+@pytest.fixture
+def ready():
+    """A fresh copy of the example roadmap, which passes every gate."""
+    return copy.deepcopy(json.loads((SKILL / "assets" / "example-roadmap.json").read_text(encoding="utf-8")))
+
+
+@pytest.fixture
+def repo_copy(tmp_path):
+    """A copy of what the structure and install-unit checks read, safe to break."""
+    for part in (".claude-plugin", "plugin"):
+        shutil.copytree(ROOT / part, tmp_path / part, ignore=shutil.ignore_patterns("__pycache__"))
+    return tmp_path
+
+
+def run(*command, cwd=None, env=None, stdin=None):
+    """Runs a program and returns (exit status, stdout, stderr). Tests assert on the exit status first."""
+    done = subprocess.run([str(part) for part in command], cwd=cwd, env=env, input=stdin, capture_output=True, text=True, check=False)
+    return done.returncode, done.stdout, done.stderr

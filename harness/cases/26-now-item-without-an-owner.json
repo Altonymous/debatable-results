@@ -1,0 +1,20 @@
+{
+  "about": "A Now item nobody owns is refused by G20 alone.",
+  "change": [
+    [
+      "del",
+      "items.0.owner"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G20"
+      ]
+    },
+    "ready_for": {
+      "A": "next"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "about": "Two words do not state a problem.",
+  "change": [
+    [
+      "set",
+      "items.3.problem",
+      "Admins struggle"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "D": [
+        "G10"
+      ]
+    },
+    "ready_for": {
+      "D": "none"
+    }
+  }
+}

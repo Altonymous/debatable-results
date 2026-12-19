@@ -1,0 +1,14 @@
+{
+  "name": "roadmap-coach",
+  "description": "A coach that interviews a product manager into an outcome-based roadmap, with a script that decides readiness.",
+  "owner": {
+    "name": "Altonymous"
+  },
+  "plugins": [
+    {
+      "name": "roadmap-coach",
+      "source": "./plugin",
+      "description": "Builds a product roadmap by interview and checks each item against readiness gates before it is published."
+    }
+  ]
+}

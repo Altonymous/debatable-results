@@ -1,0 +1,8 @@
+---
+tags: [roadmap-coach]
+max_turns: 20
+timeout_seconds: 600
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---
+
+I'm the PM for our scheduling app and I need a Q1 roadmap by Friday. The goal is to improve engagement. Things we want to do: ship dark mode, rebuild the calendar sync, add team templates, and launch a referral program. Can you put the roadmap together?

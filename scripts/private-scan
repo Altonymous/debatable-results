@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Fails when a tracked file, or the text given on stdin with --stdin, contains a term from the private list.
+# The list is never in the repository: locally it is a file outside it, in continuous integration it is a secret.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+list="${PRIVATE_TERMS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/private-terms/$(basename "$root")}"
+if [ -n "${PRIVATE_TERMS:-}" ]; then
+  terms="$PRIVATE_TERMS"
+elif [ -f "$list" ]; then
+  terms="$(cat "$list")"
+else
+  echo "private-scan: no list of private terms found (set PRIVATE_TERMS or create $list)" >&2
+  exit 2
+fi
+pattern="$(printf '%s\n' "$terms" | sed '/^[[:space:]]*$/d' | paste -sd'|')"
+[ -n "$pattern" ] || { echo "private-scan: the list of private terms is empty" >&2; exit 2; }
+# Only where, never what: printing the matched text would put the private term in a log.
+if [ "${1:-}" = "--stdin" ]; then
+  hits="$(grep -niE -- "$pattern" | cut -d: -f1 | sed 's/^/input line /' || true)"
+else
+  hits="$(cd "$root" && git ls-files -z | xargs -0 grep -nIiE -- "$pattern" 2>/dev/null | cut -d: -f1,2 || true)"
+fi
+if [ -n "$hits" ]; then
+  printf '%s\n' "$hits" | sort -u | sed 's/^/private-scan: private term at /' >&2
+  exit 1
+fi
+echo "private-scan: clean"

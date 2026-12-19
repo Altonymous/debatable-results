@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Runs every case in harness/cases against the readiness script and compares the verdict exactly.
+
+A case starts from the example roadmap that ships with the skill, applies its changes, and states the verdict it
+expects: the exit status, the gates that fail for the roadmap and for each item, and what each named item is ready for.
+Anything not named must pass. The script is run as a program, the way the skill runs it, and its exit status is read.
+
+After the cases, every gate must have at least one case in which it is the only gate that fails. A gate that has never
+been seen to fire on its own is not trusted.
+
+Usage: harness/run [cases-directory]
+Exit status: 0 every case matched and every gate is proven, 1 otherwise.
+"""
+
+import copy
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = next((ROOT / "plugin" / "skills").glob("*/scripts/roadmap_check.py"))
+EXAMPLE = SCRIPT.parent.parent / "assets" / "example-roadmap.json"
+CASES = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "harness" / "cases"
+
+
+def step(holder, key):
+    return holder[int(key)] if isinstance(holder, list) else holder[key]
+
+
+def apply(roadmap, changes):
+    for action, path, *value in changes:
+        *parents, last = path.split(".")
+        holder = roadmap
+        for key in parents:
+            holder = step(holder, key)
+        if isinstance(holder, list):
+            last = int(last)
+        if action == "set":
+            holder[last] = value[0]
+        elif action == "del":
+            del holder[last]
+        else:
+            raise ValueError(f"unknown action {action!r}")
+    return roadmap
+
+
+def run_check(roadmap):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "roadmap.json"
+        path.write_text(json.dumps(roadmap), encoding="utf-8")
+        done = subprocess.run([sys.executable, str(SCRIPT), "check", str(path), "--json"], capture_output=True, text=True, check=False)
+    return done.returncode, (json.loads(done.stdout) if done.returncode in (0, 1) else None)
+
+
+def compare(expect, status, result):
+    """Returns the differences between the expected and the actual verdict, and the gates that failed."""
+    wrong = []
+    if status != expect["exit"]:
+        wrong.append(f"exit status {status}, expected {expect['exit']}")
+    if result is None:
+        return wrong, []
+    roadmap_failed = sorted(f["gate"] for f in result["roadmap"]["failed"])
+    if roadmap_failed != sorted(expect.get("roadmap", [])):
+        wrong.append(f"roadmap gates {roadmap_failed}, expected {sorted(expect.get('roadmap', []))}")
+    failed = list(roadmap_failed)
+    for item in result["items"]:
+        gates = sorted(f["gate"] for f in item["failed"])
+        failed += gates
+        wanted = sorted(expect.get("items", {}).get(item["id"], []))
+        if gates != wanted:
+            wrong.append(f"item {item['id']} gates {gates}, expected {wanted}")
+        wanted_horizon = expect.get("ready_for", {}).get(item["id"])
+        if wanted_horizon and item["ready_for"] != wanted_horizon:
+            wrong.append(f"item {item['id']} ready for {item['ready_for']}, expected {wanted_horizon}")
+    unknown = set(expect.get("items", {})) | set(expect.get("ready_for", {}))
+    unknown -= {item["id"] for item in result["items"]}
+    if unknown:
+        wrong.append(f"the case names items that are not on the roadmap: {sorted(unknown)}")
+    if "warnings" in expect:
+        warnings = sorted(w["id"] for w in result["warnings"])
+        if warnings != sorted(expect["warnings"]):
+            wrong.append(f"warnings {warnings}, expected {sorted(expect['warnings'])}")
+    if result["ready"] != (status == 0):
+        wrong.append("the 'ready' field disagrees with the exit status")
+    return wrong, failed
+
+
+def all_gates():
+    sys.dont_write_bytecode = True  # a cache file inside the plugin folder would ship with it
+    sys.path.insert(0, str(SCRIPT.parent))
+    import roadmap_check
+
+    return [gate[0] for gate in roadmap_check.ROADMAP_GATES + roadmap_check.ITEM_GATES]
+
+
+def main():
+    example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    paths = sorted(CASES.glob("*.json"))
+    if not paths:
+        print("harness: no cases found", file=sys.stderr)
+        return 1
+    mismatches, proven = 0, set()
+    for path in paths:
+        try:
+            case = json.loads(path.read_text(encoding="utf-8"))
+            status, result = run_check(apply(copy.deepcopy(example), case.get("change", [])))
+            wrong, failed = compare(case["expect"], status, result)
+        except (KeyError, IndexError, ValueError, TypeError) as error:
+            wrong, failed = [f"the case could not be run: {error!r}"], []
+        if len(failed) == 1:
+            proven.add(failed[0])
+        if wrong:
+            mismatches += 1
+            print(f"MISMATCH {path.name}: {case.get('about', '') if isinstance(case, dict) else ''}")
+            for line in wrong:
+                print(f"    {line}")
+        else:
+            print(f"ok       {path.name}")
+    unproven = [gate for gate in all_gates() if gate not in proven]
+    if unproven:
+        print(f"harness: no case shows these gates failing alone: {', '.join(unproven)}", file=sys.stderr)
+    if mismatches or unproven:
+        print(f"harness: FAILED ({mismatches} of {len(paths)} cases mismatched, {len(unproven)} gates unproven)", file=sys.stderr)
+        return 1
+    print(f"harness: {len(paths)} cases matched; every gate fires alone in at least one case")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

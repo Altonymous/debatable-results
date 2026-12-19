@@ -1,0 +1,23 @@
+{
+  "about": "A range whose earliest and latest dates match is a single date.",
+  "change": [
+    [
+      "set",
+      "items.0.timeline",
+      {
+        "type": "range",
+        "earliest": "2027-03-08",
+        "latest": "2027-03-08",
+        "confidence_pct": 80
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G21"
+      ]
+    }
+  }
+}

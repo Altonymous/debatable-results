@@ -1,0 +1,15 @@
+{
+  "about": "A roadmap nobody plans to revisit is refused by G02 alone.",
+  "change": [
+    [
+      "del",
+      "review_date"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G02"
+    ]
+  }
+}

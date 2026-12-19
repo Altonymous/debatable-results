@@ -1,0 +1,21 @@
+{
+  "about": "Feasibility cannot be 'accepted'; engineering has to have looked.",
+  "change": [
+    [
+      "set",
+      "items.0.risks.feasibility.status",
+      "accepted"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G19"
+      ]
+    },
+    "ready_for": {
+      "A": "next"
+    }
+  }
+}

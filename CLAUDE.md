@@ -1,0 +1,57 @@
+# Roadmap coach
+
+A Claude skill that interviews a product manager into an outcome-based roadmap. A bundled script decides whether each
+item, and the roadmap, is ready to publish.
+
+The name appears only here, in the README, in the skill's and plugin's display names, and in the repository name. Keep
+it out of script, variable and file names so renaming is cheap.
+
+Start a session by reading `docs/roadmap.md`, `docs/decisions/` and this file. State lives in the repository, not in a
+chat.
+
+## Where things are
+
+- `plugin/` exactly what an installer receives, nothing else. The skill is `plugin/skills/<name>/`: `SKILL.md`,
+  `scripts/roadmap_check.py` (the readiness script), `references/`, `assets/`.
+- `.claude-plugin/marketplace.json` makes the repository installable. See decision 0003.
+- `harness/cases/` roadmaps with their expected verdicts. `harness/run` runs them all.
+- `harness/behaviour/` cases for model behaviour. Not run by any check; see `scripts/behaviour`.
+- `tests/` unit tests for the readiness script and for the project's own checks.
+- `docs/decisions/` numbered decision records. `docs/requirements/` numbered product rules. `docs/roadmap.md` done,
+  known gaps, next.
+- `scripts/` `check`, `skill-structure`, `install-unit`, `private-scan`, `pr-rules`, `behaviour`.
+
+## Rules that are enforced, not suggested
+
+- The readiness verdict comes from the script. Every case in `harness/cases/` must produce its expected verdict, and
+  every gate must fail alone in at least one case.
+- The script's gates and thresholds match `references/readiness-gates.md`, and every gate cites a requirement that
+  exists. Changing the criteria needs a new decision record in the same pull request.
+- The skill is well formed (`scripts/skill-structure`) and `plugin/` holds only files of the allowed kinds
+  (`scripts/install-unit`).
+- Bundled scripts use the standard library only and never the network.
+- No private details in files or commit messages (`scripts/private-scan`, before every commit and in CI).
+- Main changes only through a pull request whose checks have passed. One concern per pull request, at most 400 changed
+  lines unless a commit says why.
+
+## Rules that need judgement
+
+- A decision stands until a new record replaces it. Do not simplify or swap a decided thing because the project is
+  small.
+- A product rule exists only if it is a numbered requirement the owner confirmed. Add anything else as proposed and
+  ask.
+- Anything not enforced, not tested or deferred goes under "Known gaps" in the roadmap.
+- Read exit statuses. Never judge a check by its last line of output.
+
+## Commands
+
+- After cloning: `git config core.hooksPath .githooks`, and `pip install -r requirements-dev.txt`.
+- Before opening a pull request: `scripts/check`. It runs lint, format, tests, harness, skill-structure, install-unit
+  and privacy, and stops at the first non-zero exit status.
+- One readiness check by hand: `python3 plugin/skills/*/scripts/roadmap_check.py check <file>`.
+
+## Definition of done
+
+Every check passes; the pull request states what was and was not verified; any change to a readiness rule cites its
+requirement and, if the rule changed, its decision record; the harness has a case covering the change; and the contents
+of `plugin/` listed by `scripts/install-unit` were read.

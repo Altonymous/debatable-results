@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# One concern per pull request, and the readiness criteria change only on purpose.
+# Usage: scripts/pr-rules <base ref>
+set -euo pipefail
+base="${1:?base ref}"
+limit=400
+changed="$(git diff --numstat "$base"...HEAD | awk '$1 != "-" {a+=$1; d+=$2} END {print a+d+0}')"
+if [ "$changed" -gt "$limit" ] && ! git log --format=%B "$base"..HEAD | grep -qi '^Large-change-reason:'; then
+  echo "pr-rules: size: $changed changed lines is over the limit of $limit. Split it, or add a 'Large-change-reason:' line to a commit message." >&2
+  exit 1
+fi
+# The criteria: the requirements, and the page that states every gate and threshold. A test keeps the script in step
+# with that page, so the script's criteria cannot change without it.
+if git diff --name-only "$base"...HEAD | grep -qE '^(docs/requirements/|plugin/skills/[^/]+/references/readiness-gates\.md$)'; then
+  if ! git diff --name-only --diff-filter=A "$base"...HEAD | grep -qE '^docs/decisions/[0-9]{4}-'; then
+    echo "pr-rules: criteria: the readiness criteria changed without a new decision record in docs/decisions/." >&2
+    exit 1
+  fi
+fi
+echo "pr-rules: ok ($changed changed lines)"

@@ -1,0 +1,23 @@
+{
+  "about": "A Next item targets a quarter, not dates.",
+  "change": [
+    [
+      "set",
+      "items.2.timeline",
+      {
+        "type": "range",
+        "earliest": "2027-04-01",
+        "latest": "2027-05-01",
+        "confidence_pct": 80
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "C": [
+        "G15"
+      ]
+    }
+  }
+}

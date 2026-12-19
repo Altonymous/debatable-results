@@ -1,0 +1,118 @@
+"""The readiness script: how it reads values, what it prints, and what its exit status means.
+
+Exact verdicts for whole roadmaps are in harness/cases; these tests cover the parts underneath.
+"""
+
+import json
+import sys
+
+import pytest
+import roadmap_check as rc
+from conftest import SCRIPT, SKILL, run
+
+
+def test_numbers_are_numbers_and_not_text_or_booleans():
+    assert rc.number(41) == 41 and rc.number(4.5) == 4.5 and rc.number(0) == 0
+    assert rc.number("41") is None and rc.number("41%") is None and rc.number(True) is None and rc.number(None) is None
+
+
+def test_a_day_is_a_real_calendar_date_written_in_full():
+    assert rc.day("2027-02-28") is not None
+    assert rc.day("2027-02-30") is None and rc.day("2027-2-8") is None and rc.day("March 12") is None and rc.day(20270228) is None
+
+
+def test_a_metric_reports_every_missing_part_and_a_target_that_moves_nothing():
+    assert rc.metric_gaps(None) == "a metric name, a baseline number, a target number, how it is measured"
+    full = {"name": "Activation", "baseline": 41, "target": 48, "measured_by": "weekly report"}
+    assert rc.metric_gaps(full) is None
+    assert rc.metric_gaps({**full, "target": 41}) == "a target that differs from the baseline"
+    assert rc.metric_gaps({**full, "baseline": "41%"}) == "a baseline number"
+
+
+def test_the_gate_tables_are_well_formed():
+    ids = [gate[0] for gate in rc.ROADMAP_GATES + rc.ITEM_GATES]
+    assert len(ids) == len(set(ids)) and ids == sorted(ids)
+    for _gate, requirement, horizons, shape, what, check in rc.ITEM_GATES:
+        assert requirement.startswith("R") and set(horizons) <= set(rc.HORIZONS) and isinstance(shape, bool) and what and callable(check)
+    for horizon in rc.HORIZONS:
+        assert any(horizon in gate[2] for gate in rc.ITEM_GATES)
+
+
+def test_the_bar_for_now_includes_everything_next_asks_except_how_the_timeline_is_written(ready):
+    """Moving an item down a horizon must never ask for something the higher horizon did not."""
+    needs = {h: {g[0] for g in rc.ITEM_GATES if h in g[2] and not g[3]} for h in rc.HORIZONS}
+    assert needs["later"] <= needs["next"]
+    assert needs["next"] - {"G14"} <= needs["now"], "Now replaces the rough size (G14) with an engineering estimate (G16)"
+    item = ready["items"][0]
+    assert rc.ready_for(item, ready) == "now"
+    item["owner"] = ""
+    assert rc.ready_for(item, ready) == "next"
+    item["solution"] = ""
+    assert rc.ready_for(item, ready) == "later"
+    item["problem"] = ""
+    assert rc.ready_for(item, ready) == "none"
+
+
+def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
+    result = rc.check(ready)
+    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 6 + 9 + 9 + 5 + 3
+    assert "READY TO PUBLISH" in rc.report(result) and "NOT READY" not in rc.report(result)
+
+
+def test_the_report_names_each_failing_gate_with_its_requirement(ready):
+    ready["items"][1]["size"]["sized_by"] = "product"
+    report = rc.report(rc.check(ready))
+    assert "NOT READY TO PUBLISH: 1 gate(s) fail" in report
+    assert "Item B (now)\n  G16 (R9) The estimate must come from engineering" in report
+    assert "ready for: next" in report
+
+
+def test_a_draft_is_rendered_but_marked_and_lists_its_gaps(ready):
+    page = rc.render(ready)
+    assert page.startswith("# Sign-in and activation, Q1 2027") and "Draft" not in page
+    for heading in ("## Goal", "## Now", "## Next", "## Later", "## Not doing", "## Open questions"):
+        assert heading in page
+    assert "Seven-day activation rate: 41% to 48%" in page and "2027-02-08 to 2027-03-08 (80% confidence)" in page
+    del ready["items"][0]["owner"]
+    draft = rc.render(ready)
+    assert "**Draft, not ready to publish.**" in draft and "## Gaps to close before publishing" in draft and "- A: No named owner" in draft
+
+
+@pytest.mark.parametrize(
+    "bad", [[], "text", {"items": "A"}, {"items": []}, {"items": ["A"]}, {"items": [{"horizon": "now"}]}, {"items": [{"id": "A", "horizon": "soon"}]}]
+)
+def test_a_file_that_is_not_shaped_like_a_roadmap_gets_no_verdict(bad):
+    with pytest.raises(rc.NotARoadmap):
+        rc.check(bad)
+
+
+def test_the_exit_status_is_the_verdict(ready, tmp_path):
+    path = tmp_path / "roadmap.json"
+    path.write_text(json.dumps(ready), encoding="utf-8")
+    status, out, _err = run(sys.executable, SCRIPT, "check", path)
+    assert status == 0 and "READY TO PUBLISH" in out
+    ready["not_doing"] = []
+    path.write_text(json.dumps(ready), encoding="utf-8")
+    status, out, _err = run(sys.executable, SCRIPT, "check", path, "--json")
+    assert status == 1 and [f["gate"] for f in json.loads(out)["roadmap"]["failed"]] == ["G03"]
+    path.write_text("{not json", encoding="utf-8")
+    status, out, err = run(sys.executable, SCRIPT, "check", path)
+    assert status == 2 and out == "" and "is not valid JSON" in err
+    status, _out, err = run(sys.executable, SCRIPT, "check", tmp_path / "absent.json")
+    assert status == 2 and "cannot read" in err
+    status, _out, _err = run(sys.executable, SCRIPT, "render", path)
+    assert status == 2
+
+
+def test_the_empty_template_is_a_roadmap_that_fails_its_gates_rather_than_a_broken_file(tmp_path):
+    status, out, _err = run(sys.executable, SCRIPT, "template")
+    assert status == 0
+    path = tmp_path / "roadmap.json"
+    path.write_text(out, encoding="utf-8")
+    status, out, _err = run(sys.executable, SCRIPT, "check", path)
+    assert status == 1 and "NOT READY TO PUBLISH" in out
+
+
+def test_the_shipped_example_is_the_one_the_harness_starts_from():
+    status, _out, _err = run(sys.executable, SCRIPT, "check", SKILL / "assets" / "example-roadmap.json")
+    assert status == 0

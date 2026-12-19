@@ -1,0 +1,15 @@
+{
+  "about": "A goal with no baseline number is refused by G01 alone.",
+  "change": [
+    [
+      "del",
+      "goal.metric.baseline"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G01"
+    ]
+  }
+}

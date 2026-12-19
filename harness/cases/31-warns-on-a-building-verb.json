@@ -1,0 +1,16 @@
+{
+  "about": "A problem that starts with 'Ship' draws a warning but does not block.",
+  "change": [
+    [
+      "set",
+      "items.3.problem",
+      "Ship a bulk activation flow for accounts created by administrators"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": [
+      "W01"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "about": "A Next item needs a solution hypothesis; without one it is ready for Later.",
+  "change": [
+    [
+      "del",
+      "items.2.solution"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "C": [
+        "G13"
+      ]
+    },
+    "ready_for": {
+      "C": "later"
+    }
+  }
+}

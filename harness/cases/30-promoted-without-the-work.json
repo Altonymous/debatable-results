@@ -1,0 +1,30 @@
+{
+  "about": "A Later item moved to Now with nothing added fails every Now gate and stays ready for Later.",
+  "change": [
+    [
+      "set",
+      "items.3.horizon",
+      "now"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G04"
+    ],
+    "items": {
+      "D": [
+        "G13",
+        "G16",
+        "G17",
+        "G18",
+        "G19",
+        "G20",
+        "G21"
+      ]
+    },
+    "ready_for": {
+      "D": "later"
+    }
+  }
+}

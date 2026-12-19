@@ -1,0 +1,8 @@
+{
+  "name": "roadmap-coach",
+  "description": "Builds a product roadmap by interview and checks each item against readiness gates before it is published.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Altonymous"
+  }
+}

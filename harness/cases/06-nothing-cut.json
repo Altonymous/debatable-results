@@ -1,0 +1,16 @@
+{
+  "about": "A roadmap that cuts nothing is refused by G03 alone.",
+  "change": [
+    [
+      "set",
+      "not_doing",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G03"
+    ]
+  }
+}

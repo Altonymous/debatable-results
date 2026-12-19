@@ -1,0 +1,21 @@
+{
+  "about": "An estimate from product is refused by G16 alone; the item is ready for Next.",
+  "change": [
+    [
+      "set",
+      "items.1.size.sized_by",
+      "product"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "B": [
+        "G16"
+      ]
+    },
+    "ready_for": {
+      "B": "next"
+    }
+  }
+}

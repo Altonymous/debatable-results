@@ -1,0 +1,21 @@
+{
+  "about": "A hard date needs the outside commitment that fixes it.",
+  "change": [
+    [
+      "set",
+      "items.0.timeline",
+      {
+        "type": "hard_date",
+        "date": "2027-03-01"
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G21"
+      ]
+    }
+  }
+}

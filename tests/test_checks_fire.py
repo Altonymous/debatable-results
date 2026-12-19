@@ -1,0 +1,256 @@
+"""Every project check fires on the fault it exists for, and on nothing else.
+
+A gate that has never been seen to fire is not trusted. Each test breaks one rule in a throwaway copy, runs the real
+check as a program, and reads its exit status and which rule it named.
+"""
+
+import json
+import os
+import re
+import shutil
+import sys
+
+import pytest
+from conftest import ROOT, run
+
+CANARY = "zqxcanaryword"  # a made-up word, never a real private term
+
+
+def rules_named(stderr, prefix):
+    return sorted(set(re.findall(rf"^{prefix}: ([A-Z]\d\d) ", stderr, re.MULTILINE)))
+
+
+def skill_in(copy):
+    return next((copy / "plugin" / "skills").iterdir())
+
+
+def rewrite(path, old, new):
+    content = path.read_text(encoding="utf-8")
+    assert old in content, f"{old!r} not found in {path.name}"
+    path.write_text(content.replace(old, new, 1), encoding="utf-8")
+
+
+# ---- skill-structure -----------------------------------------------------------------------------------------------
+
+
+def break_s01(skill):
+    (skill / "references" / "extra").mkdir()
+    shutil.copy(skill / "SKILL.md", skill / "references" / "extra" / "SKILL.md")
+
+
+def break_s06(skill):
+    rewrite(skill / "SKILL.md", "## Before starting", "See `references/missing-page.md`.\n\n## Before starting")
+
+
+def break_s09(skill):
+    rewrite(skill / "scripts" / "roadmap_check.py", "import argparse\n", "import argparse\nimport urllib.request\n")
+
+
+STRUCTURE_FAULTS = {
+    "S01": break_s01,
+    "S02": lambda skill: rewrite(skill / "SKILL.md", "---\nname:", "---\nauthor: someone\nname:"),
+    "S03": lambda skill: rewrite(skill / "SKILL.md", "name: roadmap-coach", "name: Roadmap_Coach"),
+    "S04": lambda skill: rewrite(skill / "SKILL.md", 'description: "Coaches', 'description: "<b>Coaches'),
+    "S05": lambda skill: (skill / "SKILL.md").write_text((skill / "SKILL.md").read_text(encoding="utf-8") + "filler\n" * 501, encoding="utf-8"),
+    "S06": break_s06,
+    "S07": lambda skill: (skill / "references" / "orphan.md").write_text("# Never mentioned\n", encoding="utf-8"),
+    "S08": lambda skill: rewrite(skill / "SKILL.md", "## Before starting", "Files are kept in /home/someone/roadmaps.\n\n## Before starting"),
+    "S09": break_s09,
+}
+
+
+def test_the_real_skill_is_well_formed():
+    status, out, _err = run(sys.executable, ROOT / "scripts" / "skill-structure")
+    assert status == 0 and "well formed" in out
+
+
+@pytest.mark.parametrize("rule", sorted(STRUCTURE_FAULTS))
+def test_each_structure_rule_fires_alone_on_its_own_fault(rule, repo_copy):
+    STRUCTURE_FAULTS[rule](skill_in(repo_copy))
+    status, _out, err = run(sys.executable, ROOT / "scripts" / "skill-structure", repo_copy / "plugin")
+    assert status == 1 and rules_named(err, "skill-structure") == [rule]
+
+
+def test_every_structure_rule_in_the_script_has_a_fault_that_proves_it():
+    listed = re.findall(r"^  (S\d\d)  ", (ROOT / "scripts" / "skill-structure").read_text(encoding="utf-8"), re.MULTILINE)
+    assert listed == sorted(STRUCTURE_FAULTS)
+
+
+# ---- install-unit --------------------------------------------------------------------------------------------------
+
+
+def edit_json(path, change):
+    value = json.loads(path.read_text(encoding="utf-8"))
+    change(value)
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+INSTALL_FAULTS = {
+    "U01": lambda copy: edit_json(copy / ".claude-plugin" / "marketplace.json", lambda m: m.pop("owner")),
+    "U02": lambda copy: edit_json(copy / ".claude-plugin" / "marketplace.json", lambda m: m["plugins"][0].update(source="../plugin")),
+    "U03": lambda copy: edit_json(copy / "plugin" / ".claude-plugin" / "plugin.json", lambda p: p.update(version="one")),
+    "U04": lambda copy: (copy / "plugin" / "notes-from-outside.txt").write_text("not part of the skill\n", encoding="utf-8"),
+    "U05": lambda copy: os.symlink(copy / ".claude-plugin" / "marketplace.json", skill_in(copy) / "assets" / "linked.json"),
+}
+
+
+def test_the_real_install_unit_passes_and_lists_what_ships():
+    status, out, _err = run(sys.executable, ROOT / "scripts" / "install-unit")
+    shipped = re.findall(r"^install-unit: ships (.+)$", out, re.MULTILINE)
+    assert status == 0 and "plugin/.claude-plugin/plugin.json" in shipped
+    assert all(path.startswith("plugin/") for path in shipped) and re.search(r"^install-unit: digest [0-9a-f]{64}$", out, re.MULTILINE)
+
+
+@pytest.mark.parametrize("rule", sorted(INSTALL_FAULTS))
+def test_each_install_rule_fires_alone_on_its_own_fault(rule, repo_copy):
+    INSTALL_FAULTS[rule](repo_copy)
+    status, _out, err = run(sys.executable, ROOT / "scripts" / "install-unit", repo_copy)
+    assert status == 1 and rules_named(err, "install-unit") == [rule]
+
+
+def test_every_install_rule_in_the_script_has_a_fault_that_proves_it():
+    listed = re.findall(r"^  (U\d\d)  ", (ROOT / "scripts" / "install-unit").read_text(encoding="utf-8"), re.MULTILINE)
+    assert listed == sorted(INSTALL_FAULTS)
+
+
+def test_the_digest_depends_on_contents_and_not_on_when_or_where_the_files_were_written(repo_copy, tmp_path_factory):
+    def digest(root):
+        status, out, _err = run(sys.executable, ROOT / "scripts" / "install-unit", root, "--digest")
+        assert status == 0
+        return out.strip()
+
+    original = digest(ROOT)
+    assert digest(repo_copy) == original, "a fresh copy with new timestamps must give the same digest"
+    for path in (repo_copy / "plugin").rglob("*"):
+        os.utime(path, (0, 0))
+    assert digest(repo_copy) == original
+    rewrite(skill_in(repo_copy) / "references" / "roadmap-file.md", "One JSON object.", "One JSON object")
+    assert digest(repo_copy) != original
+
+
+# ---- harness -------------------------------------------------------------------------------------------------------
+
+
+def test_the_harness_passes_on_the_real_cases():
+    status, out, _err = run(sys.executable, ROOT / "harness" / "run")
+    assert status == 0 and "every gate fires alone" in out
+
+
+def test_the_harness_fails_when_a_case_expects_the_wrong_verdict(tmp_path):
+    cases = tmp_path / "cases"
+    shutil.copytree(ROOT / "harness" / "cases", cases)
+    wrong = next(cases.glob("*-no-review-date.json"))
+    edit_json(wrong, lambda case: case["expect"].update(exit=0, roadmap=[]))
+    status, out, err = run(sys.executable, ROOT / "harness" / "run", cases)
+    assert status == 1 and f"MISMATCH {wrong.name}" in out and "1 of" in err
+
+
+def test_the_harness_fails_when_a_gate_is_never_seen_to_fire_alone(tmp_path):
+    cases = tmp_path / "cases"
+    shutil.copytree(ROOT / "harness" / "cases", cases)
+    next(cases.glob("*-now-item-without-an-owner.json")).unlink()
+    status, _out, err = run(sys.executable, ROOT / "harness" / "run", cases)
+    assert status == 1 and "no case shows these gates failing alone: G20" in err
+
+
+# ---- private-scan and pr-rules, in throwaway git repositories -----------------------------------------------------
+
+
+@pytest.fixture
+def git_repo(tmp_path):
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
+           "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "PRIVATE_TERMS": CANARY, "HOME": str(tmp_path)}  # fmt: skip
+    repo = tmp_path / "repo"
+    (repo / "docs" / "requirements").mkdir(parents=True)
+    (repo / "docs" / "decisions").mkdir()
+    (repo / "docs" / "requirements" / "README.md").write_text("# Requirements\n", encoding="utf-8")
+    (repo / "docs" / "decisions" / "README.md").write_text("# Decisions\n", encoding="utf-8")
+
+    def git(*arguments):
+        status, out, err = run("git", *arguments, cwd=repo, env=env)
+        assert status == 0, err
+        return out
+
+    git("init", "-q", "-b", "main")
+    git("add", ".")
+    git("commit", "-q", "-m", "chore: start")
+    git("checkout", "-q", "-b", "change")
+    return repo, env, git
+
+
+def test_the_privacy_scan_finds_a_private_term_and_says_only_where(git_repo):
+    repo, env, git = git_repo
+    status, out, _err = run(ROOT / "scripts" / "private-scan", cwd=repo, env=env)
+    assert status == 0 and out.strip() == "private-scan: clean"
+    (repo / "notes.md").write_text(f"first line\nsecond line mentions {CANARY.upper()} here\n", encoding="utf-8")
+    git("add", "notes.md")
+    status, out, err = run(ROOT / "scripts" / "private-scan", cwd=repo, env=env)
+    assert status == 1 and "private-scan: private term at notes.md:2" in err
+    assert CANARY not in (out + err).lower(), "the scan must never print the term it found"
+
+
+def test_the_privacy_scan_reads_a_commit_message_from_stdin(git_repo):
+    repo, env, _git = git_repo
+    status, _out, err = run(ROOT / "scripts" / "private-scan", "--stdin", cwd=repo, env=env, stdin=f"fix: tidy\n\nfor {CANARY}\n")
+    assert status == 1 and "input line 3" in err and CANARY not in err
+    status, _out, _err = run(ROOT / "scripts" / "private-scan", "--stdin", cwd=repo, env=env, stdin="fix: tidy\n")
+    assert status == 0
+
+
+def test_the_privacy_scan_fails_closed_when_there_is_no_list(git_repo):
+    repo, env, _git = git_repo
+    status, _out, err = run(ROOT / "scripts" / "private-scan", cwd=repo, env={**env, "PRIVATE_TERMS": ""})
+    assert status == 2 and "no list of private terms found" in err
+
+
+def test_a_small_change_passes_the_pull_request_rules(git_repo):
+    repo, env, git = git_repo
+    (repo / "small.txt").write_text("line\n" * 400, encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "feat: small")
+    status, out, _err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
+    assert status == 0 and out.strip() == "pr-rules: ok (400 changed lines)"
+
+
+def test_a_change_over_the_size_limit_is_refused_unless_a_commit_says_why(git_repo):
+    repo, env, git = git_repo
+    (repo / "big.txt").write_text("line\n" * 401, encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "feat: big")
+    status, _out, err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
+    assert status == 1 and err.startswith("pr-rules: size:")
+    git("commit", "-q", "--amend", "-m", "feat: big\n\nLarge-change-reason: generated fixture")
+    status, _out, _err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
+    assert status == 0
+
+
+@pytest.mark.parametrize("criteria_file", ["docs/requirements/README.md", "plugin/skills/any-skill/references/readiness-gates.md"])
+def test_a_criteria_change_is_refused_without_a_new_decision_record(git_repo, criteria_file):
+    repo, env, git = git_repo
+    (repo / criteria_file).parent.mkdir(parents=True, exist_ok=True)
+    (repo / criteria_file).write_text("changed\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "feat: move a threshold")
+    status, _out, err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
+    assert status == 1 and err.startswith("pr-rules: criteria:")
+    (repo / "docs" / "decisions" / "README.md").write_text("# Decisions, edited\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "docs: edit the index")
+    status, _out, _err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
+    assert status == 1, "editing an existing file is not a new decision record"
+    (repo / "docs" / "decisions" / "0009-move-a-threshold.md").write_text("# 0009\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "docs: record the decision")
+    status, _out, _err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
+    assert status == 0
+
+
+def test_the_pre_push_hook_refuses_main_and_allows_a_branch():
+    hook = ROOT / ".githooks" / "pre-push"
+    env = {key: value for key, value in os.environ.items() if key != "FIRST_COMMIT"}
+    status, _out, err = run(hook, env=env, stdin="refs/heads/main abc refs/heads/main def\n")
+    assert status == 1 and "open a pull request" in err
+    status, _out, _err = run(hook, env=env, stdin="refs/heads/change abc refs/heads/change def\n")
+    assert status == 0
+    status, _out, _err = run(hook, env={**env, "FIRST_COMMIT": "1"}, stdin="refs/heads/main abc refs/heads/main def\n")
+    assert status == 0

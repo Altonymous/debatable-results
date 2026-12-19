@@ -1,0 +1,13 @@
+{
+  "about": "Two items sharing an id cannot be judged.",
+  "change": [
+    [
+      "set",
+      "items.1.id",
+      "A"
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

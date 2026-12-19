@@ -1,0 +1,13 @@
+{
+  "about": "A horizon other than now, next or later cannot be judged.",
+  "change": [
+    [
+      "set",
+      "items.0.horizon",
+      "soon"
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

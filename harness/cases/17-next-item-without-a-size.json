@@ -1,0 +1,20 @@
+{
+  "about": "A Next item needs a rough size.",
+  "change": [
+    [
+      "del",
+      "items.2.size"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "C": [
+        "G14"
+      ]
+    },
+    "ready_for": {
+      "C": "later"
+    }
+  }
+}

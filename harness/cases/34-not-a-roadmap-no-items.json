@@ -1,0 +1,13 @@
+{
+  "about": "A file with no items cannot be judged at all.",
+  "change": [
+    [
+      "set",
+      "items",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

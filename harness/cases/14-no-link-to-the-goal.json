@@ -1,0 +1,20 @@
+{
+  "about": "An item that does not say how it moves the goal is refused by G11 alone.",
+  "change": [
+    [
+      "del",
+      "items.3.moves_goal"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "D": [
+        "G11"
+      ]
+    },
+    "ready_for": {
+      "D": "none"
+    }
+  }
+}

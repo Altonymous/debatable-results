@@ -1,0 +1,18 @@
+{
+  "about": "A Now item cannot wait on a Next item.",
+  "change": [
+    [
+      "set",
+      "items.0.depends_on",
+      [
+        "C"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G05"
+    ]
+  }
+}

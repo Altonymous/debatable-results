@@ -1,0 +1,25 @@
+{
+  "about": "Two items that wait on each other never start.",
+  "change": [
+    [
+      "set",
+      "items.0.depends_on",
+      [
+        "B"
+      ]
+    ],
+    [
+      "set",
+      "items.1.depends_on",
+      [
+        "A"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G05"
+    ]
+  }
+}

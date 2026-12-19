@@ -1,0 +1,52 @@
+# The roadmap file
+
+One JSON object. `python scripts/roadmap_check.py template` prints an empty one, and
+`assets/example-roadmap.json` is a full example. Leave a field empty (`""`, `null`, `[]`) when the answer is not known;
+the check reports the gap.
+
+## Top level
+
+| Field | Holds |
+|---|---|
+| `title` | Name of the roadmap |
+| `owner` | The person who answers for it |
+| `review_date` | When it is next reviewed, `YYYY-MM-DD` |
+| `goal` | `statement`, `metric`, `deadline` (`YYYY-MM-DD`) |
+| `capacity` | `available` (number), `unit` (for example `person-weeks`), `buffer_pct` (percent held for unplanned work) |
+| `items` | The list of items, at least one |
+| `not_doing` | List of `{ "item", "reason" }` |
+| `open_questions` | List of `{ "question", "owner" }` |
+
+A **metric**, for the goal and for each Now item, is `{ "name", "baseline", "target", "unit", "measured_by" }`.
+`baseline` and `target` are numbers, not text: write `41`, not `"41%"`, and put `%` in `unit`.
+
+## An item
+
+| Field | Holds | Needed for |
+|---|---|---|
+| `id` | Short unique label, such as `A` | all |
+| `title` | A few words | all |
+| `horizon` | `now`, `next` or `later` | all |
+| `problem` | Who has the problem and what it costs them | all |
+| `moves_goal` | How solving it moves the goal metric | all |
+| `solution` | The approach the team expects to take | next, now |
+| `size` | `label` (S, M, L) or `low` and `high` numbers with `unit`; `sized_by` | next (rough), now (`low`, `high`, `unit`, `sized_by: "engineering"`) |
+| `metric` | The item's own success metric | now |
+| `evidence` | List of `{ "kind", "summary" }` | now |
+| `confidence` | `low`, `medium` or `high` | now |
+| `risks` | `value`, `usability`, `feasibility`, `viability`, each `{ "status", "note" }` with status `addressed` or `accepted` | now |
+| `owner` | A named person or role | now |
+| `timeline` | See below | differs by horizon |
+| `depends_on` | List of item ids that must finish first | optional |
+
+## Timeline
+
+- Later: `{ "type": "none" }`
+- Next: `{ "type": "quarter", "quarter": "2027-Q2" }`
+- Now, estimated: `{ "type": "range", "earliest": "2027-02-08", "latest": "2027-03-08", "confidence_pct": 80 }`
+- Now, fixed from outside: `{ "type": "hard_date", "date": "2027-03-01", "reason": "Contract renewal for the largest customer" }`
+
+## Sizes and capacity use one unit
+
+The check adds the `high` estimate of every Now item and compares the total with `capacity.available` less the buffer.
+The units must be the same text, so pick one (person-weeks is the usual choice) and use it throughout.

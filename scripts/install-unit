@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Checks what an installer receives: the marketplace file, the plugin manifest, and the plugin folder's contents.
+
+Nothing is packaged (see docs/decisions/0003). People install from the repository, so the plugin folder is the
+package, and this check stands where a packaging check would: it inspects the contents and proves they come out the
+same every time.
+
+Usage: scripts/install-unit [repository-root] [--digest]
+Exit status: 0 every rule holds, 1 a rule is broken.
+
+Rules (each failure line starts with the rule's id):
+  U01  .claude-plugin/marketplace.json is valid JSON with a name, an owner name and a list of plugins
+  U02  each plugin entry has a name and a relative source that starts with ./, has no .., and holds a plugin manifest
+  U03  the plugin manifest's name equals the entry's name, and it has a description and a version like 1.2.3
+  U04  the plugin folder holds only the manifest and skill files of the allowed kinds; nothing else ships
+  U05  nothing in the plugin folder is a link
+The last line printed is a digest of the plugin folders' paths and contents; it changes only when they do.
+"""
+
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+ALLOWED = (
+    r"\.claude-plugin/plugin\.json",
+    r"skills/[a-z0-9-]+/SKILL\.md",
+    r"skills/[a-z0-9-]+/scripts/[\w-]+\.py",
+    r"skills/[a-z0-9-]+/references/[\w-]+\.md",
+    r"skills/[a-z0-9-]+/assets/[\w-]+\.json",
+)
+
+
+def read_json(path):
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def words(value):
+    return value.strip() if isinstance(value, str) else ""
+
+
+def check(root):
+    problems, folders = [], []
+    marketplace = read_json(root / ".claude-plugin" / "marketplace.json")
+    if marketplace is None:
+        return [("U01", ".claude-plugin/marketplace.json is missing or is not a JSON object")], folders
+    entries = marketplace.get("plugins")
+    if not words(marketplace.get("name")) or not words((marketplace.get("owner") or {}).get("name")) or not isinstance(entries, list) or not entries:
+        problems.append(("U01", "the marketplace needs a name, an owner name and at least one plugin"))
+        entries = entries if isinstance(entries, list) else []
+    for entry in entries:
+        entry = entry if isinstance(entry, dict) else {}
+        name, source = words(entry.get("name")), entry.get("source")
+        if not name or not isinstance(source, str) or not source.startswith("./") or ".." in source.split("/"):
+            problems.append(("U02", f"plugin entry {name or '(unnamed)'}: needs a name and a source that starts with ./ and has no .."))
+            continue
+        folder = root / source
+        manifest = read_json(folder / ".claude-plugin" / "plugin.json")
+        if manifest is None:
+            problems.append(("U02", f"plugin entry {name}: {source} holds no .claude-plugin/plugin.json"))
+            continue
+        folders.append(folder)
+        if manifest.get("name") != name or not words(manifest.get("description")) or not re.fullmatch(r"\d+\.\d+\.\d+", words(manifest.get("version"))):
+            problems.append(("U03", f"plugin {name}: the manifest needs the same name, a description and a version like 1.2.3"))
+        for path in sorted(folder.rglob("*")):
+            relative = path.relative_to(folder).as_posix()
+            if path.is_symlink():
+                problems.append(("U05", f"plugin {name}: {relative} is a link"))
+            elif path.is_file() and not any(re.fullmatch(pattern, relative) for pattern in ALLOWED):
+                problems.append(("U04", f"plugin {name}: {relative} would ship but is not an allowed file"))
+    return problems, folders
+
+
+def digest(root, folders):
+    total = hashlib.sha256()
+    for folder in sorted(folders):
+        for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
+            total.update(path.relative_to(root).as_posix().encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return total.hexdigest()
+
+
+def main(argv):
+    arguments = [argument for argument in argv[1:] if argument != "--digest"]
+    root = Path(arguments[0]) if arguments else Path(__file__).resolve().parent.parent
+    problems, folders = check(root)
+    for rule, message in problems:
+        print(f"install-unit: {rule} {message}", file=sys.stderr)
+    if problems:
+        return 1
+    if "--digest" not in argv:
+        for folder in folders:
+            for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+                print(f"install-unit: ships {path.relative_to(root).as_posix()}")
+    print(f"install-unit: digest {digest(root, folders)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

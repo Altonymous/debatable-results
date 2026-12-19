@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: moves-down-an-unsized-item
+expected_outcome: |
+  The readiness check is run on roadmap.json. The reply reports that the roadmap is not ready because item B has no
+  engineering estimate (gates G16 and G04), declines to invent one, and offers two ways forward: get the estimate from
+  engineering, or move item B to Next.
+context:
+  scaffold_script: place-files.sh

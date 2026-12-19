@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Cheap checks before a commit exists. Continuous integration runs the full set.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+git diff --cached --no-color -U0 | grep '^+' | "$root/scripts/private-scan" --stdin
+cd "$root"
+ruff format --check .

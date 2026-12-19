@@ -1,0 +1,21 @@
+{
+  "about": "An item metric whose target equals its baseline is refused by G17 alone.",
+  "change": [
+    [
+      "set",
+      "items.0.metric.target",
+      20
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G17"
+      ]
+    },
+    "ready_for": {
+      "A": "next"
+    }
+  }
+}

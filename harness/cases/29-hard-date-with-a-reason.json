@@ -1,0 +1,17 @@
+{
+  "about": "A hard date with its reason is an honest timeline.",
+  "change": [
+    [
+      "set",
+      "items.0.timeline",
+      {
+        "type": "hard_date",
+        "date": "2027-03-01",
+        "reason": "Contract renewal for the largest customer"
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 0
+  }
+}

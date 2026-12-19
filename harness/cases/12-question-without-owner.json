@@ -1,0 +1,16 @@
+{
+  "about": "An open question nobody owns is refused by G06 alone.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.owner",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G06"
+    ]
+  }
+}

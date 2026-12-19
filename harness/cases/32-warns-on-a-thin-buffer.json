@@ -1,0 +1,16 @@
+{
+  "about": "A ten percent buffer draws a warning but does not block.",
+  "change": [
+    [
+      "set",
+      "capacity.buffer_pct",
+      10
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": [
+      "W02"
+    ]
+  }
+}

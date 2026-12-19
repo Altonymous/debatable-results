@@ -1,0 +1,16 @@
+{
+  "about": "A target equal to the baseline moves nothing.",
+  "change": [
+    [
+      "set",
+      "goal.metric.target",
+      41
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G01"
+    ]
+  }
+}

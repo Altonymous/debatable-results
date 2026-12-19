@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Every check continuous integration runs, in the same order, stopping at the first that fails.
+# The exit status is the verdict: do not judge a run by its last line of output.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+run() {
+  local name="$1"
+  shift
+  echo "== $name"
+  "$@"
+  local status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "check: $name FAILED with exit status $status" >&2
+    exit "$status"
+  fi
+}
+run lint ruff check .
+run format ruff format --check .
+run tests python3 -m pytest -q
+run harness harness/run
+run skill-structure scripts/skill-structure
+run install-unit scripts/install-unit
+run privacy scripts/private-scan
+echo "check: all checks passed"

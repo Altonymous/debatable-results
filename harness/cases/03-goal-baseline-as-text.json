@@ -1,0 +1,16 @@
+{
+  "about": "A baseline written as text ('41%') is not a number.",
+  "change": [
+    [
+      "set",
+      "goal.metric.baseline",
+      "41%"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G01"
+    ]
+  }
+}

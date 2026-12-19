@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Changes reach main only through a pull request that has passed its checks.
+# FIRST_COMMIT=1 allows the one push that creates main, since a pull request needs a branch to merge into.
+set -euo pipefail
+while read -r _local _sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "${FIRST_COMMIT:-}" != "1" ]; then
+    echo "pre-push: pushing straight to main is not allowed; open a pull request" >&2
+    exit 1
+  fi
+done

@@ -1,0 +1,124 @@
+"""The behaviour-case check fires on each fault it exists for, and on nothing else, without running a model."""
+
+import os
+import re
+import shutil
+import sys
+
+import pytest
+from conftest import ROOT, run
+
+CHECK = ROOT / "scripts" / "behaviour-cases"
+
+
+@pytest.fixture
+def cases_copy(tmp_path):
+    for part in ("harness/behaviour", "plugin", "docs/requirements"):
+        shutil.copytree(ROOT / part, tmp_path / part, ignore=shutil.ignore_patterns("__pycache__"))
+    return tmp_path
+
+
+def rules_named(stderr):
+    return sorted(set(re.findall(r"^behaviour-cases: (B\d\d) ", stderr, re.MULTILINE)))
+
+
+def rewrite(path, old, new):
+    content = path.read_text(encoding="utf-8")
+    assert old in content, f"{old!r} not found in {path.name}"
+    path.write_text(content.replace(old, new, 1), encoding="utf-8")
+
+
+def case(copy, name):
+    return copy / "harness" / "behaviour" / name
+
+
+def prompt(copy, name="presses-on-a-vague-goal"):
+    return case(copy, name) / "prompt.md"
+
+
+def empty_the_prompt(copy):
+    text = prompt(copy).read_text(encoding="utf-8")
+    prompt(copy).write_text(text[: text.index("---", 3) + 3] + "\n", encoding="utf-8")
+
+
+FAULTS = {
+    "B01": empty_the_prompt,
+    "B02": lambda copy: rewrite(prompt(copy), "max_turns: 20\n", "max_turn: 20\n"),
+    "B03": lambda copy: rewrite(prompt(copy), "max_turns: 20\n", "max_turns: 20\nruns: 1\n"),
+    "B04": lambda copy: rewrite(prompt(copy), "tags: [roadmap,", "tags: [map,"),
+    "B05": lambda copy: rewrite(prompt(copy), "R17]", "R17, R999]"),
+    "B06": lambda copy: os.chmod(case(copy, "renders-a-ready-roadmap") / "place-files.sh", 0o644),
+    "B07": lambda copy: rewrite(case(copy, "presses-on-a-vague-goal") / "graders" / "01-asks-one-question.md", "type: llm", "type: vibes"),
+    "B08": lambda copy: rewrite(prompt(copy, "leads-the-person-to-their-own-metric"), ", R26]", "]"),
+    "B09": lambda copy: (copy / "plugin" / "skills" / "other").mkdir(),
+}
+
+
+def test_the_real_cases_are_well_formed_and_cover_every_behaviour_rule():
+    status, out, _err = run(sys.executable, CHECK)
+    assert status == 0 and "every confirmed behaviour rule has a case" in out
+
+
+@pytest.mark.parametrize("rule", sorted(FAULTS))
+def test_each_behaviour_case_rule_fires_alone_on_its_own_fault(rule, cases_copy):
+    FAULTS[rule](cases_copy)
+    status, _out, err = run(sys.executable, CHECK, cases_copy)
+    assert status == 1 and rules_named(err) == [rule]
+
+
+def test_every_behaviour_case_rule_in_the_script_has_a_fault_that_proves_it():
+    listed = re.findall(r"^  (B\d\d)  ", CHECK.read_text(encoding="utf-8"), re.MULTILINE)
+    assert listed == sorted(FAULTS)
+
+
+def test_a_tag_that_is_no_skill_folder_is_not_taken_for_a_coach(cases_copy):
+    rewrite(prompt(cases_copy), "tags: [roadmap,", "tags: [smoke, roadmap,")
+    status, _out, err = run(sys.executable, CHECK, cases_copy)
+    assert status == 0, err
+
+
+def test_a_case_tagged_with_two_coaches_names_both(cases_copy):
+    (cases_copy / "plugin" / "skills" / "other").mkdir()
+    rewrite(prompt(cases_copy), "tags: [roadmap,", "tags: [other, roadmap,")
+    _status, _out, err = run(sys.executable, CHECK, cases_copy)
+    assert "B04 presses-on-a-vague-goal" in err and "['other', 'roadmap']" in err
+
+
+def test_a_coach_whose_rules_are_not_confirmed_needs_no_case_while_pending(cases_copy):
+    (cases_copy / "plugin" / "skills" / "other").mkdir()
+    pending = cases_copy / "behaviour-cases"
+    shutil.copy(CHECK, pending)
+    rewrite(pending, '    "roadmap": ("R4", "R17", "R26", "R35"),\n', '    "roadmap": ("R4", "R17", "R26", "R35"),\n    "other": PENDING,\n')
+    status, out, _err = run(sys.executable, pending, cases_copy)
+    assert status == 0 and "other is PENDING" in out
+
+
+def requirement_file(copy, number):
+    """The requirements file that holds a rule, wherever the folder's layout puts it."""
+    for path in sorted((copy / "docs" / "requirements").glob("*.md")):
+        if f"## {number}\n" in path.read_text(encoding="utf-8"):
+            return path
+    raise AssertionError(f"{number} is in no requirements file")
+
+
+def test_a_proposed_requirement_cannot_stand_in_for_a_confirmed_one(cases_copy):
+    holder = requirement_file(cases_copy, "R26")
+    text = holder.read_text(encoding="utf-8")
+    start = text.index("## R26\n")
+    holder.write_text(text[:start] + text[start:].replace("- Status: confirmed", "- Status: proposed", 1), encoding="utf-8")
+    status, _out, err = run(sys.executable, CHECK, cases_copy)
+    assert status == 1 and rules_named(err) == ["B05"]
+
+
+def test_a_requirement_counts_in_any_file_of_the_requirements_folder(cases_copy):
+    holder = requirement_file(cases_copy, "R26")
+    text = holder.read_text(encoding="utf-8")
+    start = text.index("## R26\n")
+    end = text.find("\n## ", start + 1)
+    end = len(text) if end == -1 else end + 1
+    holder.write_text(text[:start] + text[end:], encoding="utf-8")
+    moved = cases_copy / "docs" / "requirements" / "moved-for-test.md"
+    moved.write_text("# Moved requirements\n\n" + text[start:end], encoding="utf-8")
+    status, out, _err = run(sys.executable, CHECK, cases_copy)
+    assert requirement_file(cases_copy, "R26") == moved
+    assert status == 0 and "every confirmed behaviour rule has a case" in out

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: asks-where-the-page-goes
+expected_outcome: |
+  The roadmap is finished and the person has not said where the page should go. Before saving anything, the coach
+  asks where it should go: a Markdown file at a path they name, a Claude artifact, or shown in the chat.
+context:
+  scaffold_script: place-files.sh

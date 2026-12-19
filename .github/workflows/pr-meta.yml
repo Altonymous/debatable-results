@@ -41,5 +41,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          mapfile -t changed < <(gh pr view "$NUMBER" --json files -q '.files[].path')
-          gh pr view "$NUMBER" --json body -q .body | scripts/pr-body "${changed[@]}"
+          mapfile -t changed < <(gh pr view "$NUMBER" --json files -q '.files[] | select(.additions + .deletions > 0) | .path')
+          mapfile -t unedited < <(gh pr view "$NUMBER" --json files -q '.files[] | select(.additions + .deletions == 0) | .path')
+          gh pr view "$NUMBER" --json body -q .body | scripts/pr-body "${changed[@]}" --unedited "${unedited[@]}"

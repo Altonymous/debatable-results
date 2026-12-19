@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Checks that each coach's readiness rules cite only requirements in their scope.
+
+Usage: scripts/requirement-scope [repository-root]
+Exit status: 0 every rule holds, 1 a rule is broken, 2 there is nothing to check.
+
+The requirements live in docs/requirements/: plugin.md for every coach, <name>.md for the coach in
+plugin/skills/<name>/. A coach's citations are the R-numbers in its scripts/*_check.py and its
+references/readiness-gates.md.
+
+Rules (each failure line starts with the rule's id):
+  C01  every R-number heads one rule only, across all the files
+  C02  README.md is the index and holds no rule, so every rule has a scope
+  C03  every coach has its own requirements file
+  C04  every R-number a coach cites exists
+  C05  every R-number a coach cites is in plugin.md or in that coach's own file
+"""
+
+import re
+import sys
+from pathlib import Path
+
+HEADING = re.compile(r"^## (R\d+)$", re.MULTILINE)
+CITE = re.compile(r"\b(R\d+)\b")
+PLUGIN_WIDE = "plugin.md"
+INDEX = "README.md"
+
+
+def scope_file(skill):
+    return skill.name + ".md"
+
+
+def cited(skill):
+    sources = [*sorted((skill / "scripts").glob("*_check.py")), skill / "references" / "readiness-gates.md"]
+    return {number for path in sources if path.is_file() for number in CITE.findall(path.read_text(encoding="utf-8"))}
+
+
+def check(root):
+    folder = root / "docs" / "requirements"
+    files = {path.name: HEADING.findall(path.read_text(encoding="utf-8")) for path in sorted(folder.glob("*.md"))}
+    owner = {}
+    problems = []
+    for name, numbers in files.items():
+        for number in numbers:
+            if number in owner:
+                problems.append(("C01", f"{number} heads a rule in {owner[number]} and again in {name}"))
+            owner.setdefault(number, name)
+    for number in files.get(INDEX, []):
+        problems.append(("C02", f"{number} is in {INDEX}; move it to the file for its scope"))
+    for skill in sorted(path for path in (root / "plugin" / "skills").glob("*") if path.is_dir()):
+        own = scope_file(skill)
+        if own not in files:
+            problems.append(("C03", f"{skill.name}: no docs/requirements/{own} for its rules"))
+        for number in sorted(cited(skill), key=lambda n: int(n[1:])):
+            if number not in owner:
+                problems.append(("C04", f"{skill.name} cites {number}, which is not in docs/requirements/"))
+            elif owner[number] not in (PLUGIN_WIDE, own):
+                problems.append(("C05", f"{skill.name} cites {number}, which is in {owner[number]}, not {PLUGIN_WIDE} or {own}"))
+    return problems, len(owner)
+
+
+def main(argv):
+    root = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent
+    if not list((root / "docs" / "requirements").glob("*.md")):
+        print(f"requirement-scope: no requirements found under {root}/docs/requirements", file=sys.stderr)
+        return 2
+    problems, count = check(root)
+    for rule, message in problems:
+        print(f"requirement-scope: {rule} {message}", file=sys.stderr)
+    if problems:
+        return 1
+    print(f"requirement-scope: {count} requirement(s), every citation in scope")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

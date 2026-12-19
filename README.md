@@ -37,11 +37,11 @@ None of these routes has been exercised end to end yet (#11).
 
 ## Use
 
-Ask Claude to help build or check a product roadmap. To check a roadmap file directly:
+Ask Claude to help build a product roadmap, or to check one you already have. The coach interviews you, then tells you
+which items are ready for Now, Next or Later and what still blocks publishing.
 
-    python3 plugin/skills/roadmap-coach/scripts/roadmap_check.py check plugin/skills/roadmap-coach/assets/example-roadmap.json
-
-Exit status 0 means ready to publish, 1 means gates fail, 2 means the file is not a roadmap.
+On claude.ai, skills need "Create and edit files" turned on in Settings → Capabilities
+(https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 ## How it earns trust
 
@@ -51,7 +51,7 @@ high as it will go.
 | Layer | What sits there |
 |---|---|
 | Codebase | The readiness verdict is code: `roadmap_check.py`, standard library only, same file in, same verdict out |
-| Static analysis | Lint and format, `skill-structure`, `install-unit`, `private-scan`, `pr-rules` |
+| Static analysis | Lint and format, `skill-structure`, `requirement-scope`, `install-unit`, `private-scan`, `pr-rules` |
 | Verification | Unit tests and the harness cases. The behaviour cases are written but not yet run (#10), and no install has been tried end to end (#11) |
 | Prose | The interview in `SKILL.md`, the rules in `CLAUDE.md` and the requirements |
 | Human review | The owner confirms requirements and merges, never on a red check |
@@ -69,12 +69,13 @@ To release, bump `version` in `plugin/.claude-plugin/plugin.json` in a pull requ
 `v0.2.0` on the merged commit. The release workflow refuses a tag that does not match, and writes the notes from the
 merged pull requests, grouped by the label their title gets.
 
-`CLAUDE.md` has the map and the rules. Open work and known gaps are GitHub issues.
+`CLAUDE.md` holds only what the code and the checks cannot show. Open work and known gaps are GitHub issues.
 
 ## Acknowledgement
 
 The interview style, one question at a time with strict acceptance, follows the Socratic tutor skill published by Jane
-Street under the MIT licence. No text from it is included.
+Street under the MIT licence (https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md). No text
+from it is included.
 
 The layered view of where each check belongs comes from Lauren Tan's talk "All Code Is Slop (Except Mine)"
 (https://www.youtube.com/watch?v=O_zcc6Xl12g).

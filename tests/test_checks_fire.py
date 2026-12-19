@@ -56,7 +56,7 @@ def break_s10(skill):
 STRUCTURE_FAULTS = {
     "S01": break_s01,
     "S02": lambda skill: rewrite(skill / "SKILL.md", "---\nname:", "---\nauthor: someone\nname:"),
-    "S03": lambda skill: rewrite(skill / "SKILL.md", "name: roadmap-coach", "name: Roadmap_Coach"),
+    "S03": lambda skill: rewrite(skill / "SKILL.md", "name: roadmap", "name: Roadmap_Coach"),
     "S04": lambda skill: rewrite(skill / "SKILL.md", 'description: "Coaches', 'description: "<b>Coaches'),
     "S05": lambda skill: (skill / "SKILL.md").write_text((skill / "SKILL.md").read_text(encoding="utf-8") + "filler\n" * 501, encoding="utf-8"),
     "S06": break_s06,
@@ -82,6 +82,50 @@ def test_each_structure_rule_fires_alone_on_its_own_fault(rule, repo_copy):
 def test_every_structure_rule_in_the_script_has_a_fault_that_proves_it():
     listed = re.findall(r"^  (S\d\d)  ", (ROOT / "scripts" / "skill-structure").read_text(encoding="utf-8"), re.MULTILINE)
     assert listed == sorted(STRUCTURE_FAULTS)
+
+
+# ---- requirement-scope ---------------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def scope_copy(repo_copy):
+    shutil.copytree(ROOT / "docs" / "requirements", repo_copy / "docs" / "requirements")
+    return repo_copy
+
+
+def append(path, text):
+    path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
+
+
+SCOPE_FAULTS = {
+    "C01": lambda repo: append(repo / "docs" / "requirements" / "plugin.md", "\n## R5\n\nTwice.\n"),
+    "C02": lambda repo: append(repo / "docs" / "requirements" / "README.md", "\n## R999\n\nNo scope.\n"),
+    "C03": lambda repo: (repo / "plugin" / "skills" / "retro").mkdir(),
+    "C04": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R999"'),
+    "C05": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R19"'),
+}
+
+
+def test_the_real_citations_are_in_scope():
+    status, out, _err = run(sys.executable, ROOT / "scripts" / "requirement-scope")
+    assert status == 0 and "every citation in scope" in out
+
+
+@pytest.mark.parametrize("rule", sorted(SCOPE_FAULTS))
+def test_each_scope_rule_fires_alone_on_its_own_fault(rule, scope_copy):
+    SCOPE_FAULTS[rule](scope_copy)
+    status, _out, err = run(sys.executable, ROOT / "scripts" / "requirement-scope", scope_copy)
+    assert status == 1 and rules_named(err, "requirement-scope") == [rule]
+
+
+def test_every_scope_rule_in_the_script_has_a_fault_that_proves_it():
+    listed = re.findall(r"^  (C\d\d)  ", (ROOT / "scripts" / "requirement-scope").read_text(encoding="utf-8"), re.MULTILINE)
+    assert listed == sorted(SCOPE_FAULTS)
+
+
+def test_the_scope_check_has_nothing_to_check_without_requirements(tmp_path):
+    status, _out, err = run(sys.executable, ROOT / "scripts" / "requirement-scope", tmp_path)
+    assert status == 2 and "no requirements found" in err
 
 
 # ---- install-unit --------------------------------------------------------------------------------------------------
@@ -272,9 +316,10 @@ def test_a_change_over_the_size_limit_is_refused_unless_a_commit_says_why(git_re
     assert status == 0
 
 
-@pytest.mark.parametrize("criteria_file", ["docs/requirements/README.md", "plugin/skills/any-skill/references/readiness-gates.md"])
+@pytest.mark.parametrize("criteria_file", ["docs/requirements/roadmap.md", "plugin/skills/any-skill/references/readiness-gates.md"])
 def test_a_criteria_change_must_state_its_decision(criteria_file):
-    status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, stdin=NO_DECISION_BODY)
+    body = NO_DECISION_BODY + "Requirement: R5\n"
+    status, _out, err = run(ROOT / "scripts" / "pr-body", criteria_file, "harness/cases/01-ready-example.json", stdin=body)
     assert status == 1 and rules_named(err, "pr-body") == ["P05"]
 
 
@@ -380,7 +425,6 @@ NO_DECISION_BODY = GOOD_BODY.replace("Decision: pr-body refuses a description th
         (GOOD_BODY.replace("## Why\n", ""), "P01"),
         (GOOD_BODY.replace("Descriptions drifted.", ""), "P02"),
         (GOOD_BODY.replace("Closes #37", "Related to the templates work."), "P03"),
-        (GOOD_BODY.replace("- [x] Any", "- [ ] Any"), "P04"),
     ],
 )
 def test_a_pull_request_description_must_follow_the_template(body, rule):
@@ -474,26 +518,57 @@ def test_the_text_sweep_fails_closed_when_the_api_fails(tmp_path):
 
 # ---- repo-settings, against a fake gh ------------------------------------------------------------------------------
 
-GOOD_SETTINGS = {"allow_squash_merge": True, "allow_merge_commit": False, "allow_rebase_merge": False, "delete_branch_on_merge": True,
-                 "squash_merge_commit_title": "PR_TITLE", "squash_merge_commit_message": "PR_BODY"}  # fmt: skip
+GOOD_SETTINGS = {"squashMergeAllowed": True, "mergeCommitAllowed": False, "rebaseMergeAllowed": False, "deleteBranchOnMerge": True,
+                 "squashMergeCommitTitle": "PR_TITLE", "squashMergeCommitMessage": "PR_BODY"}  # fmt: skip
 
 
-def settings_gh(tmp_path, settings):
+def settings_gh(tmp_path, settings, **env):
+    """A gh that answers the GraphQL query only, so the check cannot pass by reading the REST endpoint instead."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    (bin_dir / "gh").write_text(f"#!/usr/bin/env python3\nprint({json.dumps(json.dumps(settings))})\n", encoding="utf-8")
+    answer = json.dumps({"data": {"repository": settings}})
+    script = f"import sys\nif sys.argv[1:3] != ['api', 'graphql']:\n    sys.exit(1)\nprint({answer!r})\n"
+    (bin_dir / "gh").write_text(f"#!/usr/bin/env python3\n{script}", encoding="utf-8")
     (bin_dir / "gh").chmod(0o755)
-    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    base = {key: value for key, value in os.environ.items() if key not in ("GITHUB_ACTIONS", "GH_TOKEN")}
+    return {**base, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", **env}
 
 
 @pytest.mark.parametrize(
     ("change", "status"),
-    [({}, 0), ({"allow_merge_commit": True}, 1), ({"squash_merge_commit_title": "COMMIT_OR_PR_TITLE"}, 1), ({"allow_squash_merge": None}, 2)],
+    [
+        ({}, 0),
+        ({"mergeCommitAllowed": True}, 1),
+        ({"rebaseMergeAllowed": True}, 1),
+        ({"deleteBranchOnMerge": False}, 1),
+        ({"squashMergeCommitTitle": "COMMIT_OR_PR_TITLE"}, 1),
+        ({"squashMergeCommitMessage": "BLANK"}, 1),
+        ({"squashMergeAllowed": None}, 2),
+    ],
 )
 def test_the_merge_settings_check_catches_drift_and_fails_closed(tmp_path, change, status):
     settings = {key: value for key, value in {**GOOD_SETTINGS, **change}.items() if value is not None}
     actual, _out, _err = run(ROOT / "scripts" / "repo-settings", "o/r", env=settings_gh(tmp_path, settings))
     assert actual == status
+
+
+def test_hidden_merge_settings_fail_closed_rather_than_pass(tmp_path):
+    hidden = dict.fromkeys(GOOD_SETTINGS)
+    status, _out, err = run(ROOT / "scripts" / "repo-settings", "o/r", env=settings_gh(tmp_path, hidden))
+    assert status == 2 and "REPO_SETTINGS_TOKEN" in err
+
+
+def test_in_ci_a_missing_token_secret_fails_closed_and_says_what_to_create(tmp_path):
+    env = settings_gh(tmp_path, GOOD_SETTINGS, GITHUB_ACTIONS="true", GH_TOKEN="")
+    status, out, err = run(ROOT / "scripts" / "repo-settings", "o/r", env=env)
+    assert status == 2 and out == ""
+    assert "REPO_SETTINGS_TOKEN secret is not set" in err and "fine-grained personal access token" in err
+
+
+def test_in_ci_the_settings_check_reads_with_the_token_secret():
+    workflow = (ROOT / ".github" / "workflows" / "repo-settings.yml").read_text(encoding="utf-8")
+    assert "GH_TOKEN: ${{ secrets.REPO_SETTINGS_TOKEN }}" in workflow
+    assert "github.token" not in workflow
 
 
 @pytest.mark.parametrize(
@@ -517,3 +592,67 @@ def test_a_costly_layer_passes_when_it_says_why_nothing_cheaper_holds_it():
 
 def test_a_change_to_no_rule_may_say_decision_none():
     assert run(ROOT / "scripts" / "pr-body", "README.md", stdin=NO_DECISION_BODY)[0] == 0
+
+
+# The old template's ticked box stays in GOOD_BODY: descriptions written to it before P04 retired must still pass.
+OLD_TEMPLATE_BODY = GOOD_BODY
+NEW_TEMPLATE_BODY = GOOD_BODY.replace("\n- [x] Any changed readiness rule cites its requirement.\n", "")
+GATES = "plugin/skills/roadmap/references/readiness-gates.md"
+SCRIPT = "plugin/skills/roadmap/scripts/roadmap_check.py"
+CASE = "harness/cases/05-no-review-date.json"
+CITED = GOOD_BODY.replace("(static analysis)\n", "(static analysis)\nRequirement: R5, R12\n")
+
+
+@pytest.mark.parametrize("body", [OLD_TEMPLATE_BODY, NEW_TEMPLATE_BODY, NEW_TEMPLATE_BODY.replace("- [x]", "- [ ]")])
+def test_a_change_to_no_readiness_rule_needs_no_box_and_no_citation(body):
+    assert run(ROOT / "scripts" / "pr-body", "scripts/pr-body", stdin=body)[0] == 0
+
+
+@pytest.mark.parametrize(
+    ("body", "changed"),
+    [(CITED, [SCRIPT, "scripts/pr-body", CASE]), (CITED, [GATES, "scripts/pr-body", CASE]), (CITED, ["docs/requirements/roadmap.md", "scripts/pr-body"])],
+)
+def test_a_readiness_change_that_cites_its_requirement_and_has_a_case_passes(body, changed):
+    status, out, _err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
+    assert status == 0 and out.strip() == "pr-body: ok"
+
+
+@pytest.mark.parametrize(
+    ("body", "changed", "rule"),
+    [
+        (GOOD_BODY, [SCRIPT, "scripts/pr-body", CASE], "P08"),
+        (GOOD_BODY, ["docs/requirements/roadmap.md", "scripts/pr-body"], "P08"),
+        (CITED.replace("R12", "R999"), [GATES, "scripts/pr-body", CASE], "P08"),
+        (CITED, [SCRIPT, "scripts/pr-body"], "P09"),
+        (CITED, [GATES, "scripts/pr-body"], "P09"),
+    ],
+)
+def test_a_readiness_change_must_cite_a_real_requirement_and_change_a_case(body, changed, rule):
+    status, _out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
+    assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+def test_a_readiness_file_moved_unedited_needs_no_citation_and_no_case():
+    changed = ["scripts/pr-body", "--unedited", SCRIPT, GATES, "docs/requirements/roadmap.md"]
+    status, out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=GOOD_BODY)
+    assert status == 0 and out.strip() == "pr-body: ok", err
+
+
+@pytest.mark.parametrize(("edited", "rule"), [(SCRIPT, "P09"), ("docs/requirements/roadmap.md", "P08")])
+def test_a_readiness_file_moved_with_an_edit_still_fires(edited, rule):
+    body = CITED if rule == "P09" else GOOD_BODY
+    changed = ["scripts/pr-body", edited, "--unedited", GATES]
+    status, _out, err = run(ROOT / "scripts" / "pr-body", *changed, stdin=body)
+    assert status == 1 and rules_named(err, "pr-body") == [rule]
+
+
+def test_a_check_moved_unedited_still_states_its_decision():
+    status, _out, err = run(ROOT / "scripts" / "pr-body", "--unedited", "scripts/pr-body", stdin=NO_DECISION_BODY)
+    assert status == 1 and rules_named(err, "pr-body") == ["P05"]
+
+
+@pytest.mark.parametrize("number", ["R1", "R5", "R19"])
+def test_a_citation_is_found_in_whichever_scoped_file_holds_it(number):
+    body = GOOD_BODY.replace("(static analysis)\n", f"(static analysis)\nRequirement: {number}\n")
+    status, _out, err = run(ROOT / "scripts" / "pr-body", "docs/requirements/plugin.md", "scripts/pr-body", stdin=body)
+    assert status == 0, err

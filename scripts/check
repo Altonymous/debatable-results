@@ -18,7 +18,9 @@ run lint ruff check .
 run format ruff format --check .
 run tests python3 -m pytest -q
 run harness harness/run
+run behaviour-cases scripts/behaviour-cases
 run skill-structure scripts/skill-structure
+run requirement-scope scripts/requirement-scope
 run install-unit scripts/install-unit
 run privacy scripts/private-scan
 echo "check: all checks passed"

@@ -1,0 +1,24 @@
+name: issue-check
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  issue-check:
+    name: issue-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: label an issue that follows no form
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if printf '%s\n' "$BODY" | scripts/issue-body; then
+            gh issue edit "$NUMBER" --remove-label needs-template || true
+          else
+            gh issue edit "$NUMBER" --add-label needs-template
+          fi

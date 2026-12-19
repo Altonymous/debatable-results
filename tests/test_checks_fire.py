@@ -172,9 +172,21 @@ def test_the_harness_fails_when_a_gate_is_never_seen_to_fire_alone(tmp_path):
 # ---- private-scan and pr-rules, in throwaway git repositories -----------------------------------------------------
 
 
+PRIVACY_VARIABLES = ("PRIVATE_TERMS", "PRIVATE_TERMS_FILE", "XDG_CONFIG_HOME")
+
+
+@pytest.fixture
+def stray_privacy_list(tmp_path, monkeypatch):
+    stray = tmp_path / "stray-list"
+    stray.write_text(f"{CANARY}\n", encoding="utf-8")
+    monkeypatch.setenv("PRIVATE_TERMS_FILE", str(stray))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+
+
 @pytest.fixture
 def git_repo(tmp_path):
-    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
+    inherited = {key: value for key, value in os.environ.items() if key not in PRIVACY_VARIABLES}
+    env = {**inherited, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "PRIVATE_TERMS": CANARY, "HOME": str(tmp_path)}  # fmt: skip
     repo = tmp_path / "repo"
     (repo / "docs" / "requirements").mkdir(parents=True)
@@ -211,10 +223,25 @@ def test_the_privacy_scan_reads_a_commit_message_from_stdin(git_repo):
     assert status == 0
 
 
-def test_the_privacy_scan_fails_closed_when_there_is_no_list(git_repo):
+# Requesting the stray list first puts it in the environment the fixture inherits from, as a developer's shell would.
+def test_the_privacy_scan_fails_closed_when_there_is_no_list(stray_privacy_list, git_repo):
     repo, env, _git = git_repo
     status, _out, err = run(ROOT / "scripts" / "private-scan", cwd=repo, env={**env, "PRIVATE_TERMS": ""})
     assert status == 2 and "no list of private terms found" in err
+
+
+def test_the_privacy_scan_in_a_worktree_uses_the_main_checkouts_list(git_repo, tmp_path):
+    repo, env, git = git_repo
+    lists = tmp_path / ".config" / "private-terms"
+    lists.mkdir(parents=True)
+    (lists / repo.name).write_text(f"{CANARY}\n", encoding="utf-8")
+    worktree = tmp_path / "unlike-the-main-checkout"
+    git("worktree", "add", "-q", str(worktree))
+    env = {**env, "PRIVATE_TERMS": ""}
+    status, out, _err = run(ROOT / "scripts" / "private-scan", cwd=worktree, env=env)
+    assert status == 0 and out.strip() == "private-scan: clean"
+    status, _out, err = run(ROOT / "scripts" / "private-scan", "--stdin", cwd=worktree, env=env, stdin=f"fix: tidy\n\nfor {CANARY}\n")
+    assert status == 1 and "input line 3" in err
 
 
 @pytest.mark.parametrize(("term", "reason"), [("a(b", "not a valid extended regular expression"), ("x*", "matches an empty line"), ("REPO", "owner or name")])

@@ -370,6 +370,13 @@ def test_a_release_tag_must_match_the_manifest_be_on_main_and_move_forward(git_r
     assert status == 1 and "release-check: R04 " in err
 
 
+def test_a_release_tag_that_does_not_exist_is_refused_without_a_traceback(git_repo):
+    repo, env, _git = git_repo
+    status, out, err = run(ROOT / "scripts" / "release-check", "v9.9.9", "main", cwd=repo, env=env)
+    assert status == 1 and out == ""
+    assert err.startswith("release-check: R05 ") and "Traceback" not in err and len(err.splitlines()) == 1
+
+
 @pytest.mark.parametrize(
     ("title", "label"),
     [

@@ -77,6 +77,39 @@ The check adds the `high` estimate of every Now item and compares the total with
 The units must be the same text: use the unit the person gives for capacity, and ask for sizes in it. The template
 leaves the unit and the buffer empty until the person gives them.
 
+## The page
+
+An HTML page of the roadmap is built by filling `assets/roadmap-template.html` from this file; its slots name the
+fields above. Every value on it comes from the save file or from the script's `check --json` output: nothing is
+invented, and a value not known yet shows as "—". The readiness figures are the script's rows, Strategy, Now, Next and
+Later, and its Total, which is the average of the rows that have parts. Ideas are the items with no `horizon`.
+Each Next item's "to learn" box is the open question that blocks it.
+
+No gate name or number appears on the page. A card shows one part per gate of its horizon: the goal line, then one
+chip each, in this order. A chip is a gap when its gate is in the item's `failed` list, so "N of M ready" (the item's
+`passed` and `total`) always counts the parts the card shows.
+
+| Part on the card | Gate | Now | Next | Later |
+|---|---|---|---|---|
+| Goal line (a "Goal link" chip when it fails) | G11 | yes | yes | yes |
+| Problem | G10 | yes | yes | yes |
+| Approach | G13 | yes | yes | |
+| Chunks | G30 | yes | | |
+| Size | G16 | yes | | |
+| Size | G14 | | yes | |
+| Quarter | G15 | | yes | |
+| Success metric | G17 | yes | | |
+| Evidence | G18 | yes | | |
+| Early signal | G31 | | yes | |
+| To learn | G32 | | yes | |
+| Risks | G19 | yes | | |
+| Owner | G20 | yes | | |
+| Dates | G21 | yes | | |
+| No date | G12 | | | yes |
+| Order | G33 | yes | yes | |
+| Questions owned | G34 | yes | yes | yes |
+| Answers in time | G35 | yes | yes | |
+
 ## Progress
 
 `progress` belongs to the person, not the roadmap: it carries over to their next roadmap (`template --from`). The

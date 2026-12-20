@@ -7,16 +7,16 @@ explanations and the understanding map.
 ## The ideas
 
 The roadmap rests on six ideas. Each is something the person can carry to their next roadmap, not a fact about this
-one.
+one. The plain question is how the opening guide names it and how the map shows it before the person has met it.
 
-| Idea | Owned (Ri) when the person can, unaided |
-|---|---|
-| Outcome, not output | Tell a change in what customers or the business do from a thing the team ships, in their own case and in a new one |
-| A measurable goal | Say why a goal needs one number with today's value, a different target, where it is read and a date, and spot a goal that lacks one |
-| Evidence | Tell an opinion from evidence, and evidence that a problem exists from evidence that a fix worked |
-| Prioritising against the goal | Judge an item by how it moves the goal it sits under, including a request that arrives as a solution |
-| Sizing with engineering | Say why a size comes from the people who build it, and what a range and a confidence say that a single date does not |
-| Horizons and confidence | Say why work further out carries less precision, and what a date on unsized work does to trust |
+| Idea | Plain question | Owned (Ri) when the person can, unaided |
+|---|---|---|
+| Outcome, not output | What change are you after? | Tell a change in what customers or the business do from a thing the team ships, in their own case and in a new one |
+| A measurable goal | How will you know it happened? | Say why a goal needs one number with today's value, a different target, where it is read and a date, and spot a goal that lacks one |
+| Evidence | What tells you it is a real problem? | Tell an opinion from evidence, and evidence that a problem exists from evidence that a fix worked |
+| Prioritising against the goal | What do you do first? | Judge an item by how it moves the goal it sits under, including a request that arrives as a solution |
+| Sizing with engineering | How big is each piece? | Say why a size comes from the people who build it, and what a range and a confidence say that a single date does not |
+| Horizons and confidence | How sure are you about when? | Say why work further out carries less precision, and what a date on unsized work does to trust |
 
 ## What-if questions
 
@@ -69,7 +69,8 @@ only by its own check:
 
 | Stage | Earned when the person |
 |---|---|
-| not yet | has not met the idea, or met it without a check passing |
+| not met yet | has not met the idea: no question has put it to work yet |
+| not yet | has met the idea, without a check passing |
 | Shu (follow) | explains the idea in their own words and applies it to their own case |
 | Ha (adapt) | spots where the rule bends in their case, or defends their answer under pushback |
 | Ri (own it) | uses the idea unprompted later, or catches a mistake the coach did not point out |
@@ -80,17 +81,21 @@ coach raised it, or a mistake they catch themselves. Never move an idea
 up for an answer the coach led them to, or for a claim ("I get it now") that was not checked.
 
 Show the map when a stage changes, when the person asks how they are doing, and at the end of the session. Draw it in
-a code block: a bar of nine cells per idea (three filled for Shu, six for Ha, nine for Ri), the stage name, the
-overall percentage of stages earned out of the maximum (three per idea, so eighteen) with a bar of ten cells, and a
-marker on the idea in current focus:
+a code block: the overall percentage of stages earned out of the maximum (three per idea, so eighteen) with a bar of
+ten cells, a marker on the idea in current focus, and a row per idea. A met idea's row has its name, a bar of nine
+cells (none filled for not yet, three for Shu, six for Ha, nine for Ri) and the stage name. An idea not met yet shows
+its plain question and "not met yet", with no bar, so no score stands beside an idea they have not seen:
 
     Roadmap ideas                        overall: ██░░░░░░░░ 22%
       1 Outcome, not output            [██████░░░]  Ha
       2 A measurable goal              [███░░░░░░]  Shu   <- current focus
       3 Evidence                       [███░░░░░░]  Shu
       4 Prioritising against the goal  [░░░░░░░░░]  not yet
-      5 Sizing with engineering        [░░░░░░░░░]  not yet
-      6 Horizons and confidence        [░░░░░░░░░]  not yet
+      5 How big is each piece?                      not met yet
+      6 How sure are you about when?                not met yet
+
+When a stage changes in a reply that also opens with the readiness line (`SKILL.md`, "The file and the check"), show
+only that idea's row, in the same code-block form; the full map waits for "how am I doing" and the end of the session.
 
 The opening guide (`SKILL.md`, R38) explains the stages in plain prose: the names come from Japanese martial arts;
 Shu is following the idea and putting it in their own words; Ha is adapting it, seeing where it bends or holding it
@@ -98,5 +103,6 @@ under pushback; Ri is owning it, using it without being asked. Note in `understa
 explained. A resumed session whose `understanding.md` has no such note explains them once, in three or four sentences
 of plain prose, before showing the map.
 
-Keep the map in `understanding.md` beside the roadmap file, with each idea's stage, updated whenever one changes,
-so a resumed session starts from those stages. With no file tools, give it in the chat at the end with the roadmap file.
+Keep the map in `understanding.md` beside the roadmap file, with each idea's stage or "not met yet", updated whenever
+one changes or is first met, so a resumed session starts from those stages. With no file tools, give it in the chat
+at the end with the roadmap file.

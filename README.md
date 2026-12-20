@@ -75,10 +75,13 @@ commit, on push, and on every pull request.
 
 Installers install from main, so a pull request that changes what they receive bumps `version` in
 `plugin/.claude-plugin/plugin.json` itself, to the number its title calls for: a breaking change raises major (minor
-before 1.0.0), `feat` raises minor, anything else raises patch. `scripts/version-check` refuses any other number. After
-it merges, push a tag such as `v0.3.2` on the merged commit, before the next such change merges. The release workflow
-refuses a tag that does not match, and writes the notes from the merged pull requests, grouped by the label their
-title gets.
+before 1.0.0), `feat` raises minor, anything else raises patch. `scripts/version-check` refuses any other number. When it
+merges, the release workflow tags the merged commit `v<version>` and publishes the release, with no manual step; a
+merge that leaves the version alone makes no tag, and a version already tagged is skipped. `scripts/release-tag` makes
+that decision. Before tagging, the workflow runs `scripts/release-check` and `scripts/version-check`, and a tag that
+fails either is not pushed or released, so the failed run says why and the next change waits until it is fixed. A tag
+such as `v0.3.2` pushed by hand on a merged commit still releases, through the same checks. The notes come from the
+merged pull requests, grouped by the label their title gets.
 
 `CLAUDE.md` holds only what the code and the checks cannot show. Open work and known gaps are GitHub issues.
 

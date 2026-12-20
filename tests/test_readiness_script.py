@@ -31,7 +31,11 @@ def test_a_metric_reports_every_missing_part_and_a_target_that_moves_nothing():
 
 def test_the_gate_tables_are_well_formed():
     ids = [gate[0] for gate in rc.ROADMAP_GATES + rc.ITEM_GATES]
-    assert len(ids) == len(set(ids)) and ids == sorted(ids)
+    assert len(ids) == len(set(ids))
+    for table in (rc.ROADMAP_GATES, rc.ITEM_GATES):
+        assert [gate[0] for gate in table] == sorted(gate[0] for gate in table)
+    for _gate, requirement, section, what, check in rc.ROADMAP_GATES:
+        assert requirement.startswith("R") and section in (*rc.SECTIONS, None) and what and callable(check)
     for _gate, requirement, horizons, shape, what, check in rc.ITEM_GATES:
         assert requirement.startswith("R") and set(horizons) <= set(rc.HORIZONS) and isinstance(shape, bool) and what and callable(check)
     for horizon in rc.HORIZONS:
@@ -42,7 +46,7 @@ def test_the_bar_for_now_includes_everything_next_asks_except_how_the_timeline_i
     """Moving an item down a horizon must never ask for something the higher horizon did not."""
     needs = {h: {g[0] for g in rc.ITEM_GATES if h in g[2] and not g[3]} for h in rc.HORIZONS}
     assert needs["later"] <= needs["next"]
-    assert needs["next"] - {"G14"} <= needs["now"], "Now replaces the rough size (G14) with an engineering estimate (G16)"
+    assert needs["next"] - {"G14", "G31"} <= needs["now"], "Now replaces the rough size (G14) with an estimate (G16), and the early signal (G31) with evidence (G18)"
     item = ready["items"][0]
     assert rc.ready_for(item, ready) == "now"
     item["owner"] = ""
@@ -55,7 +59,13 @@ def test_the_bar_for_now_includes_everything_next_asks_except_how_the_timeline_i
 
 def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
     result = rc.check(ready)
-    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 8 + 9 + 9 + 5 + 3
+    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 15 + 13 + 13 + 10 + 4
+    assert result["sections"] == {
+        "foundations": {"passed": 13, "total": 13},
+        "now": {"passed": 27, "total": 27},
+        "next": {"passed": 10, "total": 10},
+        "later": {"passed": 4, "total": 4},
+    }
     assert "READY TO PUBLISH" in rc.report(result) and "NOT READY" not in rc.report(result)
 
 
@@ -69,8 +79,8 @@ def test_the_report_names_each_failing_gate_with_its_requirement(ready):
 
 def test_a_draft_is_rendered_but_marked_and_lists_its_gaps(ready):
     page = rc.render(ready)
-    assert page.startswith("# Sign-in and activation, Q1 2027") and "Draft" not in page
-    for heading in ("## Goal", "## Now", "## Next", "## Later", "## Not doing", "## Open questions"):
+    assert page.startswith("# Sign-in and activation, first half of 2027") and "Draft" not in page
+    for heading in ("## Vision", "## Company goals", "## Goals", "## Readiness", "## Now", "## Next", "## Later", "## Not doing", "## Open questions"):
         assert heading in page
     assert "- **Baseline:** 41%" in page and "2027-02-08 to 2027-03-08 (80% confidence)" in page
     del ready["items"][0]["owner"]
@@ -121,41 +131,60 @@ def test_the_template_holds_no_capacity_unit_or_buffer_the_person_did_not_give()
 
 
 @pytest.mark.parametrize("unset", ["", None, "absent"])
-def test_an_item_with_no_horizon_is_not_yet_placed_and_never_treated_as_later(ready, unset):
+def test_an_item_with_no_horizon_is_an_idea_outside_every_row_and_the_score(ready, unset):
+    """#157: an Idea has no bar, sits outside the lanes and the score, and shows on the page below Later."""
+    before = rc.check(ready)
     later = next(item for item in ready["items"] if item["horizon"] == "later")
     if unset == "absent":
         del later["horizon"]
     else:
         later["horizon"] = unset
+    later["timeline"] = {"type": "quarter", "quarter": "2027-Q3"}
+    later["goal"] = "a goal nobody recorded"
     result = rc.check(ready)
-    item = next(item for item in result["items"] if item["id"] == later["id"])
-    assert result["ready"] is False and item["horizon"] is None
-    assert [f["gate"] for f in item["failed"]] == ["G09"] and "Not yet placed" in item["failed"][0]["message"]
-    assert item["passed"] < item["total"]
+    assert result["ready"] is True and later["id"] not in [item["id"] for item in result["items"]]
+    assert result["ideas"] == [{"id": later["id"], "title": later["title"]}]
+    assert result["sections"]["later"] == {"passed": 0, "total": 0}
+    assert result["score"]["total"] == before["score"]["total"] - before["sections"]["later"]["total"]
     report = rc.report(result)
-    assert f"Item {later['id']} (not yet placed)" in report and "ready for: later" not in report
+    assert f"Ideas (outside the score): {later['id']} {later['title']}" in report
     page = rc.render(ready)
-    assert "## Not yet placed" in page and "## Later" not in page
+    assert "## Ideas" in page and "## Later" not in page and page.index("## Ideas") > page.index("## Next")
+    assert f"- {later['id']}. {later['title']}" in page and "| Later | — |" in page
 
 
-def test_the_goal_section_shows_every_part_of_the_goal_or_says_it_is_not_set(ready):
+def test_the_source_document_is_recorded_as_text_and_never_judged(ready):
+    ready["source"] = "Q1 plan.xlsx, exported from the team's planning sheet"
+    assert rc.check(ready)["ready"] is True
+    ready["source"] = {"file": "Q1 plan.xlsx"}
+    with pytest.raises(rc.NotARoadmap, match="'source' must be text"):
+        rc.check(ready)
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
+    assert status == 0 and json.loads(out)["source"] == ""
+
+
+def test_the_goal_section_shows_every_part_of_every_goal_or_says_it_is_not_set(ready):
     page = rc.render(ready)
     for line in (
+        "### activation. More new accounts reach their first successful sign-in and first project within a week.",
         "- **Metric:** Seven-day activation rate",
         "- **Measured by:** Weekly cohort report from product analytics",
         "- **Baseline:** 41%",
         "- **Target:** 48%",
-        "- **Deadline:** 2027-03-31",
+        "- **Deadline:** 2027-06-30",
+        "- **Serves:** Grow paying accounts 30% in 2027.",
+        "### support. Fewer new accounts need help from support to get started.",
+        "- **Baseline:** 120 tickets a month",
     ):
         assert line in page
-    ready["goal"] = {"statement": "More accounts activate.", "metric": {"name": "Activation", "baseline": None, "target": None}}
+    ready["goals"] = [{"id": "g", "statement": "More accounts activate.", "metric": {"name": "Activation", "baseline": None, "target": None}}]
     page = rc.render(ready)
-    for line in ("- **Measured by:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set"):
+    for line in ("- **Measured by:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set", "- **Serves:** not set"):
         assert line in page
 
 
 def test_a_word_unit_is_spaced_from_its_number_and_a_symbol_is_not(ready):
-    ready["goal"]["metric"].update({"baseline": 60, "target": 70, "unit": "person-weeks"})
+    ready["goals"][0]["metric"].update({"baseline": 60, "target": 70, "unit": "person-weeks"})
     page = rc.render(ready)
     assert "- **Baseline:** 60 person-weeks" in page and "- **Target:** 70 person-weeks" in page
     ready["items"][0]["metric"]["unit"] = "%"
@@ -204,3 +233,144 @@ def test_the_review_is_a_date_or_a_cadence_in_the_persons_words(ready):
     assert rc.has_owner_and_review(ready) is None and f"**Review:** {cadence}" in rc.render(ready)
     ready["review_cadence"] = "  "
     assert rc.has_owner_and_review(ready) == "The roadmap is missing a review date (YYYY-MM-DD) or cadence"
+
+
+# ---- Readiness buckets (#157) and readiness per row (#148) --------------------------------------------------------
+
+
+def row(result, section):
+    return result["sections"][section]
+
+
+def test_a_roadmap_may_have_several_goals_and_each_item_names_the_one_it_serves(ready):
+    assert len(ready["goals"]) == 2 and rc.check(ready)["ready"] is True
+    ready["items"][1]["goal"] = "support"
+    assert rc.check(ready)["ready"] is True
+
+
+def test_a_goal_link_that_names_no_recorded_goal_fails_at_now_and_next(ready):
+    for place in (0, 2):
+        ready["items"][place]["goal"] = "efficiency"
+    result = rc.check(ready)
+    for item in (result["items"][0], result["items"][2]):
+        assert [f["gate"] for f in item["failed"]] == ["G11"] and "efficiency, which is not a recorded roadmap goal" in item["failed"][0]["message"]
+    assert result["roadmap"]["failed"] == []
+
+
+def test_an_items_open_questions_count_against_its_own_row_not_foundations(ready):
+    ready["open_questions"][0]["owner"] = ""
+    result = rc.check(ready)
+    assert result["roadmap"]["failed"] == [] and row(result, "foundations")["passed"] == row(result, "foundations")["total"]
+    assert [f["gate"] for f in result["items"][0]["failed"]] == ["G34"]
+    assert row(result, "now")["passed"] == row(result, "now")["total"] - 1
+
+
+def test_a_question_blocking_the_roadmap_counts_against_foundations(ready):
+    ready["open_questions"].append({"question": "Which company goal comes first?", "owner": "", "due": "2027-01-15", "blocks": ["roadmap"]})
+    result = rc.check(ready)
+    assert [f["gate"] for f in result["roadmap"]["failed"]] == ["G06"] and row(result, "now")["passed"] == row(result, "now")["total"]
+
+
+def test_a_later_item_naming_a_missing_goal_raises_a_foundations_question(ready):
+    ready["items"][3]["goal"] = "retention"
+    result = rc.check(ready)
+    assert [f["gate"] for f in result["roadmap"]["failed"]] == ["G28"]
+    assert "retention" in result["roadmap"]["failed"][0]["message"] and result["items"][3]["failed"] == []
+    assert row(result, "later")["passed"] == row(result, "later")["total"] and row(result, "foundations")["passed"] < row(result, "foundations")["total"]
+
+
+def test_each_row_counts_only_its_own_bucket_and_now_can_pass_while_next_fails(ready):
+    ready["items"][2]["solution"] = ""
+    result = rc.check(ready)
+    assert row(result, "now")["passed"] == row(result, "now")["total"] and row(result, "next")["passed"] == row(result, "next")["total"] - 1
+    assert row(result, "foundations")["passed"] == row(result, "foundations")["total"]
+    assert rc.section_line(result) == "Foundations 100% ✓ · Now 100% ✓ · Next 90% · Later 100% ✓"
+    assert rc.report(result).split("\n")[2] == rc.section_line(result)
+    page = rc.render(ready)
+    assert f"| Now | 100% {rc.DONE} |" in page and "| Next | 90% |" in page and "| **Total** | 98% |" in page
+
+
+def test_a_row_with_nothing_in_it_shows_a_dash(ready):
+    ready["items"] = [ready["items"][3]]
+    ready["open_questions"] = []
+    result = rc.check(ready)
+    assert result["sections"]["now"] == {"passed": 0, "total": 0} and "G04" not in [f["gate"] for f in result["roadmap"]["failed"]]
+    assert "Now — · Next —" in rc.section_line(result) and "| Now | — |" in rc.render(ready)
+
+
+def test_foundations_ignores_items_and_the_total_counts_everything(ready):
+    ready["items"][0]["owner"] = ""
+    result = rc.check(ready)
+    sections = result["sections"]
+    assert sections["foundations"]["passed"] == sections["foundations"]["total"]
+    assert result["score"]["total"] == sum(part["total"] for part in sections.values()) + 1, "the parts count still holds G08, which no row counts"
+
+
+def test_a_risk_handled_by_a_plan_needs_a_date_and_a_fallback_and_feasibility_cannot_be_accepted(ready):
+    risk = {"status": "planned", "note": "Spike in week one.", "date": "2027-02-12", "fallback": "Ship the email link alone"}
+    assert rc.risk_is_handled("feasibility", risk)
+    assert not rc.risk_is_handled("feasibility", {**risk, "fallback": ""}) and not rc.risk_is_handled("feasibility", {**risk, "date": "soon"})
+    assert not rc.risk_is_handled("feasibility", {"status": "accepted", "note": "We will see."})
+    assert rc.risk_is_handled("viability", {"status": "accepted", "note": "Known, and the team chose to go ahead."})
+
+
+def test_an_older_save_file_with_one_goal_is_read_as_a_one_goal_list(ready):
+    old = {key: value for key, value in ready.items() if key != "goals"}
+    old["goal"] = {key: value for key, value in ready["goals"][0].items() if key not in ("id", "serves")}
+    for item in old["items"]:
+        del item["goal"]
+    upgraded = rc.upgraded(old)
+    assert [goal["id"] for goal in upgraded["goals"]] == [rc.OLD_GOAL_ID] and "goal" not in upgraded
+    assert all(item["goal"] == rc.OLD_GOAL_ID for item in upgraded["items"]) and "goal" in old and "goal" not in old["items"][0]
+    result = rc.check(old)
+    assert [f["gate"] for f in result["roadmap"]["failed"]] == ["G24"], "an old goal names no company goal; nothing else breaks"
+    assert all(f["gate"] != "G11" for item in result["items"] for f in item["failed"])
+    assert "### goal-1. More new accounts" in rc.render(old)
+
+
+def test_the_template_holds_every_foundations_part_empty():
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
+    roadmap = json.loads(out)
+    assert status == 0 and roadmap["vision"] == "" and roadmap["company_goals"] == [] and roadmap["goals"] == []
+    assert roadmap["timeframe"] == {"start": "", "end": ""} and roadmap["audience"] == "" and "goal" not in roadmap
+
+
+def test_the_total_is_the_equal_average_of_the_rows_so_a_full_lane_cannot_lift_weak_foundations():
+    """Owner, #157: "Should Total be the equal average of Foundations, Now, Next and Later ...?" "Yes"."""
+    sections = {"foundations": {"passed": 5, "total": 10}, "now": {"passed": 40, "total": 40}, "next": {"passed": 0, "total": 0}, "later": {"passed": 0, "total": 0}}
+    assert rc.overall(sections) == 75, "a parts-weighted figure would be 90"
+    sections["next"] = {"passed": 1, "total": 4}
+    assert rc.overall(sections) == round(100 * (0.5 + 1 + 0.25) / 3)
+
+
+def test_an_empty_lane_is_left_out_of_the_total(ready):
+    ready["vision"] = ""
+    ready["items"] = [ready["items"][3]]
+    ready["open_questions"] = []
+    result = rc.check(ready)
+    foundations, later = (rc.pct(result["sections"][name]) for name in ("foundations", "later"))
+    assert result["sections"]["now"]["total"] == result["sections"]["next"]["total"] == 0
+    assert result["score"]["pct"] == round((100 * 12 / 13 + 100) / 2) and later == 100 and foundations == 92
+    assert rc.report(result).split("\n")[1].endswith(f" {result['score']['pct']}%")
+    assert f"| **Total** | {result['score']['pct']}% |" in rc.render(ready)
+
+
+def test_the_score_command_records_the_total_as_the_average(ready, tmp_path):
+    ready["vision"] = ""
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
+    path = tmp_path / "roadmap.save.json"
+    path.write_text(json.dumps({**ready, "progress": json.loads(out)["progress"]}), encoding="utf-8")
+    assert run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-21")[0] == 0
+    saved = json.loads(path.read_text(encoding="utf-8"))["progress"]
+    assert saved["scores"][-1]["readiness_pct"] == rc.check(ready)["score"]["pct"] == round((100 * 12 / 13 + 300) / 4)
+
+
+def test_an_older_one_goal_file_still_scores(ready):
+    old = {key: value for key, value in ready.items() if key != "goals"}
+    old["goal"] = {key: value for key, value in ready["goals"][0].items() if key not in ("id", "serves")}
+    for item in old["items"]:
+        del item["goal"]
+    result = rc.check(old)
+    rows = [rc.pct(part) for part in result["sections"].values() if part["total"]]
+    assert result["score"]["pct"] == round(sum(100 * part["passed"] / part["total"] for part in result["sections"].values() if part["total"]) / len(rows))
+    assert 0 < result["score"]["pct"] < 100

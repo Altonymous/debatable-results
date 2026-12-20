@@ -10,30 +10,39 @@ How to ask is in `SKILL.md` and wins over this page.
 Each step feeds the next, so this is the usual path. It is not a fence: when the person raises an item, a request or
 a question early, follow it if it serves their learning and come back (`SKILL.md`, "Following their thread").
 
-1. **The goal.** When the opening message already gives a goal, open with one question that starts from it and tests it,
-   such as what they have seen that makes them want it; never take it as it stands. When they bring none, open with one
-   question: what the person already knows about the people who use their product. What they have seen, measured and
-   decided comes out over the next questions, one at a time. From there, find out what they want to be different for
-   those customers by the end of the period and how they would know it had happened, then narrow towards one number.
-   Fills `goal.statement`, `goal.metric` (`name`, `baseline`, `target`, `unit`, `measured_by`) and `goal.deadline`.
-   Items cannot be ordered without the goal, but a goal waiting on someone else's number does not hold the session:
-   record the open question and go on to the candidates.
+1. **Foundations, before any item** (`SKILL.md`, "Foundations first"). Each part is asked by the rules in `SKILL.md`,
+   one question at a time, and a part waiting on someone else's answer is an open question blocking `["roadmap"]`.
+   - **The goals.** When the opening message already gives a goal, open with one question that starts from it and
+     tests it, such as what they have seen that makes them want it; never take it as it stands. When they bring none,
+     open with one question: what the person already knows about the people who use their product. What they have
+     seen, measured and decided comes out over the next questions, one at a time. From there, find out what they want
+     to be different for those customers by the end of the period and how they would know it had happened, then
+     narrow towards one number per goal. A roadmap may have several goals. Fills each entry of `goals`: `id`,
+     `statement`, `metric` (`name`, `baseline`, `target`, `unit`, `measured_by`), `deadline` and `serves`.
+   - **The vision:** what the product is, for whom, and why; the test each item will be held to. Fills `vision`.
+   - **The company goals** it serves, inherited and recorded as given, with where they come from. Fills
+     `company_goals` (`id`, `statement`, `source`). None given is the first open question; never invent one.
+   - **The timeframe:** the period the roadmap covers, which the goals' deadlines must reach. Fills `timeframe`.
+   - **The owner and the audience**, which sets how much detail the roadmap needs. Fills `owner` and `audience`.
+   - **The hard constraints:** how much engineering time the team has and how much of it goes to unplanned work, and
+     any fixed dates or budget; known facts, not estimates. Fills `capacity` and `constraints`.
 2. **The candidates.** What they are considering doing, as short titles. Do not judge them yet. Fills each item's `id`
    and `title`, with `horizon` left empty until step 4.
-3. **Each candidate, most important first.** Who is stuck today and what it costs them, how fixing that would show up
-   in the goal's number, what they have seen that says the problem is real, how sure they are, and how they expect to
-   solve it. Fills `problem`, `moves_goal`, `evidence`, `confidence` and `solution`.
+3. **Each candidate, most important first.** Who is stuck today and what it costs them, which recorded goal it moves
+   and how that would show up in the goal's number, what they have seen that says the problem is real, how sure they
+   are, and how they expect to solve it. Fills `problem`, `goal`, `moves_goal`, `evidence` or `early_signal`,
+   `confidence` and `solution`.
 4. **How soon.** For every item, ask when they want it worked on, then ask only for what that horizon needs, as set
    out in `references/readiness-gates.md`. Fills `horizon`, and for that horizon `size`, `timeline`, `metric`, `risks`,
-   `owner` and `depends_on`.
+   `owner`, `depends_on`, `chunks` (Now), the open question it must learn from (Next), and `trigger` (Later, optional).
 5. **Sizing, for items wanted soonest.** The estimate comes from engineering; see `SKILL.md`. First the chunks of
    work behind the approach, named at outcome level, then a range for them, and nothing deeper ("Sizing stops at the
-   roadmap" in `SKILL.md`). Fills `size` with `sized_by: "engineering"`, or leaves it empty with an open question.
+   roadmap" in `SKILL.md`). Fills `chunks`, and `size` with `sized_by: "engineering"`, or leaves it empty with an open
+   question.
 
-Then, in any order: how much engineering time the team has in the same unit as the sizes and how much of it goes to
-unplanned work (`capacity`), what they decided not to do and why (`not_doing`), who answers for the roadmap (`owner`),
-and how they will keep looking at it: a date (`review_date`), or a practice in their words, such as "monthly, shared
-with the team" (`review_cadence`). Record what they actually do; do not press a practice into one date.
+Then, in any order: what they decided not to do and why (`not_doing`), and how they will keep looking at the roadmap:
+a date (`review_date`), or a practice in their words, such as "monthly, shared with the team" (`review_cadence`).
+Record what they actually do; do not press a practice into one date.
 
 ## When to accept an answer
 
@@ -50,8 +59,13 @@ that is missing; the rule itself is never said to the person.
 - **A timeline** for work with an estimate range is accepted as an earliest and latest date with how sure they are, or
   as a single date only when something outside the team fixes it and the reason is written down.
 - **A size** is accepted only from engineering, in the same unit as capacity.
-- **A risk** is accepted as addressed when there is evidence, or accepted when the team knowingly chose to go ahead,
-  each with a note saying how. Feasibility is addressed only by an engineering review.
+- **A risk** is accepted as addressed when there is evidence, accepted when the team knowingly chose to go ahead, or
+  planned when there is a plan with a date and a fallback, each with a note saying how. Ignoring a risk is none of
+  these. Feasibility is addressed by an engineering review or planned, never merely accepted.
+- **A goal link** is accepted when it names one goal the roadmap has recorded. "It serves another goal" is not yet a
+  link; see `SKILL.md`, "Foundations first".
+- **A company goal** is accepted when the person gives it as written somewhere else, with where. One they make up on
+  the spot is not inherited.
 
 ## When the person does not know
 

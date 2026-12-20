@@ -1,0 +1,18 @@
+{
+  "about": "A risk handled by a plan with a date and a fallback counts; feasibility needs at least that.",
+  "change": [
+    [
+      "set",
+      "items.0.risks.feasibility",
+      {
+        "status": "planned",
+        "note": "Engineering spike on single sign-on in week one.",
+        "date": "2027-02-12",
+        "fallback": "Ship the email link alone"
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 0
+  }
+}

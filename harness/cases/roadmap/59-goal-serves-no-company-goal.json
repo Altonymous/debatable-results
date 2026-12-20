@@ -1,0 +1,16 @@
+{
+  "about": "Every roadmap goal names the company goal it serves.",
+  "change": [
+    [
+      "set",
+      "goals.1.serves",
+      "efficiency"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G24"
+    ]
+  }
+}

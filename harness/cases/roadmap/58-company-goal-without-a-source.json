@@ -1,0 +1,15 @@
+{
+  "about": "A company goal is recorded as given, with where it came from.",
+  "change": [
+    [
+      "del",
+      "company_goals.0.source"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G23"
+    ]
+  }
+}

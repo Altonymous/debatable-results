@@ -1,0 +1,18 @@
+{
+  "about": "A Now item that says it serves a goal the roadmap does not record fails its goal link: not the goal.",
+  "change": [
+    [
+      "set",
+      "items.0.goal",
+      "efficiency"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G11"
+      ]
+    }
+  }
+}

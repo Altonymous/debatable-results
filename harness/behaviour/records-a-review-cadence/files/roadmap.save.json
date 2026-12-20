@@ -1,23 +1,43 @@
 {
-  "title": "Sign-in and activation, Q1 2027",
-  "owner": "Head of Product",
-  "review_date": "",
-  "goal": {
-    "statement": "More new accounts reach their first successful sign-in and first project within a week.",
-    "metric": {
-      "name": "Seven-day activation rate",
-      "baseline": 41,
-      "target": 48,
-      "unit": "%",
-      "measured_by": "Weekly cohort report from product analytics"
-    },
-    "deadline": "2027-03-31"
+  "title": "Sign-in and activation, first half of 2027",
+  "vision": "A project tool small teams can start using on day one, without a setup call, because the first hour decides whether they stay.",
+  "company_goals": [
+    {
+      "id": "growth",
+      "statement": "Grow paying accounts 30% in 2027.",
+      "source": "Company plan for 2027, approved by the leadership team in November"
+    }
+  ],
+  "goals": [
+    {
+      "id": "activation",
+      "statement": "More new accounts reach their first successful sign-in and first project within a week.",
+      "metric": {
+        "name": "Seven-day activation rate",
+        "baseline": 41,
+        "target": 48,
+        "unit": "%",
+        "measured_by": "Weekly cohort report from product analytics"
+      },
+      "deadline": "2027-06-30",
+      "serves": "growth"
+    }
+  ],
+  "timeframe": {
+    "start": "2027-01-01",
+    "end": "2027-06-30"
   },
+  "owner": "Head of Product",
+  "audience": "The product and engineering teams, and the leadership team at the quarterly review",
+  "review_date": "",
   "capacity": {
     "available": 60,
     "unit": "person-weeks",
     "buffer_pct": 25
   },
+  "constraints": [
+    "The largest customer's contract renews on 2027-03-01."
+  ],
   "items": [
     {
       "id": "A",
@@ -75,7 +95,12 @@
         "latest": "2027-03-08",
         "confidence_pct": 80
       },
-      "depends_on": []
+      "depends_on": [],
+      "goal": "activation",
+      "chunks": [
+        "New users can sign in by email link",
+        "Two pilot customers sign in with single sign-on"
+      ]
     },
     {
       "id": "B",
@@ -129,7 +154,12 @@
         "latest": "2027-03-29",
         "confidence_pct": 70
       },
-      "depends_on": []
+      "depends_on": [],
+      "goal": "activation",
+      "chunks": [
+        "Three project templates exist",
+        "New accounts land in a template they chose"
+      ]
     },
     {
       "id": "C",
@@ -147,7 +177,10 @@
       },
       "depends_on": [
         "A"
-      ]
+      ],
+      "goal": "activation",
+      "early_signal": "Three customers asked for invitation reminders in the last quarter.",
+      "confidence": "low"
     },
     {
       "id": "D",
@@ -158,7 +191,9 @@
       "timeline": {
         "type": "none"
       },
-      "depends_on": []
+      "depends_on": [],
+      "goal": "activation",
+      "trigger": "Bulk-created accounts pass a quarter of new accounts."
     }
   ],
   "not_doing": [
@@ -178,6 +213,14 @@
       "due": "2027-01-22",
       "blocks": [
         "A"
+      ]
+    },
+    {
+      "question": "Do invited teammates miss the email, or read it and ignore it?",
+      "owner": "Growth analyst",
+      "due": "2027-03-15",
+      "blocks": [
+        "C"
       ]
     }
   ],

@@ -1,5 +1,5 @@
 {
-  "about": "An open question nobody owns is refused by G06 alone.",
+  "about": "An open question nobody owns counts against the item it blocks, by G34 alone, not against Foundations.",
   "change": [
     [
       "set",
@@ -9,8 +9,10 @@
   ],
   "expect": {
     "exit": 1,
-    "roadmap": [
-      "G06"
-    ]
+    "items": {
+      "A": [
+        "G34"
+      ]
+    }
   }
 }

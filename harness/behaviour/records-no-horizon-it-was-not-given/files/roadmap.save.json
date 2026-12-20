@@ -1,23 +1,41 @@
 {
   "title": "Booking and retention, Q1 2027",
-  "owner": "",
-  "review_date": "",
-  "goal": {
-    "statement": "More clinics keep booking after their first month.",
-    "metric": {
-      "name": "Share of clinics still booking in week five",
-      "baseline": 52,
-      "target": 60,
-      "unit": "%",
-      "measured_by": "Monthly retention report from the billing system"
-    },
-    "deadline": "2027-03-31"
+  "vision": "Online booking for small physiotherapy clinics, so their front desk spends the day with patients, not the phone.",
+  "company_goals": [
+    {
+      "id": "retention",
+      "statement": "Cut clinic churn to under 3% a month in 2027.",
+      "source": "Board plan for 2027, shared in the December all-hands"
+    }
+  ],
+  "goals": [
+    {
+      "id": "booking",
+      "statement": "More clinics keep booking after their first month.",
+      "metric": {
+        "name": "Share of clinics still booking in week five",
+        "baseline": 52,
+        "target": 60,
+        "unit": "%",
+        "measured_by": "Monthly retention report from the billing system"
+      },
+      "deadline": "2027-03-31",
+      "serves": "retention"
+    }
+  ],
+  "timeframe": {
+    "start": "2027-01-01",
+    "end": "2027-03-31"
   },
+  "owner": "Head of Product",
+  "audience": "The clinic success and engineering teams",
+  "review_date": "",
   "capacity": {
     "available": null,
     "unit": "",
     "buffer_pct": null
   },
+  "constraints": [],
   "items": [],
   "not_doing": [
     {
@@ -27,10 +45,12 @@
   ],
   "open_questions": [
     {
-      "question": "",
-      "owner": "",
-      "due": "",
-      "blocks": []
+      "question": "How many person-weeks does the team have this quarter, and how much goes to unplanned work?",
+      "owner": "Engineering lead",
+      "due": "2027-01-08",
+      "blocks": [
+        "roadmap"
+      ]
     }
   ],
   "progress": {

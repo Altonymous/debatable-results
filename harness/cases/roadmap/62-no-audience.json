@@ -1,0 +1,16 @@
+{
+  "about": "The audience sets how much detail the roadmap needs.",
+  "change": [
+    [
+      "set",
+      "audience",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G26"
+    ]
+  }
+}

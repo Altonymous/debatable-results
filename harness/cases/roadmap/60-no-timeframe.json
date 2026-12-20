@@ -1,0 +1,19 @@
+{
+  "about": "A roadmap needs the period it covers.",
+  "change": [
+    [
+      "set",
+      "timeframe",
+      {
+        "start": "",
+        "end": ""
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G25"
+    ]
+  }
+}

@@ -3,7 +3,7 @@
   "change": [
     [
       "set",
-      "goal.metric.target",
+      "goals.0.metric.target",
       41
     ]
   ],

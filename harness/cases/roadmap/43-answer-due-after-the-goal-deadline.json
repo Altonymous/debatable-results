@@ -1,5 +1,5 @@
 {
-  "about": "A question blocking the roadmap must be due by the goal's deadline.",
+  "about": "A question blocking the roadmap must be due by the first goal's deadline.",
   "change": [
     [
       "set",
@@ -11,7 +11,7 @@
     [
       "set",
       "open_questions.0.due",
-      "2027-04-15"
+      "2027-07-15"
     ]
   ],
   "expect": {

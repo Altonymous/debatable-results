@@ -9,8 +9,10 @@
   ],
   "expect": {
     "exit": 1,
-    "roadmap": [
-      "G07"
-    ]
+    "items": {
+      "A": [
+        "G35"
+      ]
+    }
   }
 }

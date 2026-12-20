@@ -12,6 +12,20 @@
       [
         "roadmap"
       ]
+    ],
+    [
+      "set",
+      "open_questions",
+      [
+        {
+          "question": "Which problem goes first?",
+          "owner": "Head of Product",
+          "due": "2027-01-22",
+          "blocks": [
+            "roadmap"
+          ]
+        }
+      ]
     ]
   ],
   "expect": {

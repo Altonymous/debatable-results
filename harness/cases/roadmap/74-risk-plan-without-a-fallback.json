@@ -1,0 +1,22 @@
+{
+  "about": "A plan with no fallback does not handle the risk.",
+  "change": [
+    [
+      "set",
+      "items.0.risks.feasibility",
+      {
+        "status": "planned",
+        "note": "Engineering spike on single sign-on in week one.",
+        "date": "2027-02-12"
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G19"
+      ]
+    }
+  }
+}

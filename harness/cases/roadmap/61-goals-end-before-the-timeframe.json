@@ -1,0 +1,16 @@
+{
+  "about": "The goals' deadlines must cover the timeframe.",
+  "change": [
+    [
+      "set",
+      "timeframe.end",
+      "2027-09-30"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G25"
+    ]
+  }
+}

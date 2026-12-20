@@ -1,0 +1,21 @@
+{
+  "about": "A Next item that ships after its goal ends means the goal or the timeframe is incomplete (G29).",
+  "change": [
+    [
+      "set",
+      "goals.0.deadline",
+      "2027-05-31"
+    ],
+    [
+      "set",
+      "goals.1.deadline",
+      "2027-06-30"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G29"
+    ]
+  }
+}

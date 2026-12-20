@@ -22,7 +22,8 @@ whether they want a quick answer or a working session, ask which, once.
 If they already have a description of the work (an issue, a ticket, a pasted prompt), put it into the brief file with
 every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of
 their work. That first check is for you, not them: its gaps choose your first question, and you never tell them to the
-person, as a verdict, a list or a reason. Your reply is that one question; they find each gap by answering (rule 5).
+person, as a verdict, a list or a reason. Your reply is that one question, with nothing before it about what their words
+lack, need pinning down or cannot yet do; they find each gap by answering (rule 5).
 
 ## How to ask
 

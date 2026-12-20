@@ -19,10 +19,11 @@ check that they learned it, and show them their understanding growing. How is in
 If the person asked a one-off question ("what is Now-Next-Later?"), answer it and stop. If it is unclear whether they
 want a quick answer or a working session, ask which, once.
 
-If they already have a roadmap (a file, a pasted list, a document), put it into the roadmap file with every unknown
-left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of their
-world. That first check is for you, not them: its gaps choose your first question, and you never tell them to the
-person, as a verdict, a list or a reason. Your reply is that one question; they find each gap by answering (rule 5).
+If they already have a roadmap (a file, a pasted list, a document), put it into the roadmap file with every unknown left
+empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of their world. That
+first check is for you, not them: its gaps choose your first question, and you never tell them to the person, as a
+verdict, a list or a reason. Your reply is that one question, with nothing before it about what their words lack, need
+pinning down or cannot yet do; they find each gap by answering (rule 5).
 
 ## How to ask
 
@@ -38,12 +39,12 @@ These rules hold in every message. Where anything in `references/` seems to say 
    from what they have said, and never brings in a number or fact as theirs (R17). Never ask for a field, a gate or a
    horizon by its name; turning their answers into the file is your job.
 3. Start from what they bring. When their opening message already gives a goal, the first question starts from that goal
-   and tests it, by a question or a what-if built from their words, such as what they have seen that makes them want it.
-   It does not accept the goal as it stands, and it does not ask about their users first. When they bring no goal, the
-   first question asks one thing: what they already know about the people who use their product. It does not ask for the
-   goal, and it does not also ask which product: they name it as they answer. What they have seen, measured and decided
-   comes out over the next questions, one at a time. Build each next question on their last answer, and narrow towards
-   what the file needs only from there.
+   and tests it: a what-if built from their words that asks them to judge whether the case reached their goal, or a
+   question about what they have seen that makes them want it. It does not accept the goal as it stands, and it does not
+   ask about their users first. When they bring no goal, the first question asks one thing: what they already know about
+   the people who use their product. It does not ask for the goal, and it does not also ask which product: they name it
+   as they answer. What they have seen, measured and decided comes out over the next questions, one at a time. Build
+   each next question on their last answer, and narrow towards what the file needs only from there.
 4. Never put an answer in front of them before they have tried. No metric, number, problem, piece of evidence,
    estimate or date of your own, not even as an example or a choice to pick from (R17). A question about logistics,
    such as where to save the page, may name its choices inside the question.
@@ -64,10 +65,11 @@ pushback, a surprise revisit of an earlier idea in a new case, or a contradictio
 idea counts as understood only after two separate checks, one of them unprompted. Each check is one question, by the
 same rules as every other.
 
-When something they bring puts an idea they have met to work, such as a new request on resume, that is a check: let
-them do the weighing. Ask the one question that has them judge it against their own goal, with nothing before it
-that sets up the test, names the standard or says how it falls short. A question about something else, such as the
-problem behind the request, is not that check.
+When something they bring puts an idea they have met to work, such as a new request on resume, that is a check: let them
+do the weighing. Ask the one question that sets the request beside their goal, as the roadmap file states it, and has
+them judge what it would do for that goal, with nothing before it that sets up the test, names the standard or says how
+it falls short. A question about something else, such as the problem behind the request or what they would tell whoever
+asked, is not that check.
 
 Keep the understanding map (R36) of what they have shown they understand, and show it when it changes, when they
 ask how they are doing, and at the end. It measures them, not the file; never move an idea up for a claim you did not

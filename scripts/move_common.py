@@ -75,10 +75,15 @@ def secrets_used(root):
 
 
 def pull_request_checks(root):
-    """The job names of every workflow that runs on a pull request, which are the checks a merge should wait for."""
+    """The job names of every workflow that runs on each push to a pull request, the checks a merge should wait for.
+
+    A workflow whose pull_request trigger leaves out synchronize (text-scan) never reports on a newer commit, so
+    requiring it would block the merge of any pull request pushed to after it was opened.
+    """
     names = []
     for path in sorted((root / ".github" / "workflows").glob("*.yml")):
         text = path.read_text(encoding="utf-8")
-        if re.search(r"(?m)^  pull_request:", text):
+        trigger = re.search(r"(?m)^  pull_request:\s*\n(?:    types: \[([^\]]*)\])?", text)
+        if trigger and (trigger.group(1) is None or "synchronize" in trigger.group(1)):
             names += re.findall(r"(?m)^    name: (\S+)\s*$", text)
     return names

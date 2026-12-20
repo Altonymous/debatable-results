@@ -4,8 +4,9 @@ on:
     types: [opened, edited]
   issue_comment:
     types: [created, edited]
+  # Not reopened: a reopen writes no text, and the daily sweep rescans everything against a changed list (#136).
   pull_request:
-    types: [opened, edited, reopened]
+    types: [opened, edited]
   pull_request_review:
     types: [submitted, edited]
   pull_request_review_comment:
@@ -17,11 +18,16 @@ permissions:
   contents: read
   issues: write
   pull-requests: write
+# Never cancel-in-progress: each event wrote different text, and a cancelled run would leave that text unscanned.
 concurrency:
   group: text-scan-${{ github.event.issue.number || github.event.pull_request.number || 'sweep' }}
 jobs:
   text-scan:
     name: text-scan
+    # A pull request edited only in its base branch wrote no text, so there is nothing new to scan (#136).
+    if: >-
+      github.event_name != 'pull_request' || github.event.action != 'edited' ||
+      github.event.changes.title != null || github.event.changes.body != null
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

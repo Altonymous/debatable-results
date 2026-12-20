@@ -5,9 +5,16 @@ on:
 permissions:
   contents: read
   issues: write
+# Each run reads the issue as its event left it, so the newest event's run makes any older one moot.
+concurrency:
+  group: issue-check-${{ github.event.issue.number }}
+  cancel-in-progress: true
 jobs:
   issue-check:
     name: issue-check
+    # A title-only edit changes neither the body the form check reads nor the milestone, so it is not worth a billed
+    # minute (#136). A skipped job is not billed.
+    if: github.event.action != 'edited' || github.event.changes.body != null
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

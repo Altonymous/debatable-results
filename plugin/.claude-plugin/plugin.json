@@ -2,8 +2,23 @@
   "name": "debatable-results",
   "displayName": "Debatable Results",
   "description": "Coaches by Socratic interview into documents agents and people can act on, with a script that decides when each is ready. Coaches: product roadmaps and task briefs.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "author": {
     "name": "Altonymous"
+  },
+  "userConfig": {
+    "otlp_endpoint": {
+      "type": "string",
+      "title": "Score destination (OTLP/HTTP URL)",
+      "description": "Optional. The base OTLP/HTTP URL your coach scores go to, such as your Grafana Cloud OTLP gateway ending in /otlp, or a collector on port 4318. Leave empty and nothing is ever sent.",
+      "default": ""
+    },
+    "otlp_headers": {
+      "type": "string",
+      "title": "Destination headers",
+      "description": "Headers the destination needs, as key=value pairs separated by commas, such as Authorization=Basic%20<base64 of instance-id:token>. Kept in Claude Code's credential store; the coach never sees it.",
+      "sensitive": true,
+      "default": ""
+    }
   }
 }

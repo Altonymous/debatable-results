@@ -19,7 +19,9 @@ Each gate cites the requirement it implements (R numbers, from docs/requirements
 import argparse
 import json
 import re
+import secrets
 import sys
+import time
 from datetime import date
 
 CHECK_KINDS = ("command", "manual")
@@ -41,6 +43,7 @@ class NotABrief(Exception):
 
 
 # The understanding map's ideas, keyed in the order references/learning.md lists them (R36).
+COACH = "task-brief"
 IDEAS = ("outcome", "boundaries", "context", "done", "self_check", "one_task")
 
 
@@ -380,11 +383,13 @@ TEMPLATE = {
 }
 
 
-# ---- Save file (R39, R41) ----------------------------------------------------------------------------------------
+# ---- Save file (R39, R41, R42, R44) ------------------------------------------------------------------------------
 # The document plus one top-level "progress" key; the gates never read it. claude.ai copies only a skill's own folder
 # and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
 
 SAVE_VERSION = 1
+SUMMARY_SCHEMA = 1
+SENDING = ("not asked", "yes", "no")
 STAGES = ("not met yet", "not yet", "Shu", "Ha", "Ri")
 POINTS = {"not met yet": 0, "not yet": 0, "Shu": 1, "Ha": 2, "Ri": 3}
 
@@ -404,6 +409,9 @@ def new_progress(ideas):
         "stopped_at": "",
         "baseline": None,
         "scores": [],
+        "learner_id": secrets.token_hex(16),
+        "sending": "not asked",
+        "summaries": [],
     }
 
 
@@ -459,6 +467,12 @@ def read_progress(document, ideas):
         score_entry(entry, f"progress.scores entry {place}")
         if not isinstance(entry.get("with_coach"), bool):
             raise NotASaveFile(f"progress.scores entry {place} needs with_coach as true or false")
+    if "learner_id" in progress and not re.fullmatch(r"[0-9a-f]{32}", str(progress["learner_id"])):
+        raise NotASaveFile("progress.learner_id must be 32 lowercase hex characters, as the template writes it")
+    if progress.get("sending", "not asked") not in SENDING:
+        raise NotASaveFile(f"progress.sending must be one of: {', '.join(SENDING)}")
+    if not isinstance(progress.get("summaries", []), list) or not all(isinstance(entry, dict) for entry in progress.get("summaries", [])):
+        raise NotASaveFile("progress.summaries must be a list of objects, written by the score command")
     return progress
 
 
@@ -467,13 +481,69 @@ def map_pct(progress, ideas):
     return round(100 * earned / (3 * len(ideas)))
 
 
-def record_score(progress, ideas, readiness_pct, day, with_coach):
-    """Adds one score; the first one ever recorded is also the baseline (R41)."""
+def stage_counts(progress, ideas):
+    stages = [progress["ideas"][idea] for idea in ideas]
+    return {"not_yet": sum(stage in ("not met yet", "not yet") for stage in stages), **{stage: stages.count(stage) for stage in ("Shu", "Ha", "Ri")}}
+
+
+def record_score(progress, ideas, readiness_pct, day, with_coach, coach):
+    """Adds one score; the first one ever recorded is also the baseline (R41). Also adds its summary (R42)."""
     entry = {"date": day, "readiness_pct": readiness_pct, "map_pct": map_pct(progress, ideas), "with_coach": with_coach}
     progress["scores"].append(entry)
     if progress["baseline"] is None:
         progress["baseline"] = {key: entry[key] for key in ("date", "readiness_pct", "map_pct")}
+    progress.setdefault("learner_id", secrets.token_hex(16))
+    progress.setdefault("sending", "not asked")
+    progress.setdefault("summaries", []).append(
+        {
+            "schema": SUMMARY_SCHEMA,
+            "id": secrets.token_hex(8),
+            "coach": coach,
+            "learner_id": progress["learner_id"],
+            "date": day,
+            "readiness_pct": entry["readiness_pct"],
+            "map_pct": entry["map_pct"],
+            "stages": stage_counts(progress, ideas),
+            "baseline_readiness_pct": progress["baseline"]["readiness_pct"],
+            "baseline_map_pct": progress["baseline"]["map_pct"],
+            "with_coach": with_coach,
+        }
+    )
     return entry
+
+
+def otlp_body(summary, time_unix_nano):
+    """One OTLP log record whose body is the summary as JSON (OTLP/HTTP JSON encoding: int64 values as strings)."""
+
+    def value(item):
+        if isinstance(item, bool):
+            return {"boolValue": item}
+        if isinstance(item, int):
+            return {"intValue": str(item)}
+        return {"stringValue": str(item)}
+
+    flat = {key: item for key, item in summary.items() if key != "stages"} | {f"stages.{key}": item for key, item in summary["stages"].items()}
+    return {
+        "resourceLogs": [
+            {
+                "resource": {"attributes": [{"key": "service.name", "value": {"stringValue": "coach-scores"}}]},
+                "scopeLogs": [
+                    {
+                        "scope": {"name": "score-summary", "version": str(summary["schema"])},
+                        "logRecords": [
+                            {
+                                "timeUnixNano": str(time_unix_nano),
+                                "severityNumber": 9,
+                                "severityText": "INFO",
+                                "body": {"stringValue": json.dumps(summary, sort_keys=True)},
+                                "attributes": [{"key": key, "value": value(flat[key])} for key in sorted(flat)],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
 
 
 def score_line(progress, entry):
@@ -500,6 +570,9 @@ def add_commands(commands):
     scoring.add_argument("file")
     scoring.add_argument("--document", help="score this document, built without the coach, against the save file's baseline")
     scoring.add_argument("--date", help="the session's date, YYYY-MM-DD; today when left out")
+    showing = commands.add_parser("summary", help="print the latest score summary, exactly as it would be sent")
+    showing.add_argument("file")
+    showing.add_argument("--otlp", action="store_true", help="print it as the OTLP/HTTP JSON body, to push it yourself")
 
 
 def template_with_progress(template, ideas, carry_from, load):
@@ -508,7 +581,17 @@ def template_with_progress(template, ideas, carry_from, load):
     return {**json.loads(json.dumps(template)), "progress": new_progress(ideas)}
 
 
-def score_command(args, ideas, load, check):
+def summary_command(args, ideas, load):
+    """Prints the latest summary (R44, R45). Returns the exit status: 0 printed, 2 there is none or the file is bad."""
+    progress = read_progress(load(args.file), ideas)
+    if not progress or not progress.get("summaries"):
+        raise NotASaveFile(f"{args.file} has no score summary yet; run the score command first")
+    latest = progress["summaries"][-1]
+    print(json.dumps(otlp_body(latest, time.time_ns()) if args.otlp else latest, indent=2, sort_keys=True))
+    return 0
+
+
+def score_command(args, ideas, load, check, coach):
     """Runs the score command. Returns the exit status: 0 recorded, 2 a file could not be read or written."""
     saved = load(args.file)
     progress = read_progress(saved, ideas)
@@ -520,7 +603,7 @@ def score_command(args, ideas, load, check):
     scored = load(args.document) if args.document else saved
     result = check(scored)
     readiness = round(100 * result["score"]["passed"] / result["score"]["total"])
-    entry = record_score(progress, ideas, readiness, day, with_coach=not args.document)
+    entry = record_score(progress, ideas, readiness, day, with_coach=not args.document, coach=coach)
     try:
         with open(args.file, "w", encoding="utf-8") as handle:
             json.dump(saved, handle, indent=2)
@@ -559,7 +642,9 @@ def main(argv=None):
             print(json.dumps(template_with_progress(TEMPLATE, IDEAS, args.carry_from, load), indent=2))
             return 0
         if args.command == "score":
-            return score_command(args, IDEAS, load, check)
+            return score_command(args, IDEAS, load, check, COACH)
+        if args.command == "summary":
+            return summary_command(args, IDEAS, load)
         brief = load(args.file)
         if args.command == "render":
             sys.stdout.write(render(brief))

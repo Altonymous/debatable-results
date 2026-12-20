@@ -135,7 +135,8 @@ overall percentage and its count of ideas at each stage (not yet, Shu, Ha, Ri), 
 percentage, and whether the document was built with the coach. It holds no document content and no idea's wording, and
 the id identifies no one.
 
-- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+- Status: confirmed (owner, 2026-12-20). Enforced by the coaches' readiness scripts (`score`, `summary`) and
+  their unit tests.
 
 ## R43
 
@@ -145,7 +146,9 @@ coach writes the save file, sends each new score summary as an OTLP log record. 
 the URL; the plugin has no destination of its own. The token is never written to the save file, the document, the chat
 or any other file the coach writes.
 
-- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+- Status: confirmed (owner, 2026-12-20). Enforced by `plugin/.claude-plugin/plugin.json` (`userConfig`),
+  `plugin/hooks/hooks.json`, `plugin/scripts/send_scores.py` and their unit tests. Sending to Grafana Cloud is not
+  verified yet (#128).
 
 ## R44
 
@@ -153,7 +156,8 @@ Before the first summary goes to a destination, the coach shows the summary exac
 destination's host, never the headers, and asks whether to send it. The answer is kept in the save file, and the hook
 sends only when it says yes. A "no" stops sending for that save file until the person says otherwise.
 
-- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+- Status: confirmed (owner, 2026-12-20). The hook's half is enforced by `plugin/scripts/send_scores.py` and its unit
+  tests; showing and asking is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 
 ## R45
 
@@ -162,7 +166,8 @@ summary in the chat as a JSON block and says in one line that the person can pus
 themselves, with the request's shape: the URL path, the content type and a placeholder for their auth header. It never
 asks for the token.
 
-- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+- Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+  The failure note comes from `plugin/scripts/send_scores.py`.
 
 ## R46
 

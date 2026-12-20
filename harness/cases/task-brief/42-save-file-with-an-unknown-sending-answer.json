@@ -1,0 +1,44 @@
+{
+  "about": "Whether to send score summaries is not asked, yes or no; any other answer cannot be read, so no verdict is given (R44).",
+  "change": [
+    [
+      "set",
+      "progress",
+      {
+        "save_version": 1,
+        "guide_given": true,
+        "stages_explained": true,
+        "ideas": {
+          "outcome": "Ri",
+          "boundaries": "Ha",
+          "context": "Shu",
+          "done": "not yet",
+          "self_check": "not met yet",
+          "one_task": "not met yet"
+        },
+        "focus": "boundaries",
+        "notes": [],
+        "stopped_at": "Asked who sizes the second item",
+        "baseline": {
+          "date": "2026-12-20",
+          "readiness_pct": 40,
+          "map_pct": 22
+        },
+        "scores": [
+          {
+            "date": "2026-12-20",
+            "readiness_pct": 40,
+            "map_pct": 22,
+            "with_coach": true
+          }
+        ],
+        "learner_id": "00000000000000000000000000000000",
+        "sending": "perhaps",
+        "summaries": []
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

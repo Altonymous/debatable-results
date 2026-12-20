@@ -41,7 +41,7 @@ def write(path, document):
 
 def save_block(script):
     source = script.read_text(encoding="utf-8")
-    start, end = source.index("# ---- Save file (R39, R41)"), source.index("# ---- End of save file")
+    start, end = source.index("# ---- Save file ("), source.index("# ---- End of save file")
     return source[start:end]
 
 

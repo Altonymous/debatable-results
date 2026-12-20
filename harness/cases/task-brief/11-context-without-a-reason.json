@@ -1,0 +1,16 @@
+{
+  "about": "A starting point without why it matters.",
+  "change": [
+    [
+      "set",
+      "context.0.why",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G03"
+    ]
+  }
+}

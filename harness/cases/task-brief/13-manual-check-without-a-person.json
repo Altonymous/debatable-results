@@ -1,0 +1,16 @@
+{
+  "about": "A manual step nobody is named to do.",
+  "change": [
+    [
+      "set",
+      "checks.2.by",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G04"
+    ]
+  }
+}

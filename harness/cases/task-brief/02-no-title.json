@@ -1,0 +1,16 @@
+{
+  "about": "A brief without a title cannot be told apart from the next one.",
+  "change": [
+    [
+      "set",
+      "title",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G01"
+    ]
+  }
+}

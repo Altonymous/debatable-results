@@ -1,0 +1,8 @@
+{
+  "about": "The example that ships with the skill passes every gate.",
+  "change": [],
+  "expect": {
+    "exit": 0,
+    "warnings": []
+  }
+}

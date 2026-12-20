@@ -1,0 +1,16 @@
+{
+  "about": "An outcome without the reason it is wanted.",
+  "change": [
+    [
+      "set",
+      "reason",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G01"
+    ]
+  }
+}

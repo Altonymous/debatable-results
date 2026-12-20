@@ -1,0 +1,16 @@
+{
+  "about": "An open question with no date to chase it by.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.due",
+      "next week"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G08"
+    ]
+  }
+}

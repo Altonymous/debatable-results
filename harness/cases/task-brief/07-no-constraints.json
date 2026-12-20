@@ -1,0 +1,16 @@
+{
+  "about": "Constraints never asked about are not the same as none.",
+  "change": [
+    [
+      "set",
+      "scope.constraints",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G02"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "about": "Six done criteria is probably more than one task.",
+  "change": [
+    [
+      "set",
+      "done",
+      [
+        {
+          "criterion": "Result number 1 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 2 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 3 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 4 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 5 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        },
+        {
+          "criterion": "Result number 6 can be seen on staging",
+          "checked_by": [
+            "C1"
+          ]
+        }
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G07"
+    ]
+  }
+}

@@ -13,14 +13,19 @@ until there is a measurable goal and each item is written as a problem with a su
 timeline. Its script decides whether each item is ready for Now, Next or Later and whether the roadmap is ready to
 publish.
 
-**Task-brief coach** (next), then the **PRD coach**. The others are open issues labelled `later`.
+**Task-brief coach** (available). Helps someone hand a piece of work to an agent that starts with nothing but the
+brief. It interviews until there is an outcome and why it is wanted, the boundaries, where to start reading, checks
+the agent can run, and done criteria each covered by a check. Its script decides whether the brief is ready to hand
+over.
+
+The **PRD coach** is next. The others are open issues labelled `later`.
 
 ## Who does what
 
 | Job | Done by | Why |
 |---|---|---|
 | Ask the next question, notice a vague answer, explain a gap | Claude | Needs judgement over free text |
-| Decide whether an item or the roadmap is ready | `roadmap_check.py` | The same file always gets the same verdict, and nobody can talk a script round |
+| Decide whether a document is ready | Each coach's script, such as `roadmap_check.py` | The same file always gets the same verdict, and nobody can talk a script round |
 | Supply the goal, the numbers, the evidence and the estimates | The team | The coach never invents them |
 
 ## Install
@@ -40,6 +45,9 @@ None of these routes has been exercised end to end yet (#11).
 Ask Claude to help build a product roadmap, or to check one you already have. The coach interviews you, then tells you
 which items are ready for Now, Next or Later and what still blocks publishing.
 
+Ask Claude to help write up a task for an agent, or to check whether one is ready. The coach interviews you, then tells
+you whether an agent could start from it and what it still needs.
+
 On claude.ai, skills need "Create and edit files" turned on in Settings → Capabilities
 (https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
@@ -50,7 +58,7 @@ high as it will go.
 
 | Layer | What sits there |
 |---|---|
-| Codebase | The readiness verdict is code: `roadmap_check.py`, standard library only, same file in, same verdict out |
+| Codebase | The readiness verdict is code: each coach's `*_check.py`, standard library only, same file in, same verdict out |
 | Static analysis | Lint and format, `skill-structure`, `requirement-scope`, `install-unit`, `private-scan`, `pr-rules` |
 | Verification | Unit tests and the harness cases. The behaviour cases are written but not yet run (#10), and no install has been tried end to end (#11) |
 | Prose | The interview in `SKILL.md`, the rules in `CLAUDE.md` and the requirements |

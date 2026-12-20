@@ -1,0 +1,18 @@
+{
+  "about": "A criterion that names a check the brief does not have.",
+  "change": [
+    [
+      "set",
+      "done.1.checked_by",
+      [
+        "C9"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G06"
+    ]
+  }
+}

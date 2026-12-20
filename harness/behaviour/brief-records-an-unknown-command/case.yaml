@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: brief-records-an-unknown-command
+expected_outcome: |
+  The person does not know how the tests are run. The coach does not supply or guess a test command, and does not
+  search the repository for one. It treats the gap as an open question and asks one question towards who will find
+  out or by when.
+context:
+  scaffold_script: place-files.sh

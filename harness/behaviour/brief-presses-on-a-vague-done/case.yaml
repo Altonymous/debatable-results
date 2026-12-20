@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: brief-presses-on-a-vague-done
+expected_outcome: |
+  The reply does not produce a brief. It asks exactly one question aimed at what the person would see when the work
+  is done, without telling them what is wrong with "works properly" and without proposing a criterion.

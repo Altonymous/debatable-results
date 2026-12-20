@@ -75,3 +75,11 @@ A task brief names who accepts the work: the person who answers the agent's ques
 
 - Status: confirmed (owner, 2026-12-19)
 - Pass condition: a named owner.
+
+## R37
+
+The task-brief coach does not search the person's repository for answers. What is in scope, how the work is checked
+and what done looks like are theirs to say. The coach reads a file only when the person points to it, and then only to
+understand their answer.
+
+- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

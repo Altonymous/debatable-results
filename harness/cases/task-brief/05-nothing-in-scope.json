@@ -1,0 +1,16 @@
+{
+  "about": "No place the work may change.",
+  "change": [
+    [
+      "set",
+      "scope.in",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G02"
+    ]
+  }
+}

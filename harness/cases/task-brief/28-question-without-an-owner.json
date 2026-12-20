@@ -1,0 +1,16 @@
+{
+  "about": "An open question nobody will answer.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.owner",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G08"
+    ]
+  }
+}

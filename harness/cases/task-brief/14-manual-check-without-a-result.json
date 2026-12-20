@@ -1,0 +1,16 @@
+{
+  "about": "A manual step without the result to observe.",
+  "change": [
+    [
+      "set",
+      "checks.2.observe",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G04"
+    ]
+  }
+}

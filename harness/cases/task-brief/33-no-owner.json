@@ -1,0 +1,19 @@
+{
+  "about": "Nobody accepts the work or answers the agent.",
+  "change": [
+    [
+      "set",
+      "owner",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G10"
+    ],
+    "render": [
+      "**Accepted by:** not set  "
+    ]
+  }
+}

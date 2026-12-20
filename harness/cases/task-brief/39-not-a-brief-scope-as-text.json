@@ -1,0 +1,13 @@
+{
+  "about": "Scope written as text cannot be judged.",
+  "change": [
+    [
+      "set",
+      "scope",
+      "app/auth/"
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

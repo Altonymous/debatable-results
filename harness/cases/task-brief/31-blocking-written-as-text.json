@@ -1,0 +1,16 @@
+{
+  "about": "Blocking is true or false, not text.",
+  "change": [
+    [
+      "set",
+      "open_questions.0.blocking",
+      "yes"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G08"
+    ]
+  }
+}

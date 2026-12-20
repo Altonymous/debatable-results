@@ -1,0 +1,16 @@
+{
+  "about": "An outcome that starts with Refactor describes effort.",
+  "change": [
+    [
+      "set",
+      "outcome",
+      "Refactor the sign-in code so a one-time link can be added later"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": [
+      "W01"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "about": "Only manual checks, with the reason none can be a command.",
+  "change": [
+    [
+      "set",
+      "checks",
+      [
+        {
+          "id": "C3",
+          "kind": "manual",
+          "step": "Request a link on staging and open it on a phone",
+          "observe": "Signed in, on the first project page",
+          "by": "Auth team lead"
+        }
+      ]
+    ],
+    [
+      "set",
+      "done",
+      [
+        {
+          "criterion": "Opening a fresh link signs the invited user in",
+          "checked_by": [
+            "C3"
+          ]
+        }
+      ]
+    ],
+    [
+      "set",
+      "no_command_reason",
+      "the link is only sent from staging, which the agent cannot reach"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "render": [
+      "No command check, because the link is only sent from staging, which the agent cannot reach"
+    ]
+  }
+}

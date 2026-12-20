@@ -1,0 +1,16 @@
+{
+  "about": "Nothing says what done looks like.",
+  "change": [
+    [
+      "set",
+      "done",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G06"
+    ]
+  }
+}

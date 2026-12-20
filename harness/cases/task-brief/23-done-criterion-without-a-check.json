@@ -1,0 +1,16 @@
+{
+  "about": "A criterion that no check covers.",
+  "change": [
+    [
+      "set",
+      "done.1.checked_by",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G06"
+    ]
+  }
+}

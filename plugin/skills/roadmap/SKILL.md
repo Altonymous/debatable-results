@@ -27,7 +27,8 @@ after, how you will know it happened, what tells you it is a real problem, what 
 how sure you are about when; their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they can
 ask "how am I doing", "show the map" or "resume" at any time. Add one sentence that, if they like to read first, the
 pages at https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach explain how the coach works, how readiness is
-judged and what Shu, Ha and Ri mean (#147). Then ask the first question, last in the reply as rule 1
+judged and what Shu, Ha and Ri mean (#147). Add one sentence on where their roadmap's page will live, and that they
+can name another place at any time ("The page", below). Then ask the first question, last in the reply as rule 1
 says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
 save file in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the
 save file in its knowledge, which they add from the Project's knowledge panel.
@@ -222,6 +223,33 @@ for an item wanted next, or the earliest and latest dates for one wanted now. A 
 answer stays empty with its open question; a part never asked is your gap, not theirs. An item never asked how soon has
 no horizon in the file, and capacity's unit and buffer stay empty until they give them.
 
+## The page
+
+Where the roadmap's page lives is settled at the start (R35, amendment confirmed, #141). In a new session the opening
+guide names the place: the best one this session can reach, a Claude artifact where it can publish one, otherwise a
+file beside the save file. Name or offer only places this session can reach. Record the place in the save file's
+top-level `page`, with the artifact's id once it is first published; it belongs to this roadmap, not to the person, so
+a new roadmap started with `template --from` gets a page of its own. A save file that already names a page keeps it:
+every later session republishes that same page and never makes a new one, so links people shared stay valid. When you
+pick up an existing save file, say in one line when it was last saved, since two sessions on one roadmap at once
+overwrite each other.
+
+The page is the script's, never yours. `render --html` prints the HTML page from the save file, and you publish its
+output unchanged; only where this session cannot publish HTML, publish `render`'s Markdown page instead. Never write
+into a page or fill its template (`assets/roadmap-template.html`, which the script fills) yourself. The draft mark shows
+until the script says the roadmap is ready, then it is gone.
+
+Publish the page when they ask for it, and update it there, without a word, whenever the readiness line changes, a stage
+on the understanding map changes, and at the end of the session. Updating is not telling: show the link only at the
+first publish ("your roadmap lives here"), when a row first reaches ready, such as "Now is ready to share", when they
+ask, and at the end with a one-line summary. Never say the page was published unless it was, in this conversation.
+
+The first time they meet an idea on the map, add one line pointing to
+https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach, where each idea is explained. If a home index,
+`home.index.json`, sits beside the save file, they have a home page listing their documents: link it at the start with
+a one-line welcome back, and at the end add or update this roadmap's entry and refresh the page from the index, by the
+plugin's command for it, publishing its output unchanged.
+
 ## Finishing
 
 When the check passes, or the person wants to stop with gaps open, first ask for any part they were never asked
@@ -230,16 +258,10 @@ one the check warns about, ask who will close it, one question at a time, and re
 question. A gap they will not name anyone for is recorded as an open question with what they did give, and its gate
 keeps failing.
 
-Then ask where the page should go before saving anything (R35): a Markdown file at a path they name, a Claude
-artifact, or shown in the chat. Offer only what this environment has, and say which is missing. With no preference,
-write `roadmap.md` beside the save file. The page is the script's rendered output, unchanged, draft mark included;
-`references/checking.md` says how. Never say the page was saved unless it was written or published in this
-conversation. Keep the save file with the page.
-
-An HTML page, such as an artifact or an `.html` file, is built instead by filling `assets/roadmap-template.html` from
-the save file and the script's figures, as the instructions at its top say; `references/roadmap-file.md` ("The page")
-says which readiness part each chip shows. Put on it only what the save file holds or the script printed: invent
-nothing, and show "—" for what is not known yet. No gate name or number appears on the page.
+Then update the page in the place chosen at the start, and never ask where again ("The page"). Only a save file that
+names no place, such as one saved before the place was settled at the start, gets the question now (R35), offering
+only what this environment has; with no preference, write the page beside the save file. `references/checking.md`
+says how. Keep the save file with the page.
 
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.

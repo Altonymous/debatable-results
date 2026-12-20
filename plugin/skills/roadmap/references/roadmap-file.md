@@ -12,6 +12,7 @@ is not known; the check reports the gap.
 | Field | Holds |
 |---|---|
 | `title` | Name of the roadmap |
+| `page` | Where this roadmap's page lives, `{"where", "id"}`: the place chosen at the start, a path or "artifact", and the artifact's id once it is first published, so every later session republishes the same page. Absent until the place is chosen |
 | `source` | What the roadmap was converted from, such as a file name or "pasted in the chat", in plain text; empty when it was built with the coach |
 | `vision` | What the product is, for whom, and why, in the person's words |
 | `company_goals` | List of `{ "id", "statement", "source" }`: the company goals it serves, as given, and where they come from |

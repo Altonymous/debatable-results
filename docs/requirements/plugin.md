@@ -92,6 +92,17 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
 
 - Status: confirmed (owner, 2026-12-19); the save file replaced the separate JSON file (owner, 2026-12-20). This is
   model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-20, #141), where the page lives: the roadmap coach settles the page's place at
+  the start of the session, with the opening guide (R38), offering only places the session can reach. When the person
+  asks for the page mid-session, the coach publishes it there; the end of the session updates the same place and never
+  asks again (owner: "Yes, confirm"). The shared page is the HTML page, with the Markdown page where a session cannot
+  publish HTML (owner: "Yes, HTML template"). The script fills the page, and the coach publishes its output unchanged
+  and never writes into a page (owner: "Yes", #181). The draft mark shows until the script says the roadmap is ready
+  (owner: "Yes"). The page also updates when the readiness line or a stage changes and at the end, silently: the coach
+  shows the link only at the first publish, when a row first reaches ready, when asked, and at the end with a one-line
+  summary. The save file records the page, so every later session republishes the same one, and a session that picks
+  up a save file says when it was last saved. A home page beside the save files is linked at the start and refreshed
+  at the end.
 
 ## R36
 
@@ -140,6 +151,10 @@ you are about when. Four to six sentences with no list, then the first question.
 person can ask for it again ("how does this work?").
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-20, #141, #147): for the roadmap coach the guide also covers where the
+  roadmap's page will live (R35) and links the learning pages. Proposed, not confirmed: the guide states the place in
+  one sentence, which the person can change at any time, rather than asking, so that its one question stays the first
+  coaching question (rule 1).
 
 ## R39
 

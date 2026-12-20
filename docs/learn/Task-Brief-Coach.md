@@ -38,7 +38,7 @@ rather than accepting it as it stands.
   agent should assume until it is answered. A brief with a blocking question is not ready to hand over.
 - **Someone who accepts it.** A named owner who answers the agent's questions and says when it is done.
 
-## The six ideas
+## The ideas
 
 A good brief rests on six ideas, each something you can carry to the next task you hand over.
 

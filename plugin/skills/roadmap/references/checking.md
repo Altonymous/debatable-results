@@ -15,6 +15,15 @@ prints an empty save file: an empty roadmap with a fresh `progress` section. For
 
 keeps their stages, baseline and scores. The format is in `references/roadmap-file.md`.
 
+For a roadmap the person brings (`SKILL.md`, "Before starting"),
+
+    python3 <skill>/scripts/roadmap_check.py import their-roadmap.md > roadmap.save.json
+
+prints a save file converted from Markdown, text or JSON, such as an older save file. It reads headings and
+`**Label:** value` lines: a section named Now, Next or Later puts its items in that lane, and every other item is an
+Idea. What has no label it knows stays empty, so read the original for the rest. `--source pasted` records pasted text
+as the source; the path is recorded otherwise. A JSON save file keeps its progress; anything else gets a fresh one.
+
 ## Checking
 
     python3 <skill>/scripts/roadmap_check.py check roadmap.save.json

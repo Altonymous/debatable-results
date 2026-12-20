@@ -396,7 +396,7 @@ Grounded in
      line, the fields as columns on the second. Every row uses the same columns, so figures and fields line up down
      the list. A rule in the goal's own colour runs down its left side; a hairline separates one goal from the next. */
   .goals { display: grid; gap: 0; }
-  .goal-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); column-gap: var(--space-7); row-gap: var(--space-3);
+  .goal-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 460px); column-gap: var(--space-7); row-gap: var(--space-3);
                align-items: start; padding: var(--space-4) 0 var(--space-4) var(--space-4); border-left: 4px solid var(--rule, var(--line-strong)); }
   /* A full-width rule between goals closes each one, so its Measure row reads as part of the goal above.
      It is drawn on its own, clear of the colour rule, so the two never meet at a corner. */
@@ -404,12 +404,14 @@ Grounded in
   .goal-item + .goal-item { margin-top: var(--space-6); }
   .goal-item + .goal-item::before { content: ""; position: absolute; left: -4px; right: 0; top: calc(-1 * var(--space-6) / 2);
                                      height: 2px; background: var(--line-strong); }
-  .goal-item > dl.goal { grid-column: 1 / -1; grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column;
-                         grid-auto-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr); gap: 2px var(--space-6);
-                         padding-top: var(--space-3); border-top: 1px solid var(--line); margin-left: calc(var(--label-w) + var(--space-2)); }
+  /* Left: the goal and what it serves. Right: its number, then what is measured, by when and where it is tracked. */
+  .goal-item > .goal-head { grid-column: 1; grid-row: 1 / span 2; }
+  .goal-item > .metric { grid-column: 2; grid-row: 1; }
+  .goal-item > dl.goal { grid-column: 2; grid-row: 2; gap: var(--space-1) var(--space-4); margin-top: var(--space-3); }
   @media (max-width: 900px) {
     .goal-item { grid-template-columns: minmax(0, 1fr); }
-    .goal-item > dl.goal { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: max-content 1fr; grid-auto-columns: auto; gap: 6px var(--space-4); }
+    .goal-item > .goal-head, .goal-item > .metric, .goal-item > dl.goal { grid-column: 1; grid-row: auto; }
+    .goal-item > dl.goal { margin-left: calc(var(--label-w) + var(--space-2)); }
   }
   .goal-item:has(> .goal-head .hue-1) { --rule: var(--goal-1); }
   .goal-item:has(> .goal-head .hue-2) { --rule: var(--goal-2); }
@@ -632,7 +634,7 @@ Grounded in
       <!-- REPEAT roadmap-goal -->
       <div class="goal-item">
         <div class="goal-head"><span class="tag hue-[its order]">[R + its order]</span><div class="goal-text"><p class="goal-statement slot">[`goals[].statement`: the outcome, in the person's words]</p><div class="goal-serves"><span class="label">Serves</span>
-            <!-- Serves: one span.srv for the company goal `goals[].serves` names (the save file holds one id): its C label, then its words. None named: "—". -->
+            <!-- Serves: one span.srv per company goal id in `goals[].serves`, side by side on one line: its C label, then its words. None named: "—". -->
             <!-- REPEAT served-company-goal -->
             <span class="srv"><span class="tag co co-[that goal's order]">[C label]</span><span class="slot">[that company goal's words]</span></span>
             <!-- END served-company-goal -->
@@ -645,7 +647,7 @@ Grounded in
         <dl class="goal">
           <dt>Measure</dt><dd class="slot">[`goals[].metric.name`]</dd>
           <dt>By</dt><dd class="slot">[`goals[].deadline`]</dd>
-          <dt>Read in</dt><dd class="slot">[`goals[].metric.measured_by`]</dd>
+          <dt>Tracked in</dt><dd class="slot">[`goals[].metric.measured_by`]</dd>
         </dl>
       </div>
       <!-- END roadmap-goal -->
@@ -664,7 +666,8 @@ Grounded in
   <!-- GOAL LINE (every card): "Serves", the roadmap goal's label (span.tag, R1…) and the goal's short words.
        This line is the card's Goal link part, so the chips row leaves "Goal link" out. It starts with a gap chip
        "Goal link" exactly when the script fails that part (no goal named, a goal a Now or Next item names that the
-       roadmap does not have, or no `moves_goal`). Fill the rest from `goal`, the id of the roadmap goal it serves:
+       roadmap does not have, or a link with no `moves_goal`). Then one line per link in the item's `goals`
+       (each `{goal, moves_goal}`), from `goal`, the id of a roadmap goal:
        - a recorded roadmap goal: its label and short words (`goals[].statement`);
        - a goal the roadmap does not have: the goal in the person's words and "not on this roadmap yet". A Later
          item may name one and still pass; that gap counts in Direction, not on the card;
@@ -675,7 +678,7 @@ Grounded in
        Answers in time. "Questions owned" is ok when every open question blocking the item has an owner and a due
        date; "Answers in time" when each is due before the work needs it. Capacity counts for the lane, not on a card.
        Fields: Problem, Moves goal, Approach (the solution idea, then its chunks of work at outcome level, never
-       tasks), Success, Read in, Size, Optimistic, Pessimistic, Owner. Ready line: the script's "N of M ready", then
+       tasks), Success, Tracked in, Size, Optimistic, Pessimistic, Owner. Ready line: the script's "N of M ready", then
        " · next question: [the coach's next question, in plain words]" or " · waits for [ids in depends_on]".
        Order cards by depends_on, then by date. -->
   <div class="col now">
@@ -685,13 +688,13 @@ Grounded in
     <div class="card">
       <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
       <div class="serves"><span class="muted">Serves</span>
-        <!-- REPEAT served-roadmap-goal: one line, for the roadmap goal `goal` names (the save file holds one id) -->
+        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
         <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
         <!-- END served-roadmap-goal -->
       </div>
       <dl>
         <dt>Problem</dt><dd class="slot">[`problem`: who has it and what it costs them, one sentence]</dd>
-        <dt>Moves goal</dt><dd class="slot">[`moves_goal`: how solving it moves that goal's measure, one sentence]</dd>
+        <dt>Moves goal</dt><dd class="slot">[`goals[].moves_goal`: how solving it moves that goal's measure, one sentence; one per link, after its label]</dd>
         <dt>Approach</dt><dd><span class="slot">[`solution`: the solution idea, one sentence]</span>
           <ul class="chunks">
             <!-- REPEAT chunk: an outcome a person could check, in the person's words; never a task or an hour count -->
@@ -699,7 +702,7 @@ Grounded in
             <!-- END chunk -->
           </ul></dd>
         <dt>Success</dt><dd class="slot">[`metric.name`: `metric.baseline` → `metric.target` `metric.unit`]</dd>
-        <dt>Read in</dt><dd class="slot">[`metric.measured_by`]</dd>
+        <dt>Tracked in</dt><dd class="slot">[`metric.measured_by`]</dd>
         <dt>Size</dt><dd class="slot">[`size.low`–`size.high` `size.unit`, sized by `size.sized_by`]</dd>
         <!-- Two rows from timeline.earliest and timeline.latest. A hard date replaces both rows with
              "Fixed: `timeline.date` because `timeline.reason`". -->
@@ -735,7 +738,7 @@ Grounded in
     <div class="card">
       <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
       <div class="serves"><span class="muted">Serves</span>
-        <!-- REPEAT served-roadmap-goal: one line, for the roadmap goal `goal` names (the save file holds one id) -->
+        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
         <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
         <!-- END served-roadmap-goal -->
       </div>
@@ -773,7 +776,7 @@ Grounded in
     <div class="card">
       <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
       <div class="serves"><span class="muted">Serves</span>
-        <!-- REPEAT served-roadmap-goal: one line, for the roadmap goal `goal` names (the save file holds one id) -->
+        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
         <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
         <!-- END served-roadmap-goal -->
       </div>

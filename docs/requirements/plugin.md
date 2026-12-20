@@ -61,10 +61,28 @@ file (the JSON) is kept with it, so the session can be resumed.
 
 ## R36
 
-The coach keeps a plain-words map of the ideas the person has shown they understand, kept apart from the document's
-readiness. An idea counts as understood only after two separate checks, at least one of them not prompted by the coach
-just before. The coach shows the map when it changes, when asked, and at the end of the session, so a short session
-still leaves the person with what they learned. Readiness is told in plain words, and the script's full map is shown
-only on request.
+The coach keeps a map of its ideas, apart from the document's readiness. Each idea is at one stage, earned only by the
+check for that stage, never for an answer the coach led them to or a claim that was not checked:
 
-- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- **not yet**: not met, or met without a check passing.
+- **Shu** (follow): explains the idea in their own words and applies it to their own case.
+- **Ha** (adapt): spots where the rule bends in their case, or defends their answer under pushback.
+- **Ri** (own it): uses the idea unprompted later, or catches a mistake the coach did not point out.
+
+The map shows a bar and the stage for each idea, an overall percentage (stages earned out of the maximum), and the idea
+in current focus. The coach shows it when a stage changes, when asked, and at the end of the session. The stages are
+explained in the opening guide (R38); a resumed session whose `understanding.md` does not record that they were
+explained still explains them once before showing the map. A failed check on an idea already earned drops it one
+stage (Ha to Shu, say) and sends it back to questions on that point; passing the right check earns the stage back.
+
+- Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R38
+
+When a person starts a new session, the coach opens with a short guide in plain prose before its first question: how
+it works (one question at a time, it never supplies the person's answers), what they end with (the document, judged
+ready by the bundled script), how their progress is shown (the understanding map, with what Shu, Ha and Ri mean), and
+what they can ask for at any time ("how am I doing", "show the map", "resume"). Four to six sentences with no list,
+then the first question. A resumed session skips it; the person can ask for it again ("how does this work?").
+
+- Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

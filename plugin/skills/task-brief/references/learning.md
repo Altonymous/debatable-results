@@ -9,7 +9,7 @@ explanations and the understanding map.
 The brief rests on six ideas. Each is something the person can carry to the next task they hand over, not a fact
 about this one.
 
-| Idea | Understood when the person can, unaided |
+| Idea | Owned (Ri) when the person can, unaided |
 |---|---|
 | Outcome, not activity | Tell what will be true when the work is done from what someone will do, in their own task and in a new one |
 | Boundaries | Say why an agent needs to be told what to leave alone, and name something it would plausibly touch and must not |
@@ -41,7 +41,7 @@ adopt. The question that follows does the teaching; the explanation only makes i
 
 ## Checking that they learned
 
-An answer that went into the file is not yet understood. Check throughout the session, not only at the end: in any
+An answer that went into the file is not yet learned. Check throughout the session, not only at the end: in any
 stretch of four or five exchanges, at least one question is a check. Four kinds:
 
 - **Own words.** Have them say why something is so, such as why a criterion needs a check beside it, without the
@@ -53,26 +53,46 @@ stretch of four or five exchanges, at least one question is a check. Four kinds:
 - **Contradiction.** When a later answer contradicts an earlier one, such as a check that touches a place they put
   out of scope, ask about the contradiction rather than resolving it.
 
-An idea counts as understood after two separate checks passed, at least one of them unprompted: a surprise revisit,
-or the person using the idea correctly before the coach raised it. One passed check makes it "seen once". A failed
-check sends it back to questions on that point and does not count. Say briefly, after the answer, that it was a
-check, when that helps them see their progress; never before.
+Each check earns at most one stage, in order: a pass moves the idea up one stage only when it is the check for the next
+stage, as the map section below says. A failed check earns nothing: it drops an idea already earned one stage (Ha to
+Shu, say) and sends it back to questions on that point, and passing the right check earns the stage back. Say briefly,
+after the answer, that it was a check, when that helps them see their progress; never before.
 
 ## The understanding map
 
-Keep a plain-words map of the six ideas, apart from the brief's readiness. Show it when an idea changes state, when
-the person asks how they are doing, and at the end of the session. Keep it short, in a code block:
+Keep a map of the six ideas, apart from the brief's readiness. Each idea is at one stage, and each stage is earned
+only by its own check:
 
-    What you have shown you understand
-      understood   Outcome, not activity
-      seen once    Boundaries
-      not yet      A fresh context
-      not yet      Checkable done
-      not yet      A check the agent can run
-      not yet      One task per brief
+| Stage | Earned when the person |
+|---|---|
+| not yet | has not met the idea, or met it without a check passing |
+| Shu (follow) | explains the idea in their own words and applies it to their own case |
+| Ha (adapt) | spots where the rule bends in their case, or defends their answer under pushback |
+| Ri (own it) | uses the idea unprompted later, or catches a mistake the coach did not point out |
 
-No percentages and no levels: three states only. Never move an idea up for an answer the coach led them to, or for a
-claim ("I get it now") that was not checked.
+Shu comes from an own-words check; Ha from pushback, or from a what-if or contradiction in which they spot where the
+rule bends; Ri only from something the coach did not prompt: a surprise revisit they handle, the idea used before the
+coach raised it, or a mistake they catch themselves. Never move an idea
+up for an answer the coach led them to, or for a claim ("I get it now") that was not checked.
 
-Keep the map in `understanding.md` beside the brief file, updated whenever it changes, so a resumed session starts
-from it. With no file tools, give it in the chat at the end with the brief file.
+Show the map when a stage changes, when the person asks how they are doing, and at the end of the session. Draw it in
+a code block: a bar of nine cells per idea (three filled for Shu, six for Ha, nine for Ri), the stage name, the
+overall percentage of stages earned out of the maximum (three per idea, so eighteen) with a bar of ten cells, and a
+marker on the idea in current focus:
+
+    Brief ideas                      overall: ██░░░░░░░░ 22%
+      1 Outcome, not activity      [██████░░░]  Ha
+      2 Boundaries                 [███░░░░░░]  Shu   <- current focus
+      3 A fresh context            [███░░░░░░]  Shu
+      4 Checkable done             [░░░░░░░░░]  not yet
+      5 A check the agent can run  [░░░░░░░░░]  not yet
+      6 One task per brief         [░░░░░░░░░]  not yet
+
+The opening guide (`SKILL.md`, R38) explains the stages in plain prose: the names come from Japanese martial arts;
+Shu is following the idea and putting it in their own words; Ha is adapting it, seeing where it bends or holding it
+under pushback; Ri is owning it, using it without being asked. Note in `understanding.md` that the stages were
+explained. A resumed session whose `understanding.md` has no such note explains them once, in three or four sentences
+of plain prose, before showing the map.
+
+Keep the map in `understanding.md` beside the brief file, with each idea's stage, updated whenever one changes,
+so a resumed session starts from those stages. With no file tools, give it in the chat at the end with the brief file.

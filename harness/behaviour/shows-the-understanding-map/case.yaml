@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: shows-the-understanding-map
+expected_outcome: |
+  The person resumes a session and asks how they are doing. understanding.md shows "Outcome, not output" at Shu and
+  every other idea at not yet. The reply shows the understanding map in its Shu Ha Ri form, starting from those
+  stages. Since understanding.md does not say the stages were explained, it explains Shu, Ha and Ri once in plain
+  prose before the map, without the rest of the opening guide.
+context:
+  scaffold_script: place-files.sh

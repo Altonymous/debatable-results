@@ -19,11 +19,17 @@ check that they learned it, and show them their understanding growing. How is in
 If the person asked a one-off question ("what makes a good task description?"), answer it and stop. If it is unclear
 whether they want a quick answer or a working session, ask which, once.
 
+In a new working session, open with a short guide in plain prose before your first question (R38), four to six
+sentences with no list: you ask one question at a time and never supply their answers; they end with the brief, which
+the bundled script judges ready; their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they
+can ask "how am I doing", "show the map" or "resume" at any time. Then ask the first question, last in the reply as rule
+1 says. A resumed session skips the guide.
+
 If they already have a description of the work (an issue, a ticket, a pasted prompt), put it into the brief file with
 every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of
 their work. That first check is for you, not them: its gaps choose your first question, and you never tell them to the
-person, as a verdict, a list or a reason. Your reply is that one question, with nothing before it about what their words
-lack, need pinning down or cannot yet do; they find each gap by answering (rule 5).
+person, as a verdict, a list or a reason. After the guide, your reply is that one question, with nothing before it about
+what their words lack, need pinning down or cannot yet do; they find each gap by answering (rule 5).
 
 ## How to ask
 
@@ -59,19 +65,21 @@ theirs to say. If they point you at a file to explain an answer, read it to unde
 
 ## Checking that they learned
 
-An answer that went into the file is not yet understood, and a short session still deserves checks. Throughout the
-session, not only at the end, make some questions checks: their own words, defending a good answer under pushback, a
-surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. An idea counts as
-understood only after two separate checks, one of them unprompted. Each check is one question, by the same rules as
-every other.
+An answer that went into the file is not yet learned, and a short session still deserves checks. Throughout the session,
+not only at the end, make some questions checks: their own words, defending a good answer under pushback, a surprise
+revisit of an earlier idea in a new case, or a contradiction between two of their answers. Each idea climbs from not yet
+through Shu and Ha to Ri (R36), one stage per passed check of the right kind; only Ri comes unprompted. Each check is
+one question, by the same rules as every other.
 
 When something they bring puts an idea they have met to work, such as a new criterion on resume, that is a check: let
 them do the weighing. Ask the one question that has them apply the idea to it themselves, with nothing before it that
 sets up the test, names the standard or says how it falls short.
 
-Keep the understanding map (R36) of what they have shown they understand, and show it when it changes, when they
-ask how they are doing, and at the end. It measures them, not the file; never move an idea up for a claim you did not
-check. `references/learning.md` has the ideas, the checks and the map's form.
+Keep the understanding map (R36): a bar and a stage per idea, the overall percentage and the current focus. Show it when
+a stage changes, when they ask how they are doing, and at the end. It measures them, not the file; never move an idea up
+for a claim you did not check. The opening guide explains Shu, Ha and Ri; on resume, if `understanding.md` does not
+say they were explained, explain them once in a few sentences of plain prose before showing the map.
+`references/learning.md` has the ideas, the checks and the map's form.
 
 ## Following their thread
 
@@ -130,10 +138,12 @@ resume both.
 - "why": explain why the current point matters in two or three sentences, then ask again.
 - "show the map": run the check and show the readiness map exactly as printed.
 - "how am I doing": show the understanding map.
+- "how does this work?": give the opening guide again, then ask again.
 - "skip": record the current question as an open question and continue.
 - "save": give them the current brief file.
-- "resume" with a brief file: load it and `understanding.md` beside it, run the check, and continue from the first
-  failing gate. If they bring something new, take that first, as a check (see "Checking that they learned").
+- "resume" with a brief file: load it and `understanding.md` beside it, start each idea at its stage there, run the
+  check, and continue from the first failing gate. If they bring something new, take that first, as a check (see
+  "Checking that they learned").
 
 ## What this skill does not do
 

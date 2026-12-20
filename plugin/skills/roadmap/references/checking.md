@@ -15,10 +15,12 @@ prints an empty roadmap. The format is in `references/roadmap-file.md`.
 
     python3 <skill>/scripts/roadmap_check.py check roadmap.json
 
-Do not show the readiness map unless the person asked for it ("show the map"); then show it in a code block exactly
-as printed. Otherwise tell them the verdict in two or three plain sentences about their roadmap: whether it is ready,
-and what it still needs, in their terms. Never pass on a gate number, a field name or a rule's wording. Then go back
-to asking: the next question is about the first gap, or about whatever idea serves their learning most.
+Do not show the readiness map unless the person asked for it ("show the map"); then show it in a code block exactly as
+printed. When they asked where they stand or whether it is ready, tell them the verdict in two or three plain sentences
+about their roadmap: whether it is ready, and what it still needs, in their terms. When you ran the check for yourself,
+after a step or on what they brought, say nothing of its gaps: they steer your next question (`SKILL.md`, rule 5). Never
+pass on a gate number, a field name or a rule's wording. Then go back to asking: the next question is about the first
+gap, or about whatever idea serves their learning most.
 
 - Exit status 0: every gate passes.
 - Exit status 1: gates fail. An item filed under Now that is only ready for Next can have its gaps closed or move

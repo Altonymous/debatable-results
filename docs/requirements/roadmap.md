@@ -81,8 +81,12 @@ The roadmap has one measurable goal: a metric with a baseline, a different targe
     invented.
   - Roadmap goals: one or more, each with a measure, a baseline, a different target, where it is read and a deadline,
     and each naming the company goal it serves.
-- Amendment, proposed (2026-12-20), several company goals: a roadmap goal may name one or more company goals it
-  serves, and every one it names is a recorded company goal. A file with a single company goal still reads as one.
+- Amendment, confirmed (owner, 2026-12-20), several company goals: asked "Should an item be able to serve several
+  roadmap goals, and a roadmap goal several company goals, as a confirmed rule?", the owner answered "I believe that
+  to be true.. does the industry disagree?"; asked then "Confirm the rule: several links allowed, each with its own
+  'how it moves this goal', and a link without one fails?", the owner answered "Yes, confirm". A roadmap goal may
+  name one or more company goals it serves, as a list of ids, and every one it names is a recorded company goal; the
+  "how" belongs to an item's goal links only (R5). A file with a single company goal still reads as one.
   - Timeframe: the period the roadmap covers; the goals' deadlines cover it.
   - Owner and audience: the audience sets how much detail it needs.
   - Hard constraints: capacity, fixed dates, budget; known facts, not estimates.

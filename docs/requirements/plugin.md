@@ -70,9 +70,19 @@ check for that stage, never for an answer the coach led them to or a claim that 
 - **Ri** (own it): uses the idea unprompted later, or catches a mistake the coach did not point out.
 
 The map shows a bar and the stage for each idea, an overall percentage (stages earned out of the maximum), and the idea
-in current focus. The coach shows it when a stage changes, when asked, and at the end of the session. The first time
-it shows the map to a person, it explains in a few plain sentences what Shu, Ha and Ri mean, then goes back to a
-question; a resumed session whose map was already explained does not repeat it. A failed check earns nothing and
-never lowers a stage already earned.
+in current focus. The coach shows it when a stage changes, when asked, and at the end of the session. The stages are
+explained in the opening guide (R38); a resumed session whose `understanding.md` does not record that they were
+explained still explains them once before showing the map. A failed check earns nothing and never lowers a stage
+already earned.
+
+- Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R38
+
+When a person starts a new session, the coach opens with a short guide in plain prose before its first question: how
+it works (one question at a time, it never supplies the person's answers), what they end with (the document, judged
+ready by the bundled script), how their progress is shown (the understanding map, with what Shu, Ha and Ri mean), and
+what they can ask for at any time ("how am I doing", "show the map", "resume"). Four to six sentences with no list,
+then the first question. A resumed session skips it; the person can ask for it again ("how does this work?").
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

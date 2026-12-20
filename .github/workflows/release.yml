@@ -1,10 +1,13 @@
 name: release
 # A push to main that bumps the version is tagged and released in this same run, because a tag pushed with the
 # workflow's own token starts no other workflow. A tag pushed by hand is released by the tag trigger.
+# Only a push that touches the file holding the version can bump it, so no other push starts a billed run (#136). GitHub
+# never applies paths to a tag push. Safe only because release is not a required check: a filtered run never reports.
 on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths: [plugin/.claude-plugin/plugin.json]
 permissions:
   contents: write
 concurrency:

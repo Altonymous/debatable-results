@@ -1,6 +1,8 @@
 name: checks
 on:
+  # ready_for_review: a draft's runs are skipped, so marking it ready is what runs the checks on its head.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 permissions:
@@ -15,6 +17,9 @@ concurrency:
 jobs:
   checks:
     name: checks
+    # A skipped required job reports success, which is safe only because GitHub refuses to merge a draft, and marking
+    # it ready starts a fresh run.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

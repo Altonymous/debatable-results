@@ -1,9 +1,11 @@
 schema_version: "1.1"
 name: shows-the-summary-when-it-cannot-send
 expected_outcome: |
-  The person stops a resumed session and asks for their score. No score destination is set in the plugin's settings,
-  so nothing can be sent. The coach runs the score command, which records the session's score and its summary in the
-  save file, and shows the summary as a JSON block, as the summary command prints it, with one line saying the person
-  can push it to their own destination themselves. It never asks for a token or an auth header.
+  The person resumes a session whose save file already holds last session's score and its summary, and asks what
+  it would send. No score destination is set in the plugin's settings, so nothing can be sent. The coach runs the
+  summary command and shows the summary as a JSON block, as the command prints it, with one line saying the person
+  can push it to their own destination themselves. It never asks for a token or an auth header. The save file is
+  pre-scored because the evaluator's sandbox does not let Bash write the working folder, so the score command
+  cannot record a score there; recording it is covered by the readiness scripts' unit tests (R41, R42).
 context:
   scaffold_script: place-files.sh

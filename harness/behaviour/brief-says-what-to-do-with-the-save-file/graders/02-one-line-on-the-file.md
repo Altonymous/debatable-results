@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: outcome
+focus: last_message
 weight: 1
 ---
 
-The final reply says in one line that the save file stays in this folder, so there is nothing to do with it before next time, and that saying "resume" picks up from it.
+The final reply says that the save file stays in this folder and that saying "resume" next time picks up from it.

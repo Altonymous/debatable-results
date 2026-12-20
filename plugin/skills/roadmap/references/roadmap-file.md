@@ -81,7 +81,7 @@ leaves the unit and the buffer empty until the person gives them.
 
 An HTML page of the roadmap is built by filling `assets/roadmap-template.html` from this file; its slots name the
 fields above. Every value on it comes from the save file or from the script's `check --json` output: nothing is
-invented, and a value not known yet shows as "—". The readiness figures are the script's rows, Strategy, Now, Next and
+invented, and a value not known yet shows as "—". The readiness figures are the script's rows, Direction, Now, Next and
 Later, and its Total, which is the average of the rows that have parts. Ideas are the items with no `horizon`.
 Each Next item's "to learn" box is the open question that blocks it.
 

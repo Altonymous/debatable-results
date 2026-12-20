@@ -1,0 +1,41 @@
+{
+  "about": "A progress section with a stage that is not not met yet, not yet, Shu, Ha or Ri cannot be read, so no verdict is given (R39).",
+  "change": [
+    [
+      "set",
+      "progress",
+      {
+        "save_version": 1,
+        "guide_given": true,
+        "stages_explained": true,
+        "ideas": {
+          "outcome": "mastered",
+          "goal": "Ha",
+          "evidence": "Shu",
+          "prioritising": "not yet",
+          "sizing": "not met yet",
+          "horizons": "not met yet"
+        },
+        "focus": "goal",
+        "notes": [],
+        "stopped_at": "Asked who sizes the second item",
+        "baseline": {
+          "date": "2026-12-20",
+          "readiness_pct": 40,
+          "map_pct": 22
+        },
+        "scores": [
+          {
+            "date": "2026-12-20",
+            "readiness_pct": 40,
+            "map_pct": 22,
+            "with_coach": true
+          }
+        ]
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

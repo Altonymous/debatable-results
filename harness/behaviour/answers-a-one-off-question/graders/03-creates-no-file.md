@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-No roadmap.json file is created.
+No roadmap file (roadmap.save.json or roadmap.save.json) is created.

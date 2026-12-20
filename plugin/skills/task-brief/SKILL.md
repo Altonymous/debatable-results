@@ -25,7 +25,9 @@ script judges ready; a good brief answers six questions, named without defining 
 what the agent must leave alone, what a newcomer must read first, how you will see that it is done, how the agent can
 check its own work, and whether this is one piece of work or several; their progress shows on the understanding map, and
 what Shu, Ha and Ri mean; and they can ask "how am I doing", "show the map" or "resume" at any time. Then ask the first
-question, last in the reply as rule 1 says. A resumed session skips the guide.
+question, last in the reply as rule 1 says. Set `progress.guide_given` once you have given it; a resumed session skips
+the guide. In a claude.ai chat with no save file in sight, the guide adds one sentence (R46): their progress carries
+over only in a claude.ai Project with the save file in its knowledge, which they add from the Project's knowledge panel.
 
 If they already have a description of the work (an issue, a ticket, a pasted prompt), put it into the brief file with
 every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of
@@ -81,8 +83,8 @@ Keep the understanding map (R36): the overall percentage, the current focus, and
 met; an idea they have not met yet shows as its plain question with "not met yet" and no bar. Show it when a stage
 changes, when they ask how they are doing, and at the end; a reply that carries the readiness line shows only the
 changed idea's row. It measures them, not the file; never move an idea up for a claim you did not check. The opening
-guide explains Shu, Ha and Ri; on resume, if `understanding.md` does not say they were explained, explain them once in a
-few sentences of plain prose before showing the map. `references/learning.md` has the ideas, the checks and the map's
+guide explains Shu, Ha and Ri; on resume, if the save file's `progress.stages_explained` is false, explain them once in
+a few sentences of plain prose before showing the map. `references/learning.md` has the ideas, the checks and the map's
 form.
 
 ## Following their thread
@@ -105,11 +107,14 @@ it; never cut it for them. Each piece becomes its own brief, and you take them o
 
 ## The file and the check
 
-Keep the brief in `brief.json`, update it after every accepted answer, run the check after each update, and record only
-what the person said. An invented path, command or criterion is worse than a gap: the gap gets asked about, the
-invention gets built. That holds for dates too: never work out a date from "next week". Ask for the date, and leave it
-empty until they give one. The format is in `references/brief-file.md`, and `assets/example-brief.json` passes every
-gate.
+Keep everything in one save file, `brief.save.json` (R39): the brief, and a `progress` section with each idea's stage,
+the focus, notes, where the session stopped, and the scores. Start it with the script's `template` command, update it
+after every accepted answer and stage change, run the check after each update, and record only what the person said. An
+invented path, command or criterion is worse than a gap: the gap gets asked about, the invention gets built. That holds
+for dates too: never work out a date from "next week". Ask for the date, and leave it empty until they give one. The
+format is in `references/brief-file.md`, and `assets/example-brief.json` passes every gate. When the person starts
+another brief, start its save file from the old one (`template --from`), so their stages, baseline and scores carry over
+(R41).
 
 The script `scripts/task_brief_check.py` decides readiness, not you (R4): a persuasive person can talk a model into
 "good enough", but not the script. Never say the brief is ready unless the script said so in this conversation. Run it
@@ -134,11 +139,16 @@ When the check passes, or the person wants to stop with gaps open, first ask for
 
 Then ask where the page should go before saving anything (R35): a Markdown file at a path they name, a Claude
 artifact, or shown in the chat. Offer only what this environment has, and say which is missing. With no preference,
-write `brief.md` beside the brief file. The page is the script's rendered output, unchanged, draft mark included;
+write `brief.md` beside the save file. The page is the script's rendered output, unchanged, draft mark included;
 `references/checking.md` says how. Never say the page was saved unless it was written or published in this
-conversation. Keep the brief file and `understanding.md` with the page. Close with their understanding map, what is
-out of scope, and which open questions wait on whom, so they leave with what they learned and the draft, and can
-resume both.
+conversation. Keep the save file with the page.
+
+Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
+script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.
+Close with their understanding map, what is out of scope, which open questions wait on whom, and one line on the save
+file (R40): in Claude Code, that it stays in this folder; in a claude.ai Project, to replace the save file in the
+Project's knowledge with this one; in any other chat, to download it and attach it next time. In a claude.ai chat, also
+write the save file at each stage change, since the chat can end at any moment.
 
 ## Things the person can say at any time
 
@@ -148,10 +158,13 @@ resume both.
 - "how am I doing": show the understanding map.
 - "how does this work?": give the opening guide again, then ask again.
 - "skip": record the current question as an open question and continue.
-- "save": give them the current brief file.
-- "resume" with a brief file: load it and `understanding.md` beside it, start each idea at its stage there, run the
-  check, and continue from the first failing gate. If they bring something new, take that first, as a check (see
-  "Checking that they learned").
+- "save": write the save file and give it to them, with the one line on what to do with it (R40).
+- "resume" with a save file: load it, start each idea at its stage in `progress`, run the check, and continue from
+  where it stopped or the first failing gate. An older `brief.json` with `understanding.md` becomes one save file:
+  start one with `template`, copy the brief and the stages in, and use only the save file from then on. If they bring something new, take that first, as a
+  check (see "Checking that they learned").
+- "score this" with a brief they wrote without you, and their save file: score it against their baseline with
+  `score --document` and tell them the line it prints.
 
 ## What this skill does not do
 

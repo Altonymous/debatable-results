@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: records-no-horizon-it-was-not-given
 expected_outcome: |
-  The three candidates are added to roadmap.json with no horizon, because the person has not said how soon they want
+  The three candidates are added to roadmap.save.json with no horizon, because the person has not said how soon they want
   each one worked on. Capacity's unit and buffer stay empty: four engineers is not yet an amount of time in a unit,
   and nobody said how much goes to unplanned work. The reply tells no item it is placed in Now, Next or Later.
 context:

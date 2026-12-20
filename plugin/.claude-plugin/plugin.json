@@ -2,7 +2,7 @@
   "name": "debatable-results",
   "displayName": "Debatable Results",
   "description": "Coaches by Socratic interview into documents agents and people can act on, with a script that decides when each is ready. Coaches: product roadmaps and task briefs.",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "author": {
     "name": "Altonymous"
   }

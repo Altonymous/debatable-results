@@ -7,7 +7,8 @@ code means the same roadmap always gets the same verdict, and nobody can talk th
 Usage:
     roadmap_check.py check roadmap.json [--json]
     roadmap_check.py render roadmap.json
-    roadmap_check.py template
+    roadmap_check.py template [--from old.save.json]
+    roadmap_check.py score roadmap.save.json [--document other.json] [--date YYYY-MM-DD]
 
 Exit status: 0 ready to publish, 1 one or more gates fail, 2 the file cannot be read as a roadmap.
 
@@ -35,6 +36,10 @@ OUTPUT_VERBS = ("add", "build", "create", "deliver", "develop", "implement", "la
 
 class NotARoadmap(Exception):
     """The file is not shaped like a roadmap, so no verdict can be given."""
+
+
+# The understanding map's ideas, keyed in the order references/learning.md lists them (R36).
+IDEAS = ("outcome", "goal", "evidence", "prioritising", "sizing", "horizons")
 
 
 def text(value):
@@ -370,6 +375,10 @@ def read_structure(roadmap):
     """Raises NotARoadmap when the file cannot be judged at all."""
     if not isinstance(roadmap, dict):
         raise NotARoadmap("the file must hold one JSON object")
+    try:
+        read_progress(roadmap, IDEAS)
+    except NotASaveFile as error:
+        raise NotARoadmap(str(error)) from error
     items = roadmap.get("items")
     if not isinstance(items, list):
         raise NotARoadmap("'items' must be a list")
@@ -620,6 +629,160 @@ TEMPLATE = {
 }
 
 
+# ---- Save file (R39, R41) ----------------------------------------------------------------------------------------
+# The document plus one top-level "progress" key; the gates never read it. claude.ai copies only a skill's own folder
+# and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
+
+SAVE_VERSION = 1
+STAGES = ("not met yet", "not yet", "Shu", "Ha", "Ri")
+POINTS = {"not met yet": 0, "not yet": 0, "Shu": 1, "Ha": 2, "Ri": 3}
+
+
+class NotASaveFile(ValueError):
+    pass
+
+
+def new_progress(ideas):
+    return {
+        "save_version": SAVE_VERSION,
+        "guide_given": False,
+        "stages_explained": False,
+        "ideas": {idea: "not met yet" for idea in ideas},
+        "focus": "",
+        "notes": [],
+        "stopped_at": "",
+        "baseline": None,
+        "scores": [],
+    }
+
+
+def score_entry(value, where):
+    if not isinstance(value, dict):
+        raise NotASaveFile(f"{where} is not an object")
+    if not isinstance(value.get("date"), str) or not _is_day(value["date"]):
+        raise NotASaveFile(f"{where} needs a date like 2027-01-31")
+    for field in ("readiness_pct", "map_pct"):
+        if not isinstance(value.get(field), int) or isinstance(value.get(field), bool) or not 0 <= value[field] <= 100:
+            raise NotASaveFile(f"{where} needs {field} as a whole number from 0 to 100")
+    return value
+
+
+def _is_day(value):
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def read_progress(document, ideas):
+    """The document's progress, checked; None when it has none (a document saved before R39)."""
+    if "progress" not in document:
+        return None
+    progress = document["progress"]
+    if not isinstance(progress, dict):
+        raise NotASaveFile("progress is not an object")
+    if progress.get("save_version") != SAVE_VERSION:
+        raise NotASaveFile(f"progress.save_version must be {SAVE_VERSION}")
+    for flag in ("guide_given", "stages_explained"):
+        if not isinstance(progress.get(flag), bool):
+            raise NotASaveFile(f"progress.{flag} must be true or false")
+    stages = progress.get("ideas")
+    if not isinstance(stages, dict) or set(stages) != set(ideas):
+        raise NotASaveFile(f"progress.ideas must name exactly these ideas: {', '.join(ideas)}")
+    for idea, stage in stages.items():
+        if stage not in STAGES:
+            raise NotASaveFile(f"progress.ideas.{idea} must be one of: {', '.join(STAGES)}")
+    if progress.get("focus") not in ("", *ideas):
+        raise NotASaveFile("progress.focus must be empty or one of the ideas")
+    if not isinstance(progress.get("notes"), list) or not all(isinstance(note, str) for note in progress["notes"]):
+        raise NotASaveFile("progress.notes must be a list of text")
+    if not isinstance(progress.get("stopped_at"), str):
+        raise NotASaveFile("progress.stopped_at must be text")
+    if progress.get("baseline") is not None:
+        score_entry(progress["baseline"], "progress.baseline")
+    scores = progress.get("scores")
+    if not isinstance(scores, list):
+        raise NotASaveFile("progress.scores must be a list")
+    for place, entry in enumerate(scores, 1):
+        score_entry(entry, f"progress.scores entry {place}")
+        if not isinstance(entry.get("with_coach"), bool):
+            raise NotASaveFile(f"progress.scores entry {place} needs with_coach as true or false")
+    return progress
+
+
+def map_pct(progress, ideas):
+    earned = sum(POINTS[progress["ideas"][idea]] for idea in ideas)
+    return round(100 * earned / (3 * len(ideas)))
+
+
+def record_score(progress, ideas, readiness_pct, day, with_coach):
+    """Adds one score; the first one ever recorded is also the baseline (R41)."""
+    entry = {"date": day, "readiness_pct": readiness_pct, "map_pct": map_pct(progress, ideas), "with_coach": with_coach}
+    progress["scores"].append(entry)
+    if progress["baseline"] is None:
+        progress["baseline"] = {key: entry[key] for key in ("date", "readiness_pct", "map_pct")}
+    return entry
+
+
+def score_line(progress, entry):
+    base = progress["baseline"]
+    return (
+        f"baseline: readiness {base['readiness_pct']}%, understanding {base['map_pct']}% ({base['date']})\n"
+        f"now:      readiness {entry['readiness_pct']}%, understanding {entry['map_pct']}% ({entry['date']}"
+        f"{'' if entry['with_coach'] else ', built without the coach'})"
+    )
+
+
+def carried(template, old_document, ideas):
+    """A new document that keeps the person's progress: their stages, baseline and scores, not the old session's place."""
+    progress = read_progress(old_document, ideas) or new_progress(ideas)
+    fresh = json.loads(json.dumps(template))
+    fresh["progress"] = {**progress, "focus": "", "stopped_at": ""}
+    return fresh
+
+
+def add_commands(commands):
+    starting = commands.choices["template"]
+    starting.add_argument("--from", dest="carry_from", metavar="SAVE_FILE", help="keep the person's progress from this save file")
+    scoring = commands.add_parser("score", help="record this session's score in the save file; the first is the baseline")
+    scoring.add_argument("file")
+    scoring.add_argument("--document", help="score this document, built without the coach, against the save file's baseline")
+    scoring.add_argument("--date", help="the session's date, YYYY-MM-DD; today when left out")
+
+
+def template_with_progress(template, ideas, carry_from, load):
+    if carry_from:
+        return carried(template, load(carry_from), ideas)
+    return {**json.loads(json.dumps(template)), "progress": new_progress(ideas)}
+
+
+def score_command(args, ideas, load, check):
+    """Runs the score command. Returns the exit status: 0 recorded, 2 a file could not be read or written."""
+    saved = load(args.file)
+    progress = read_progress(saved, ideas)
+    if progress is None:
+        raise NotASaveFile(f"{args.file} has no progress section; start one with the template command")
+    day = args.date or date.today().isoformat()
+    if not _is_day(day):
+        raise NotASaveFile("--date needs a date like 2027-01-31")
+    scored = load(args.document) if args.document else saved
+    result = check(scored)
+    readiness = round(100 * result["score"]["passed"] / result["score"]["total"])
+    entry = record_score(progress, ideas, readiness, day, with_coach=not args.document)
+    try:
+        with open(args.file, "w", encoding="utf-8") as handle:
+            json.dump(saved, handle, indent=2)
+            handle.write("\n")
+    except OSError as error:
+        raise NotASaveFile(f"cannot write {args.file}: {error.strerror}") from error
+    print(score_line(progress, entry))
+    return 0
+
+
+# ---- End of save file ---------------------------------------------------------------------------------------------
+
+
 def load(path):
     try:
         with open(path, encoding="utf-8") as handle:
@@ -638,17 +801,20 @@ def main(argv=None):
     checking.add_argument("--json", action="store_true", help="print the result as JSON")
     commands.add_parser("render", help="print the roadmap as a Markdown page").add_argument("file")
     commands.add_parser("template", help="print an empty roadmap file")
+    add_commands(commands)
     args = parser.parse_args(argv)
-    if args.command == "template":
-        print(json.dumps(TEMPLATE, indent=2))
-        return 0
     try:
+        if args.command == "template":
+            print(json.dumps(template_with_progress(TEMPLATE, IDEAS, args.carry_from, load), indent=2))
+            return 0
+        if args.command == "score":
+            return score_command(args, IDEAS, load, check)
         roadmap = load(args.file)
         if args.command == "render":
             sys.stdout.write(render(roadmap))
             return 0
         result = check(roadmap)
-    except NotARoadmap as error:
+    except (NotARoadmap, NotASaveFile) as error:
         print(f"roadmap_check: {error}", file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2) if args.json else report(result))

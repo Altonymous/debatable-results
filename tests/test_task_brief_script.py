@@ -100,7 +100,7 @@ def test_the_exit_status_is_the_verdict(ready_brief, tmp_path):
 
 def test_the_template_is_a_brief_that_fails_its_gates(tmp_path):
     status, out, _err = run(sys.executable, TASK_BRIEF_SCRIPT, "template")
-    assert status == 0 and json.loads(out) == tb.TEMPLATE
+    assert status == 0 and {key: value for key, value in json.loads(out).items() if key != "progress"} == tb.TEMPLATE
     path = tmp_path / "brief.json"
     path.write_text(out, encoding="utf-8")
     status, out, _err = run(sys.executable, TASK_BRIEF_SCRIPT, "check", path, "--json")

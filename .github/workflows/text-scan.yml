@@ -1,9 +1,6 @@
 name: text-scan
+# Issue events and conversation comments are scanned by issue-check, in the one job it runs for them (#136).
 on:
-  issues:
-    types: [opened, edited]
-  issue_comment:
-    types: [created, edited]
   # Not reopened: a reopen writes no text, and the daily sweep rescans everything against a changed list (#136).
   pull_request:
     types: [opened, edited]
@@ -19,8 +16,12 @@ permissions:
   issues: write
   pull-requests: write
 # Never cancel-in-progress: each event wrote different text, and a cancelled run would leave that text unscanned.
+# GitHub keeps one waiting run per group, so each review and review comment has its own group and a burst can drop only
+# a superseded title or description (#145).
 concurrency:
-  group: text-scan-${{ github.event.issue.number || github.event.pull_request.number || 'sweep' }}
+  group: >-
+    text-scan-${{ github.event.pull_request.number || 'sweep' }}-${{
+    github.event.comment.id || github.event.review.id || 'text' }}
 jobs:
   text-scan:
     name: text-scan
@@ -37,10 +38,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
-          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          NUMBER: ${{ github.event.pull_request.number }}
         run: |
           status=0
-          jq -r '[.issue.title, .issue.body, .pull_request.title, .pull_request.body, .comment.body, .review.body]
+          jq -r '[.pull_request.title, .pull_request.body, .comment.body, .review.body]
                  | map(select(. != null)) | join("\n")' "$GITHUB_EVENT_PATH" | scripts/private-scan --stdin || status=$?
           if [ "$status" -eq 1 ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels" -f "labels[]=private-term" > /dev/null

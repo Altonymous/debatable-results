@@ -827,6 +827,7 @@ def test_ci_labels_an_open_issue_without_a_milestone_and_clears_it_once_one_is_s
             ],
         ),
         ("pr-meta.yml", "pr-meta", ["scripts/pr-label", "scripts/pr-body --strip", 'scripts/pr-body "', "scripts/version-check"]),
+        ("issue-check.yml", "issue-check", ["scripts/private-scan --stdin", "scripts/issue-body", "needs-milestone"]),
     ],
 )
 def test_ci_runs_each_check_as_a_step_that_still_runs_and_fails_after_another_failed(workflow, job, commands):
@@ -836,3 +837,41 @@ def test_ci_runs_each_check_as_a_step_that_still_runs_and_fails_after_another_fa
     assert checks and all("if: ${{ !cancelled() && steps." in step for step in checks)
     for command in commands:
         assert any(command in step for step in checks), command
+
+
+def workflow_text(name):
+    return (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+
+
+def test_an_issue_event_or_comment_starts_one_job_that_scans_its_text_and_checks_the_issue():
+    issue_check, text_scan = workflow_text("issue-check.yml"), workflow_text("text-scan.yml")
+    assert "  issue_comment:\n    types: [created, edited]\n" in issue_check
+    triggers = text_scan.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+    assert re.findall(r"(?m)^  (\w+):", triggers) == [
+        "pull_request",
+        "pull_request_review",
+        "pull_request_review_comment",
+        "schedule",
+        "workflow_dispatch",
+    ]
+    scan = next(step for step in issue_check.split("\n      - ")[1:] if step.startswith("name: scan"))
+    assert "github.event_name == 'issue_comment'" in scan and "github.event.action == 'edited'" in scan
+    checks = [step for step in issue_check.split("\n      - ")[1:] if step.startswith("name: label")]
+    assert len(checks) == 2 and all("github.event_name == 'issues'" in step for step in checks)
+
+
+def test_a_text_scan_is_never_cancelled_and_each_comment_or_review_waits_in_its_own_group():
+    for name, keys in (
+        ("issue-check.yml", ["github.event.issue.number", "github.event.comment.id"]),
+        ("text-scan.yml", ["github.event.pull_request.number", "github.event.comment.id", "github.event.review.id"]),
+    ):
+        text = workflow_text(name)
+        assert not re.search(r"(?m)^\s*cancel-in-progress:", text), name
+        group = text.split("\nconcurrency:\n", 1)[1].split("\njobs:", 1)[0]
+        assert all(key in group for key in keys), name
+
+
+def test_release_runs_only_on_a_tag_or_a_push_that_touches_the_file_holding_the_version():
+    manifest = re.search(r'^manifest="([^"]+)"$', (ROOT / "scripts" / "release-tag").read_text(encoding="utf-8"), re.M)
+    assert f"    paths: [{manifest.group(1)}]\n" in workflow_text("release.yml")
+    assert '    tags: ["v*"]\n' in workflow_text("release.yml")

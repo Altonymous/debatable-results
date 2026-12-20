@@ -1,24 +1,51 @@
 name: issue-check
+# One job for every issue event and every conversation comment, so each is billed one minute, not one per check (#136).
+# issue_comment also fires for comments on a pull request's conversation, so their text is scanned here too.
 on:
   issues:
     types: [opened, edited, milestoned, demilestoned]
+  issue_comment:
+    types: [created, edited]
 permissions:
   contents: read
   issues: write
-# Each run reads the issue as its event left it, so the newest event's run makes any older one moot.
+  pull-requests: write
+# Never cancel-in-progress: each event wrote different text, and a cancelled run would leave that text unscanned.
+# Runs of one issue's own events share a group, so the newest one's labels are written last. GitHub keeps one waiting
+# run per group, so a burst drops the middle one; each comment has its own group, so only a superseded issue text can
+# go unscanned that way, never a whole comment (#145).
 concurrency:
-  group: issue-check-${{ github.event.issue.number }}
-  cancel-in-progress: true
+  group: issue-check-${{ github.event.issue.number }}-${{ github.event.comment.id || 'issue' }}
 jobs:
   issue-check:
     name: issue-check
-    # A title-only edit changes neither the body the form check reads nor the milestone, so it is not worth a billed
-    # minute (#136). A skipped job is not billed.
-    if: github.event.action != 'edited' || github.event.changes.body != null
     runs-on: ubuntu-latest
+    # Every check step runs even after another failed, so each still fails under its own name; a failed checkout stops
+    # the rest, since nothing after it would be a verdict.
     steps:
-      - uses: actions/checkout@v4
+      - id: setup
+        uses: actions/checkout@v4
+      # The label says where, never what; the failed run is what notifies the owner.
+      - name: scan the text this event wrote
+        # A milestone change writes no text; the daily sweep in text-scan rescans everything against a changed list.
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' &&
+          (github.event_name == 'issue_comment' || github.event.action == 'opened' || github.event.action == 'edited') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          status=0
+          jq -r '[.issue.title, .issue.body, .comment.body] | map(select(. != null)) | join("\n")' "$GITHUB_EVENT_PATH" |
+            scripts/private-scan --stdin || status=$?
+          if [ "$status" -eq 1 ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels" -f "labels[]=private-term" > /dev/null
+          fi
+          exit "$status"
+      # A title-only edit changes neither the body the form check reads nor the milestone (#136).
       - name: label an issue that follows no form
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'issues' &&
+          (github.event.action != 'edited' || github.event.changes.body != null) }}
         env:
           GH_TOKEN: ${{ github.token }}
           BODY: ${{ github.event.issue.body }}
@@ -30,6 +57,8 @@ jobs:
             gh issue edit "$NUMBER" --add-label needs-template
           fi
       - name: label an open issue that has no milestone
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'issues' &&
+          (github.event.action != 'edited' || github.event.changes.body != null) }}
         env:
           GH_TOKEN: ${{ github.token }}
           MILESTONE: ${{ github.event.issue.milestone.title }}

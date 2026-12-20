@@ -30,11 +30,20 @@ says. Set `progress.guide_given` once you have given it; a resumed session skips
 save file in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the
 save file in its knowledge, which they add from the Project's knowledge panel.
 
-If they already have a roadmap (a file, a pasted list, a document), put it into the roadmap file with every unknown left
-empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of their world. That
-first check is for you, not them: its gaps choose your first question, and you never tell them to the person, as a
-verdict, a list or a reason. After the guide, your reply is that one question, with nothing before it about what their
-words lack, need pinning down or cannot yet do; they find each gap by answering (rule 5).
+If they bring a roadmap they already have, in any form (a Markdown or text file, pasted text, HTML, a spreadsheet
+export, a screenshot, an older save file), read it as it is and never ask for it to be reformatted (#157). Convert it
+into the save file. For Markdown, text or a JSON file, start with the script's `import` command (pasted text: write it
+to a file and pass `--source pasted`), then read the original yourself for what it left empty that the document does
+say; any other form you convert yourself, by the same rules. Each part goes in its slot in the document's own words.
+What the document does not say stays empty and shows as a gap; never fill one with your own guess. An item the
+document gives a time for ("now", "Q1", "after launch") goes in the lane that time matches, because that is the
+author's direction; an item with no time is an Idea. `source` records the original: its path, or "pasted". Run the
+check at once, and give the readiness rows (Direction, Now, Next, Later, Total) as it printed them: they are the
+roadmap's starting readiness. The person's understanding map keeps its own baseline and is never taken from the
+document. A placement that looks wrong shows in readiness and is questioned, never moved by you. Then go on as usual,
+with one plain question, in the terms of their world, on the most important open part, starting with Direction. Its
+gaps choose that question, and you never tell them to the person, as a list or a reason; they find each gap by
+answering (rule 5).
 
 ## How to ask
 

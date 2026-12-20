@@ -4,10 +4,34 @@ The roadmap coach (`plugin/skills/roadmap/SKILL.md` on main at c39afbd) was run 
 playing both sides. The coach asked its questions by its own rules. Every answer came only from what the repository
 records: milestones (`gh api 'repos/<owner>/<repo>/milestones?state=all'`), issues with their comments, `docs/requirements/` and the README,
 read on 2026-12-20. Where the records hold no answer, the answer is "not recorded", the field stays empty, and an open
-question is filed with owner "owner (not recorded)" and no due date (R17). No learning check could be made, since no
-person answered, so every idea on the understanding map stays "not met yet".
+question is filed with owner "owner (not recorded)" and no due date (R17). The coach also ran its learning checks
+(`references/learning.md`), answered the same way: a stage moves only when a check was asked and the record's words
+pass it. A check the records cannot answer earns nothing and drops nothing.
 
-Files: `roadmap.save.json` (the save file), `roadmap.md` (the script's `render` output, unchanged).
+Files: `roadmap.save.json` (the save file), `roadmap.md` (the script's `render` output, unchanged), `roadmap.html`
+(the same page as full-width HTML).
+
+## At the start
+
+The save file started from the script's `template`. Its first check and the baseline score:
+
+```
+ready: ██░░░░░░░░ 25%
+baseline: readiness 25%, understanding 0% (2026-12-20)
+```
+
+An empty roadmap scores 25% because the gates about open questions, dependencies and not-doing pass when there is
+nothing to judge.
+
+```
+Roadmap ideas                        overall: ░░░░░░░░░░ 0%
+  1 What change are you after?                  not met yet
+  2 How will you know it happened?              not met yet
+  3 What tells you it is a real problem?        not met yet
+  4 What do you do first?                       not met yet
+  5 How big is each piece?                      not met yet
+  6 How sure are you about when?                not met yet
+```
 
 ## Opening guide
 
@@ -132,6 +156,38 @@ Filed with each risk's note and no status.
 Score not sent: the plugin's sending hook did not run, and nobody was asked to consent (R44). `progress.sending` stays
 "not asked".
 
+## Learning checks
+
+Asked during the session at the point named, each as one question. "After Q" refers to the tables above.
+
+| Check | After | Idea | Kind | Coach asked | Answer from the records | Source | Result |
+|---|---|---|---|---|---|---|---|
+| L1 | Q2 | Outcome | Own words | In your words, what is the difference between the milestones being done and your goal being reached? | "Milestones track what we build, so … real users trying a coach is not a milestone." The goal is a change in first users' mastery. | #10 (owner, 2026-12-20), #124 | Pass: tells what is built from what users do, in their own case. **Outcome: Shu** |
+| L2 | Q9 | Outcome | What-if | Suppose every Now milestone ships by 3 Jan and no first user's mastery rises. Did this roadmap work? | Not recorded. | none | No answer: no change |
+| L3 | Q9 | Goal | Own words | Why does it matter where the number is read? | Without a way to gather and consolidate the scores, the goal cannot be measured; if Grafana refuses the summaries, the owner's goal cannot be measured. | #124, #128 | Pass: says why a goal needs a place it is read, applied to their own goal. **Goal: Shu** |
+| L4 | Q9 | Goal | Pushback | Each person's save file already keeps their baseline and every score. Isn't that enough? | No: the save file keeps the baseline in the person's own file only, so users' mastery scores never reach the owner. | #124 | Pass: defended under pushback. **Goal: Ha** |
+| L5 | Q78 | Goal | Contradiction | You said the scores must reach you, and that they go only to each person's own destination. Which holds? | Not recorded. | #124, R43 | No answer: no change. Left open in `progress.notes` |
+| L6 | Q14 | Evidence | Own words | What makes the behaviour rounds evidence rather than an opinion? | One run per arm is below the floor of three for a result that means something, so each verdict was one sample; the second round ran each case 3 times. | #10 | Pass: tells weak evidence from stronger, in their own case. **Evidence: Shu** |
+| L7 | Q23 | Evidence | Pushback | Thirteen of nineteen cases pass. Doesn't that show the coach works for a product manager? | No: only the author has dry-run the skills; no product manager has used the roadmap coach, and a fault would go unnoticed until a real user met it. | #10 | Pass: defended; cases are not real use. **Evidence: Ha** |
+| L8 | Q13 | Prioritising | Own words | Why should sending scores come with this release rather than later? | Without a way to gather the scores, the goal cannot be measured, so it must launch with the roadmap coach. | #124 | Pass: judges an item by what it does for the goal. **Prioritising: Shu** |
+| L9 | Q28 | Prioritising | Pushback | The PRD coach is due before the goal's deadline. What does it do for first users' mastery? | Not recorded. | none | No answer: no change |
+| L10 | Q21 | Sizing | Own words | Why should a size come from the people who build it? | Not recorded. | none | No answer: **Sizing: not yet** (met, unchecked) |
+| L11 | Q74 | Horizons | Own words | Why might work further out carry less precision about when? | Not recorded. The Later milestone says nothing starts until earlier steps are done, which is about order, and it carries a date. | #7 | No pass: **Horizons: not yet** (met, unchecked) |
+
+No idea reached Ri: that needs the person to use an idea unprompted during the session, and records cannot.
+
+## At the end
+
+```
+Roadmap ideas                        overall: ███░░░░░░░ 33%
+  1 Outcome, not output            [███░░░░░░]  Shu
+  2 A measurable goal              [██████░░░]  Ha
+  3 Evidence                       [██████░░░]  Ha
+  4 Prioritising against the goal  [███░░░░░░]  Shu
+  5 Sizing with engineering        [░░░░░░░░░]  not yet   <- current focus
+  6 Horizons and confidence        [░░░░░░░░░]  not yet
+```
+
 ## Check
 
 `roadmap_check.py check roadmap.save.json`, exit 1:
@@ -156,8 +212,8 @@ The failing gates and the open questions are in the full output, and in `roadmap
 `roadmap_check.py score roadmap.save.json`:
 
 ```
-baseline: readiness 27%, understanding 0% (2026-12-20)
-now:      readiness 27%, understanding 0% (2026-12-20)
+baseline: readiness 25%, understanding 0% (2026-12-20)
+now:      readiness 27%, understanding 33% (2026-12-20)
 ```
 
 ## Where the records contradict each other

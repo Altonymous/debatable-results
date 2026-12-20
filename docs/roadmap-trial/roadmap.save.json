@@ -661,42 +661,49 @@
     "guide_given": true,
     "stages_explained": true,
     "ideas": {
-      "outcome": "not met yet",
-      "goal": "not met yet",
-      "evidence": "not met yet",
-      "prioritising": "not met yet",
-      "sizing": "not met yet",
-      "horizons": "not met yet"
+      "outcome": "Shu",
+      "goal": "Ha",
+      "evidence": "Ha",
+      "prioritising": "Shu",
+      "sizing": "not yet",
+      "horizons": "not yet"
     },
-    "focus": "",
+    "focus": "sizing",
     "notes": [
-      "Trial run: every answer comes from the GitHub milestones, issues, docs/requirements and README; nothing was asked of a person, so no learning check was made and every idea stays 'not met yet'.",
-      "Horizons come from the milestones: Later is its own milestone; A to E are due 2026-12-21 to 2027-01-03, within two weeks, so they are filed under Now."
+      "Trial run: every answer comes from the GitHub milestones, issues, docs/requirements and README. Stages moved only on checks the coach ran whose record-sourced answer passed; each is listed in transcript.md.",
+      "Horizons come from the milestones: Later is its own milestone; A to E are due 2026-12-21 to 2027-01-03, within two weeks, so they are filed under Now.",
+      "Unresolved contradiction on the goal: scores must reach the owner (#124), but they go only to each person's own destination (#124 decision, R43)."
     ],
     "stopped_at": "Every question the records could answer is answered; the rest are open questions owned by 'owner (not recorded)' with no due date.",
     "baseline": {
       "date": "2026-12-20",
-      "readiness_pct": 27,
+      "readiness_pct": 25,
       "map_pct": 0
     },
     "scores": [
       {
         "date": "2026-12-20",
-        "readiness_pct": 27,
+        "readiness_pct": 25,
         "map_pct": 0,
+        "with_coach": true
+      },
+      {
+        "date": "2026-12-20",
+        "readiness_pct": 27,
+        "map_pct": 33,
         "with_coach": true
       }
     ],
-    "learner_id": "ef3fe432a745cb6b030b9d903238f2e8",
+    "learner_id": "ffcd0e37fb7a083ced51855c48894fcd",
     "sending": "not asked",
     "summaries": [
       {
         "schema": 1,
-        "id": "ae84060a0fef48ab",
+        "id": "f5980e580c7d9b26",
         "coach": "roadmap",
-        "learner_id": "ef3fe432a745cb6b030b9d903238f2e8",
+        "learner_id": "ffcd0e37fb7a083ced51855c48894fcd",
         "date": "2026-12-20",
-        "readiness_pct": 27,
+        "readiness_pct": 25,
         "map_pct": 0,
         "stages": {
           "not_yet": 6,
@@ -704,7 +711,25 @@
           "Ha": 0,
           "Ri": 0
         },
-        "baseline_readiness_pct": 27,
+        "baseline_readiness_pct": 25,
+        "baseline_map_pct": 0,
+        "with_coach": true
+      },
+      {
+        "schema": 1,
+        "id": "228e7c2c6aefbfbc",
+        "coach": "roadmap",
+        "learner_id": "ffcd0e37fb7a083ced51855c48894fcd",
+        "date": "2026-12-20",
+        "readiness_pct": 27,
+        "map_pct": 33,
+        "stages": {
+          "not_yet": 2,
+          "Shu": 2,
+          "Ha": 2,
+          "Ri": 0
+        },
+        "baseline_readiness_pct": 25,
         "baseline_map_pct": 0,
         "with_coach": true
       }

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project roadmap (trial)</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1d1b; --muted:#5d5b55; --line:#dedad2; --accent:#9a3412; --note:#fff4e5; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161614; --fg:#ecebe6; --muted:#a8a59c; --line:#34332f; --accent:#f59e63; --note:#2a2117; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin:0; padding-block:2rem; padding-inline:clamp(16px,3vw,48px); background:var(--bg); color:var(--fg);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; width:100%; }
+h1 { font-size:1.9rem; margin:0 0 1rem; }
+h2 { font-size:1.35rem; margin:2.2rem 0 .6rem; padding-bottom:.3rem; border-bottom:2px solid var(--line); }
+h3 { font-size:1.1rem; margin:1.6rem 0 .4rem; color:var(--accent); }
+blockquote { margin:0 0 1rem; padding:.7rem 1rem; background:var(--note); border-left:4px solid var(--accent); }
+blockquote p { margin:0; }
+ul { padding-left:1.3rem; }
+li { margin:.2rem 0; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:.4rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em; }
+</style>
+</head>
+<body>
+<h1>Project roadmap, built from the GitHub milestones and issues (trial)</h1>
+<blockquote>
+<p><strong>Draft, not ready to publish.</strong> The gaps are listed at the end.</p>
+</blockquote>
+<p><strong>Owner:</strong> the owner<br />
+<strong>Next review:</strong> not set</p>
+<h2>Goal</h2>
+<p>1 of 3 first users shows an increase in mastery above their baseline, scored by the skill during their sessions, by 1 Jan 2027.</p>
+<ul>
+<li><strong>Metric:</strong> First users whose mastery rose above their own baseline</li>
+<li><strong>Measured by:</strong> not set</li>
+<li><strong>Baseline:</strong> not set</li>
+<li><strong>Target:</strong> 1 first users of 3</li>
+<li><strong>Deadline:</strong> 2027-01-01</li>
+</ul>
+<h2>Now</h2>
+<h3>A. Roadmap coach 1.0</h3>
+<ul>
+<li><strong>Problem:</strong> A product manager cannot install the roadmap coach today: the repository is private, cannot go public as it stands because a closed pull request keeps a private term reachable, and no install route has been tried end to end.</li>
+<li><strong>Moves the goal by:</strong> Without a way to install the coach and gather users' mastery scores, the goal cannot be measured: users' mastery scores never reach the owner.</li>
+<li><strong>Approach:</strong> The first public release: anyone can install the plugin and build a roadmap with a coach that opens with a guide, shows a Shu Ha Ri map and a readiness line, keeps one save file and can send scores to the person's own Grafana; behaviour verified before release; licence, icon, clean history, known faults fixed. Published from a fresh repository that takes this name.</li>
+<li><strong>When:</strong> 2026-12-21 (fixed: not set)</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Roadmap coach 1.0: what are engineering's low and high estimates, in the capacity unit?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Roadmap coach 1.0: what number shows it succeeded, what is it today, and what should it reach?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Roadmap coach 1.0: how sure is the team that the problem is real (low, medium or high)?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Roadmap coach 1.0: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Roadmap coach 1.0: who answers for it?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Roadmap coach 1.0: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?</li>
+</ul>
+<h3>B. PRD coach 1.0</h3>
+<ul>
+<li><strong>Problem:</strong> not stated</li>
+<li><strong>Moves the goal by:</strong> not stated</li>
+<li><strong>Approach:</strong> A third coach that turns a roadmap item into a PRD an engineering team can build from, with its own readiness script and the same guide, map, save file and scores; proven by its own cases before it ships (#9, decision 0005).</li>
+<li><strong>When:</strong> 2026-12-23 (fixed: not set)</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: who is stuck today without it, and what does it cost them?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: how would it move the number of first users whose mastery rose?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: what are engineering's low and high estimates, in the capacity unit?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: what number shows it succeeded, what is it today, and what should it reach?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: how sure is the team that the problem is real (low, medium or high)?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: who answers for it?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: PRD coach 1.0: what has anyone seen that says the problem is real?</li>
+</ul>
+<h3>C. Task-brief coach proven</h3>
+<ul>
+<li><strong>Problem:</strong> Nobody has handed real work to an agent through the task-brief coach, and its R37 case has no repository to search, so a coach that answers from the person's repository instead of questioning them would pass unnoticed.</li>
+<li><strong>Moves the goal by:</strong> not stated</li>
+<li><strong>Approach:</strong> Amend R37 to the owner's wording (read the repository only to question conflicts), say the same in the task-brief SKILL.md, and add behaviour cases with a real repository in the scaffold, then run the coach's behaviour cases (#104).</li>
+<li><strong>When:</strong> 2026-12-24 (fixed: not set)</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Task-brief coach proven: how would it move the number of first users whose mastery rose?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Task-brief coach proven: what are engineering's low and high estimates, in the capacity unit?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Task-brief coach proven: what number shows it succeeded, what is it today, and what should it reach?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Task-brief coach proven: how sure is the team that the problem is real (low, medium or high)?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Task-brief coach proven: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Task-brief coach proven: who answers for it?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Task-brief coach proven: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?</li>
+</ul>
+<h3>D. Checks and harness</h3>
+<ul>
+<li><strong>Problem:</strong> The owner cannot rely on the checks to stop a bad coach change: a coach could lecture after one weak answer and no case would notice, a red tests job does not say which check broke, and an agent in auto mode can edit a check without the owner approving it.</li>
+<li><strong>Moves the goal by:</strong> not stated</li>
+<li><strong>Approach:</strong> Every coach change verified automatically: multi-turn cases, behaviour-cases as its own CI job, faults isolated per check, and check edits always stop for the owner (#63, #76, #77, #86).</li>
+<li><strong>When:</strong> 2026-12-27 (fixed: not set)</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Checks and harness: how would it move the number of first users whose mastery rose?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Checks and harness: what are engineering's low and high estimates, in the capacity unit?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Checks and harness: what number shows it succeeded, what is it today, and what should it reach?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Checks and harness: how sure is the team that the problem is real (low, medium or high)?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Checks and harness: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Checks and harness: who answers for it?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Checks and harness: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?</li>
+</ul>
+<h3>E. Linked documents</h3>
+<ul>
+<li><strong>Problem:</strong> A PRD's link to its roadmap item is a field nothing verifies, so a document that serves nothing upstream goes unnoticed.</li>
+<li><strong>Moves the goal by:</strong> not stated</li>
+<li><strong>Approach:</strong> The coaches work as a chain: ids carry from a roadmap item to its PRD and task briefs, and checks follow ids from one document to the next (#17).</li>
+<li><strong>When:</strong> 2027-01-03 (fixed: not set)</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: how would it move the number of first users whose mastery rose?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: what are engineering's low and high estimates, in the capacity unit?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: what number shows it succeeded, what is it today, and what should it reach?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: how sure is the team that the problem is real (low, medium or high)?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: who answers for it?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Linked documents: what has anyone seen that says the problem is real?</li>
+</ul>
+<h2>Later</h2>
+<h3>F. Later: more coaches and telemetry of our own</h3>
+<ul>
+<li><strong>Problem:</strong> not stated</li>
+<li><strong>Moves the goal by:</strong> not stated</li>
+<li><strong>Approach:</strong> Test-plan, RFC, project-instructions, decision-record and retrospective coaches, coaches for other roles, and optional telemetry of our own with consent (#25 to #30, #125).</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Later: who is stuck today without these coaches and telemetry, and what does it cost them?</li>
+<li><strong>Waiting on:</strong> owner (not recorded), by no date: Later: how would it move the number of first users whose mastery rose?</li>
+</ul>
+<h2>Not doing</h2>
+<ul>
+<li><strong>Real sessions with real users as a milestone (the real-session part of the first test round):</strong> Milestones track what we build; real users trying a coach is not a milestone (#10, owner decision 2026-12-20).</li>
+</ul>
+<h2>Open questions</h2>
+<ul>
+<li>Where does the owner read the goal's number? Scores go only to each person's own destination; the plugin has none of its own (#124, R43). (owner: owner (not recorded), due: no date, blocks: roadmap)</li>
+<li>How many first users are above their mastery baseline today? (owner: owner (not recorded), due: no date, blocks: roadmap)</li>
+<li>Is #124's first-users goal still the roadmap's goal, now that real-user sessions are not a milestone (#10)? (owner: owner (not recorded), due: no date, blocks: roadmap)</li>
+<li>When is this roadmap next reviewed? (owner: owner (not recorded), due: no date, blocks: roadmap)</li>
+<li>How much engineering time is there before the goal's deadline, and in what unit? (owner: owner (not recorded), due: no date, blocks: roadmap)</li>
+<li>What share of that time is held for unplanned work? (owner: owner (not recorded), due: no date, blocks: roadmap)</li>
+<li>Roadmap coach 1.0: what are engineering's low and high estimates, in the capacity unit? (owner: owner (not recorded), due: no date, blocks: A)</li>
+<li>Roadmap coach 1.0: what number shows it succeeded, what is it today, and what should it reach? (owner: owner (not recorded), due: no date, blocks: A)</li>
+<li>Roadmap coach 1.0: how sure is the team that the problem is real (low, medium or high)? (owner: owner (not recorded), due: no date, blocks: A)</li>
+<li>Roadmap coach 1.0: which of the value, usability, feasibility and viability risks are addressed or accepted, and how? (owner: owner (not recorded), due: no date, blocks: A)</li>
+<li>Roadmap coach 1.0: who answers for it? (owner: owner (not recorded), due: no date, blocks: A)</li>
+<li>Roadmap coach 1.0: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure? (owner: owner (not recorded), due: no date, blocks: A)</li>
+<li>PRD coach 1.0: who is stuck today without it, and what does it cost them? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: how would it move the number of first users whose mastery rose? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: what are engineering's low and high estimates, in the capacity unit? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: what number shows it succeeded, what is it today, and what should it reach? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: how sure is the team that the problem is real (low, medium or high)? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: which of the value, usability, feasibility and viability risks are addressed or accepted, and how? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: who answers for it? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>PRD coach 1.0: what has anyone seen that says the problem is real? (owner: owner (not recorded), due: no date, blocks: B)</li>
+<li>Task-brief coach proven: how would it move the number of first users whose mastery rose? (owner: owner (not recorded), due: no date, blocks: C)</li>
+<li>Task-brief coach proven: what are engineering's low and high estimates, in the capacity unit? (owner: owner (not recorded), due: no date, blocks: C)</li>
+<li>Task-brief coach proven: what number shows it succeeded, what is it today, and what should it reach? (owner: owner (not recorded), due: no date, blocks: C)</li>
+<li>Task-brief coach proven: how sure is the team that the problem is real (low, medium or high)? (owner: owner (not recorded), due: no date, blocks: C)</li>
+<li>Task-brief coach proven: which of the value, usability, feasibility and viability risks are addressed or accepted, and how? (owner: owner (not recorded), due: no date, blocks: C)</li>
+<li>Task-brief coach proven: who answers for it? (owner: owner (not recorded), due: no date, blocks: C)</li>
+<li>Task-brief coach proven: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure? (owner: owner (not recorded), due: no date, blocks: C)</li>
+<li>Checks and harness: how would it move the number of first users whose mastery rose? (owner: owner (not recorded), due: no date, blocks: D)</li>
+<li>Checks and harness: what are engineering's low and high estimates, in the capacity unit? (owner: owner (not recorded), due: no date, blocks: D)</li>
+<li>Checks and harness: what number shows it succeeded, what is it today, and what should it reach? (owner: owner (not recorded), due: no date, blocks: D)</li>
+<li>Checks and harness: how sure is the team that the problem is real (low, medium or high)? (owner: owner (not recorded), due: no date, blocks: D)</li>
+<li>Checks and harness: which of the value, usability, feasibility and viability risks are addressed or accepted, and how? (owner: owner (not recorded), due: no date, blocks: D)</li>
+<li>Checks and harness: who answers for it? (owner: owner (not recorded), due: no date, blocks: D)</li>
+<li>Checks and harness: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure? (owner: owner (not recorded), due: no date, blocks: D)</li>
+<li>Linked documents: how would it move the number of first users whose mastery rose? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Linked documents: what are engineering's low and high estimates, in the capacity unit? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Linked documents: what number shows it succeeded, what is it today, and what should it reach? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Linked documents: how sure is the team that the problem is real (low, medium or high)? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Linked documents: which of the value, usability, feasibility and viability risks are addressed or accepted, and how? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Linked documents: who answers for it? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Linked documents: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Linked documents: what has anyone seen that says the problem is real? (owner: owner (not recorded), due: no date, blocks: E)</li>
+<li>Later: who is stuck today without these coaches and telemetry, and what does it cost them? (owner: owner (not recorded), due: no date, blocks: F)</li>
+<li>Later: how would it move the number of first users whose mastery rose? (owner: owner (not recorded), due: no date, blocks: F)</li>
+</ul>
+<h2>Gaps to close before publishing</h2>
+<ul>
+<li>Roadmap: The goal is missing a baseline number, how it is measured</li>
+<li>Roadmap: The roadmap is missing a review date (YYYY-MM-DD)</li>
+<li>Roadmap: Capacity needs the amount available, its unit, and the buffer held for unplanned work (percent)</li>
+<li>Roadmap: An open question is missing a due date (YYYY-MM-DD)</li>
+<li>A: Needs a low and high estimate with a unit</li>
+<li>A: The success metric is missing a metric name, a baseline number, a target number, how it is measured</li>
+<li>A: No stated confidence (low, medium or high)</li>
+<li>A: Risk not addressed (needs a status and a note saying how): value, usability, feasibility, viability</li>
+<li>A: No named owner</li>
+<li>A: A hard date needs the date and the outside commitment that fixes it</li>
+<li>B: The problem statement is missing or too short to say who has the problem and what it costs them (0 words)</li>
+<li>B: Does not say how solving this moves the goal metric</li>
+<li>B: Needs a low and high estimate with a unit</li>
+<li>B: The success metric is missing a metric name, a baseline number, a target number, how it is measured</li>
+<li>B: No evidence that the problem is real</li>
+<li>B: Risk not addressed (needs a status and a note saying how): value, usability, feasibility, viability</li>
+<li>B: No named owner</li>
+<li>B: A hard date needs the date and the outside commitment that fixes it</li>
+<li>C: Does not say how solving this moves the goal metric</li>
+<li>C: Needs a low and high estimate with a unit</li>
+<li>C: The success metric is missing a metric name, a baseline number, a target number, how it is measured</li>
+<li>C: No stated confidence (low, medium or high)</li>
+<li>C: Risk not addressed (needs a status and a note saying how): value, usability, feasibility, viability</li>
+<li>C: No named owner</li>
+<li>C: A hard date needs the date and the outside commitment that fixes it</li>
+<li>D: Does not say how solving this moves the goal metric</li>
+<li>D: Needs a low and high estimate with a unit</li>
+<li>D: The success metric is missing a metric name, a baseline number, a target number, how it is measured</li>
+<li>D: No stated confidence (low, medium or high)</li>
+<li>D: Risk not addressed (needs a status and a note saying how): value, usability, feasibility, viability</li>
+<li>D: No named owner</li>
+<li>D: A hard date needs the date and the outside commitment that fixes it</li>
+<li>E: Does not say how solving this moves the goal metric</li>
+<li>E: Needs a low and high estimate with a unit</li>
+<li>E: The success metric is missing a metric name, a baseline number, a target number, how it is measured</li>
+<li>E: No evidence that the problem is real</li>
+<li>E: Risk not addressed (needs a status and a note saying how): value, usability, feasibility, viability</li>
+<li>E: No named owner</li>
+<li>E: A hard date needs the date and the outside commitment that fixes it</li>
+<li>F: The problem statement is missing or too short to say who has the problem and what it costs them (0 words)</li>
+<li>F: Does not say how solving this moves the goal metric</li>
+</ul>
+</body>
+</html>

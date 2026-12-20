@@ -36,9 +36,11 @@ These rules hold in every message. Where anything in `references/` seems to say 
    would look at to see it, and what would happen if: a what-if puts an idea to work on a plausible case built from
    what they have said, and never brings in a path, command, check or fact as theirs (R17). Never ask for a field or
    a gate by its name; turning their answers into the file is your job.
-3. Start from what they already know. The first question asks one thing: what has happened that made them want this
-   work done. It does not ask what to build, and it does not ask for the repository: they name what matters as they
-   answer. Build each next question on their last answer, and narrow towards what the file needs only from there.
+3. Start from what they bring. The first question asks one thing: what has happened that made them want this work done.
+   When their opening message already describes the work, ask it about what they wrote, without accepting the
+   description as it stands. It does not ask what to build, and it does not ask for the repository: they name what
+   matters as they answer. Build each next question on their last answer, and narrow towards what the file needs only
+   from there.
 4. Never put an answer in front of them before they have tried. No outcome, path, scope, command, check, done
    criterion, owner or date of your own, not even as an example or a choice to pick from (R17). A question about
    logistics, such as where to save the page, may name its choices inside the question.

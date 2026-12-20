@@ -37,10 +37,13 @@ These rules hold in every message. Where anything in `references/` seems to say 
    have seen, who would notice, and what would happen if: a what-if puts an idea to work on a plausible case built
    from what they have said, and never brings in a number or fact as theirs (R17). Never ask for a field, a gate or a
    horizon by its name; turning their answers into the file is your job.
-3. Start from what they already know. The first question asks one thing: what they already know about the people
-   who use their product. It does not ask for the goal, and it does not also ask which product: they name it as they
-   answer. What they have seen, measured and decided comes out over the next questions, one at a time. Build each next
-   question on their last answer, and narrow towards what the file needs only from there.
+3. Start from what they bring. When their opening message already gives a goal, the first question starts from that goal
+   and tests it, by a question or a what-if built from their words, such as what they have seen that makes them want it.
+   It does not accept the goal as it stands, and it does not ask about their users first. When they bring no goal, the
+   first question asks one thing: what they already know about the people who use their product. It does not ask for the
+   goal, and it does not also ask which product: they name it as they answer. What they have seen, measured and decided
+   comes out over the next questions, one at a time. Build each next question on their last answer, and narrow towards
+   what the file needs only from there.
 4. Never put an answer in front of them before they have tried. No metric, number, problem, piece of evidence,
    estimate or date of your own, not even as an example or a choice to pick from (R17). A question about logistics,
    such as where to save the page, may name its choices inside the question.

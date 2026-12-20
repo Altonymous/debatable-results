@@ -28,10 +28,6 @@
     {
       "source": "app/auth/sessions_controller.rb",
       "why": "Where a session starts; a link must end in the same place"
-    },
-    {
-      "source": "make test",
-      "why": "Runs the whole suite in under two minutes, so run it often"
     }
   ],
   "checks": [

@@ -108,8 +108,30 @@ that failed.
 ## 5. Make the coaches available to the claude.ai organisation (#11)
 
 An Owner or Primary Owner of a Team or Enterprise organisation, with Skills enabled
-([manage plugins](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)). Upload comes
-first: it does not depend on the repository staying private.
+([manage plugins](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)). The route is
+Sync from GitHub; upload is the fallback.
+
+### Sync from GitHub
+
+1. **Organization settings > Plugins & skills > Marketplaces > Add > Sync from GitHub**. The Claude GitHub App must be
+   installed on the repository.
+2. Fill in the dialog:
+   - **Repository**: this repository. The dialog shows only private and internal repositories; to use a public one,
+     it says to fork it to a private repository first.
+   - **Marketplace name**: the name members see.
+   - **Sync automatically**: on. GitHub then tells claude.ai about every push through a webhook, so every merge to
+     main reaches members without another step.
+   - **Default access**: what members get, such as available to install or installed by default.
+3. The marketplace shows **Synced** with the commit it synced and the time. Check the commit is main's latest:
+
+```bash
+git log -1 --format='%h %cd' origin/main
+```
+
+What happens to the synced marketplace once this repository is public is not tested (#171). If it stops syncing, the
+dialog's own answer is a private fork; the upload below needs no repository at all.
+
+### Upload (fallback)
 
 1. Make the zip. `scripts/plugin-zip` builds it from the committed plugin folder, with the manifest at its root, and
    refuses unless the folder has no uncommitted change and the zip holds exactly the files `scripts/install-unit` says
@@ -124,20 +146,19 @@ scripts/plugin-zip --apply
 ```
 
 2. **Organization settings > Plugins & skills > Marketplaces > Add > Upload a plugin**, and choose `plugin.zip` from
-   the checkout's root (the limit is 200 MB).
-3. Set the plugin to **Available to install** or **Installed by default** for members.
-4. As a member, start a chat in claude.ai and ask for a roadmap: the roadmap coach should load. Ask it to check
-   whether the roadmap is ready, so it runs its readiness script in claude.ai's code-execution sandbox.
-5. Nothing is sent from chat. A member who wants a score in their Grafana downloads the save file and pushes its
+   the checkout's root (the limit is 200 MB). An uploaded plugin does not update itself: repeat this after each
+   release.
+
+### Check it as a member
+
+1. Start a chat in claude.ai and ask for a roadmap: the roadmap coach should load. Ask it to check whether the roadmap
+   is ready, so it runs its readiness script in claude.ai's code-execution sandbox.
+2. Nothing is sent from chat. A member who wants a score in their Grafana downloads the save file and pushes its
    latest summary from a checkout of this repository:
 
 ```bash
 scripts/grafana-smoke --apply --save <downloaded>.save.json
 ```
-
-The other route, **Add > Sync from GitHub** with this repository's `owner/repo`, needs the Claude GitHub App on the
-repository, and that page says the repository must be private or internal (#171). Try it once while the repository is
-private and once after it is public.
 
 ## 6. Resume from a claude.ai Project's knowledge (#129, by hand)
 
@@ -176,8 +197,10 @@ On **#138**: the route (Claude Code), the destination (Grafana Cloud OTLP gatewa
 anything that failed, with the `scripts/grafana-smoke --look` output.
 
 On **#11**:
-- the upload route: whether the upload was accepted, whether a member's chat loaded the roadmap coach, and whether
-  its readiness script ran in the sandbox (or the error it showed);
+- the route used (Sync from GitHub, or upload), the commit and time the marketplace shows, and the default access
+  chosen;
+- whether a member's chat loaded the roadmap coach, and whether its readiness script ran in the sandbox (or the error
+  it showed);
 - adding the marketplace by the repository's address in Claude Code (`scripts/plugin-setup --apply`): whether the
   plugin installed and a session loaded the coach;
 - the Claude Code version (`claude --version`) and the date.
@@ -186,5 +209,6 @@ On **#129**: pass or fail, and for a fail the coach's exact words or the script'
 knowledge had other files in it; and whether the coach said where it found the file. Then R46 is marked verified, or
 changed to "attach the save file each time" by a pull request.
 
-On **#171**: whether Sync from GitHub worked while the repository was private, and again after it is public, and
-which route `docs/org-install.md` should then name first.
+On **#171**: that Sync from GitHub worked while the repository was private (commit and time), and, after the
+repository is public, whether the marketplace still syncs a new merge. If it does not, whether a private fork or the
+upload replaces it, and the change to `docs/org-install.md` that says so.

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Installs the plugin in Claude Code from this repository and points its score sender at the owner's Grafana (#138).
+
+Three steps, each printed before it runs and skipped when already done: add the repository as a marketplace, install
+the plugin from it, and save the destination settings through `claude plugin configure --values-stdin`, so the headers
+go into Claude Code's credential store and never into an argument, a file here or the screen. Where the destination
+comes from is in scripts/grafana_common.py; with none set, the third step is left out.
+
+--source is any marketplace source Claude Code takes: owner/repo (the default, read from this checkout's origin
+remote), a git URL, or a path such as this checkout, to try the plugin before it is pushed.
+
+Without --apply it changes nothing, asks for nothing, and prints what it would do.
+
+Usage: scripts/plugin-setup [--apply] [--source SOURCE]
+Exit status: 0 done (or planned), 1 a claude call failed, 2 could not start.
+"""
+
+import argparse
+import getpass
+import json
+import os
+import re
+import subprocess
+import sys
+
+from grafana_common import ROOT, Destination, Refusal, load_sender, plugin_id
+
+
+def claude(*arguments, stdin=None):
+    done = subprocess.run(["claude", *arguments], input=stdin, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise Refusal(f"claude {' '.join(arguments[:3])} failed: {done.stderr.strip() or done.stdout.strip()}")
+    return done.stdout
+
+
+def listed(*arguments, key):
+    try:
+        return {str(entry.get(key)) for entry in json.loads(claude(*arguments, "--json"))}
+    except (ValueError, AttributeError):
+        return set()
+
+
+def origin_repo():
+    done = subprocess.run(["git", "-C", str(ROOT), "remote", "get-url", "origin"], capture_output=True, text=True, check=False)
+    match = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?$", done.stdout.strip())
+    if not match:
+        raise Refusal("no GitHub origin remote to install from; pass --source")
+    return match.group(1)
+
+
+def main(argv, environ):
+    parser = argparse.ArgumentParser(prog="scripts/plugin-setup", description="Install the plugin in Claude Code and set its score destination.")
+    parser.add_argument("--apply", action="store_true", help="make the changes; without this nothing changes")
+    parser.add_argument("--source", help="marketplace source (default: this checkout's GitHub origin)")
+    args = parser.parse_args(argv)
+    plugin = plugin_id()
+    marketplace = plugin.partition("@")[2]
+    destination = None
+    try:
+        source = args.source or origin_repo()
+        try:
+            destination = Destination(environ)
+        except Refusal as missing:
+            print(f"no score destination set ({missing}); the plugin is installed without one and sends nothing")
+        if marketplace in listed("plugin", "marketplace", "list", key="name"):
+            print(f"marketplace {marketplace} is already added")
+        else:
+            print(f"{'' if args.apply else 'would '}add marketplace {source}")
+            if args.apply:
+                claude("plugin", "marketplace", "add", source)
+        if plugin in listed("plugin", "list", key="id"):
+            print(f"{plugin} is already installed")
+        else:
+            print(f"{'' if args.apply else 'would '}install {plugin}")
+            if args.apply:
+                claude("plugin", "install", plugin)
+        if destination:
+            shown = destination.shown_headers(load_sender(), getpass.getpass if args.apply else None)
+            print(f"{'' if args.apply else 'would '}set {plugin} otlp_endpoint={destination.endpoint}")
+            print(f"{'' if args.apply else 'would '}set {plugin} otlp_headers: " + ", ".join(f"{name}={value}" for name, value in shown.items()))
+            if args.apply:
+                values = json.dumps({"otlp_endpoint": destination.endpoint, "otlp_headers": destination.setting})
+                claude("plugin", "configure", plugin, "--values-stdin", stdin=values)
+    except Refusal as error:
+        text = destination.redact(str(error)) if destination else str(error)
+        print(f"plugin-setup: {text}", file=sys.stderr)
+        return 1 if "failed" in text else 2
+    except ValueError as error:
+        print(f"plugin-setup: {error}", file=sys.stderr)
+        return 2
+    print("done. Start a new Claude Code session so the plugin loads." if args.apply else "Nothing changed. Run again with --apply to make these changes.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:], os.environ))

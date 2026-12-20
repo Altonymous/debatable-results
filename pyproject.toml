@@ -3,7 +3,7 @@
 [tool.ruff]
 line-length = 170
 target-version = "py310"
-extend-include = ["harness/run", "scripts/skill-structure", "scripts/install-unit", "scripts/version-check", ".claude/hooks/protect-checks"]
+extend-include = ["harness/run", "scripts/skill-structure", "scripts/install-unit", "scripts/version-check", ".claude/hooks/protect-checks", "scripts/grafana-smoke", "scripts/plugin-setup"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "UP", "I"]

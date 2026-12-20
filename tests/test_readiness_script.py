@@ -303,7 +303,7 @@ def test_foundations_ignores_items_and_the_total_counts_everything(ready):
     result = rc.check(ready)
     sections = result["sections"]
     assert sections["foundations"]["passed"] == sections["foundations"]["total"]
-    assert result["score"]["total"] == sum(part["total"] for part in sections.values()) + 1, "G08 counts only in the Total"
+    assert result["score"]["total"] == sum(part["total"] for part in sections.values()) + 1, "the parts count still holds G08, which no row counts"
 
 
 def test_a_risk_handled_by_a_plan_needs_a_date_and_a_fallback_and_feasibility_cannot_be_accepted(ready):
@@ -333,3 +333,44 @@ def test_the_template_holds_every_foundations_part_empty():
     roadmap = json.loads(out)
     assert status == 0 and roadmap["vision"] == "" and roadmap["company_goals"] == [] and roadmap["goals"] == []
     assert roadmap["timeframe"] == {"start": "", "end": ""} and roadmap["audience"] == "" and "goal" not in roadmap
+
+
+def test_the_total_is_the_equal_average_of_the_rows_so_a_full_lane_cannot_lift_weak_foundations():
+    """Owner, #157: "Should Total be the equal average of Foundations, Now, Next and Later ...?" "Yes"."""
+    sections = {"foundations": {"passed": 5, "total": 10}, "now": {"passed": 40, "total": 40}, "next": {"passed": 0, "total": 0}, "later": {"passed": 0, "total": 0}}
+    assert rc.overall(sections) == 75, "a parts-weighted figure would be 90"
+    sections["next"] = {"passed": 1, "total": 4}
+    assert rc.overall(sections) == round(100 * (0.5 + 1 + 0.25) / 3)
+
+
+def test_an_empty_lane_is_left_out_of_the_total(ready):
+    ready["vision"] = ""
+    ready["items"] = [ready["items"][3]]
+    ready["open_questions"] = []
+    result = rc.check(ready)
+    foundations, later = (rc.pct(result["sections"][name]) for name in ("foundations", "later"))
+    assert result["sections"]["now"]["total"] == result["sections"]["next"]["total"] == 0
+    assert result["score"]["pct"] == round((100 * 12 / 13 + 100) / 2) and later == 100 and foundations == 92
+    assert rc.report(result).split("\n")[1].endswith(f" {result['score']['pct']}%")
+    assert f"| **Total** | {result['score']['pct']}% |" in rc.render(ready)
+
+
+def test_the_score_command_records_the_total_as_the_average(ready, tmp_path):
+    ready["vision"] = ""
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
+    path = tmp_path / "roadmap.save.json"
+    path.write_text(json.dumps({**ready, "progress": json.loads(out)["progress"]}), encoding="utf-8")
+    assert run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-21")[0] == 0
+    saved = json.loads(path.read_text(encoding="utf-8"))["progress"]
+    assert saved["scores"][-1]["readiness_pct"] == rc.check(ready)["score"]["pct"] == round((100 * 12 / 13 + 300) / 4)
+
+
+def test_an_older_one_goal_file_still_scores(ready):
+    old = {key: value for key, value in ready.items() if key != "goals"}
+    old["goal"] = {key: value for key, value in ready["goals"][0].items() if key not in ("id", "serves")}
+    for item in old["items"]:
+        del item["goal"]
+    result = rc.check(old)
+    rows = [rc.pct(part) for part in result["sections"].values() if part["total"]]
+    assert result["score"]["pct"] == round(sum(100 * part["passed"] / part["total"] for part in result["sections"].values() if part["total"]) / len(rows))
+    assert 0 < result["score"]["pct"] < 100

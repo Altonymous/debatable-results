@@ -121,6 +121,9 @@ named owner. The check also reports the most committed horizon an item is ready 
 - Amendment, confirmed (owner, 2026-12-20, #157), the buckets: the four readiness rows are Foundations (R11),
   Now, Next and Later, and ready is not done: a plan for a risk counts. Each row's figure counts only its own bucket's
   parts; the Total stays the overall.
+- Amendment, confirmed (owner, 2026-12-20, #157), the Total: asked "Should Total be the equal average of Foundations,
+  Now, Next and Later, rather than a count of all parts?", the owner answered "Yes". The Total is the equal average of
+  the rows that have parts, rounded like the rows; Foundations always counts and a lane with nothing in it is left out.
   - Now, ready to commit: the problem, who has it and what it costs them; the goal link (R5); an approach, a solution
     hypothesis plus the chunks of work at outcome level (#144), no tasks; its own success measure, with a baseline, a
     target and where it is read, an early signal for the goal; evidence and confidence (low, medium or high); four

@@ -619,6 +619,13 @@ def unchased(roadmap_failed, items, roadmap):
     return found
 
 
+def overall(sections):
+    """The Total: the equal average of the rows that have parts (owner, #157), so a full lane cannot lift weak
+    Foundations. Foundations always has parts; an empty lane is left out."""
+    counted = [part["passed"] / part["total"] for part in sections.values() if part["total"]]
+    return round(100 * sum(counted) / len(counted))
+
+
 def check(roadmap):
     roadmap = upgraded(roadmap)
     read_structure(roadmap)
@@ -659,7 +666,7 @@ def check(roadmap):
     return {
         "title": text(roadmap.get("title")) or "Untitled roadmap",
         "ready": not roadmap_failed and not any(item["failed"] for item in items),
-        "score": {"passed": passed, "total": total},
+        "score": {"passed": passed, "total": total, "pct": overall(sections)},
         "sections": sections,
         "roadmap": {"passed": roadmap_passed, "total": roadmap_passed + len(roadmap_failed), "failed": roadmap_failed},
         "items": items,
@@ -681,7 +688,7 @@ def pct(part):
 
 def readiness_rows(result):
     named = [(name.capitalize(), result["sections"][name]) for name in SECTIONS]
-    return [(label, pct(part)) for label, part in named] + [("Total", pct(result["score"]))]
+    return [(label, pct(part)) for label, part in named] + [("Total", result["score"]["pct"])]
 
 
 def section_line(result):
@@ -694,7 +701,7 @@ def report(result):
     rule = "-" * 66
     lines = [
         f"Roadmap: {result['title']}",
-        f"ready: {bar(score['passed'], score['total'])} {round(100 * score['passed'] / score['total'])}%",
+        f"ready: {bar(score['pct'], 100)} {score['pct']}%",
         section_line(result),
         rule,
         f"{'Foundations':<30} {'':<6}[{bar(result['roadmap']['passed'], result['roadmap']['total'])}] {result['roadmap']['passed']}/{result['roadmap']['total']}",
@@ -1119,7 +1126,8 @@ def score_command(args, ideas, load, check, coach):
         raise NotASaveFile("--date needs a date like 2027-01-31")
     scored = load(args.document) if args.document else saved
     result = check(scored)
-    readiness = round(100 * result["score"]["passed"] / result["score"]["total"])
+    # A coach whose overall is not a plain count of parts (the roadmap's average of its rows, #157) gives it as pct.
+    readiness = result["score"].get("pct", round(100 * result["score"]["passed"] / result["score"]["total"]))
     entry = record_score(progress, ideas, readiness, day, with_coach=not args.document, coach=coach)
     try:
         with open(args.file, "w", encoding="utf-8") as handle:

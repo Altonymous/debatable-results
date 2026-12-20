@@ -602,7 +602,8 @@ def score_command(args, ideas, load, check, coach):
         raise NotASaveFile("--date needs a date like 2027-01-31")
     scored = load(args.document) if args.document else saved
     result = check(scored)
-    readiness = round(100 * result["score"]["passed"] / result["score"]["total"])
+    # A coach whose overall is not a plain count of parts (the roadmap's average of its rows, #157) gives it as pct.
+    readiness = result["score"].get("pct", round(100 * result["score"]["passed"] / result["score"]["total"]))
     entry = record_score(progress, ideas, readiness, day, with_coach=not args.document, coach=coach)
     try:
         with open(args.file, "w", encoding="utf-8") as handle:

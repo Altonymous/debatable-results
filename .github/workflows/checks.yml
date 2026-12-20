@@ -42,6 +42,9 @@ jobs:
       - name: harness
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: harness/run
+      - name: behaviour-cases
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: scripts/behaviour-cases
       - name: skill-structure
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: scripts/skill-structure

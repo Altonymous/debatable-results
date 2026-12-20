@@ -92,7 +92,7 @@ def test_a_score_writes_a_summary_with_numbers_and_no_document_content(tmp_path,
     fields = {"schema", "id", "coach", "learner_id", "date", "readiness_pct", "map_pct", "stages", "with_coach"}
     assert set(summary) == fields | {"baseline_readiness_pct", "baseline_map_pct"}
     assert summary["coach"] == coach and summary["learner_id"] == progress["learner_id"] and re.fullmatch(r"[0-9a-f]{32}", summary["learner_id"])
-    assert summary["stages"] == {"not_yet": 6, "Shu": 0, "Ha": 0, "Ri": 0} and summary["with_coach"] is True
+    assert summary["stages"] == {"not_yet": len(progress["ideas"]), "Shu": 0, "Ha": 0, "Ri": 0} and summary["with_coach"] is True
     status, out, _err = run(sys.executable, script, "summary", path)
     assert status == 0 and json.loads(out) == summary
 
@@ -106,7 +106,7 @@ def test_a_summary_carries_no_idea_names_or_document_text(tmp_path, ready):
     assert run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-21")[0] == 0
     summary = json.loads(path.read_text(encoding="utf-8"))["progress"]["summaries"][-1]
     text = json.dumps(summary)
-    assert summary["stages"] == {"not_yet": 0, "Shu": 5, "Ha": 0, "Ri": 1}
+    assert summary["stages"] == {"not_yet": 0, "Shu": len(rc.IDEAS) - 1, "Ha": 0, "Ri": 1}
     for idea in rc.IDEAS:
         assert f'"{idea}"' not in text
     assert ready["title"] not in text and ready["goals"][0]["statement"] not in text

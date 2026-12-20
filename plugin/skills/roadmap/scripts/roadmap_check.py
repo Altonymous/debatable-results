@@ -46,7 +46,7 @@ class NotARoadmap(Exception):
 
 # The understanding map's ideas, keyed in the order references/learning.md lists them (R36).
 COACH = "roadmap"
-IDEAS = ("outcome", "goal", "evidence", "prioritising", "sizing", "horizons")
+IDEAS = ("outcome", "goal", "evidence", "prioritising", "sizing", "horizons", "direction", "now", "next", "later")
 
 
 def text(value):
@@ -943,11 +943,105 @@ TEMPLATE = {
 }
 
 
+# ---- Import (#160) ------------------------------------------------------------------------------------------------
+# A first pass over a roadmap someone brings: their words go in the slots whose labels say so, and everything else stays
+# empty to show as a gap. The coach reads what this leaves out from the source itself, by the same rule.
+
+ITEM_LABELS = {"problem": "problem", "approach": "solution", "solution": "solution", "owner": "owner", "chunks": "chunks"}
+ITEM_LABELS |= {"early signal": "early_signal", "moves to next when": "trigger"}
+GOAL_LABELS = {"metric": "name", "measured by": "measured_by", "baseline": "baseline", "target": "target"}
+TOP_LABELS = {"owner": "owner", "audience": "audience"}
+UNSTATED = {"", "not stated", "not set", "none", "n/a", "tbd", "?"}
+LABELLED = re.compile(r"^[-*]?\s*\*\*([^*]+?):?\*\*:?\s*(.*?)\s*$")
+NAMED = re.compile(r"^([A-Z]{1,2}|\d{1,3})[.)]\s+(.+)$")
+
+
+def stated(value):
+    return "" if value.strip().lower() in UNSTATED else value.strip()
+
+
+def lane_of(heading):
+    """The lane a heading names in so many words; any other time ("Q1", "after launch") is the coach's to read."""
+    words = re.findall(r"[a-z]+", heading.lower())
+    return next((lane for lane in HORIZONS if lane in words), None)
+
+
+def imported_text(source_text):
+    roadmap = copy.deepcopy(TEMPLATE)
+    section, item, goal, prose = "", None, None, []
+
+    def new_item(title, horizon):
+        named = NAMED.match(title)
+        number = str(len(roadmap["items"]) + 1)
+        entry = {"id": named.group(1) if named else number, "title": named.group(2) if named else title, "horizon": horizon or ""}
+        roadmap["items"].append(entry)
+        return entry
+
+    for line in source_text.splitlines():
+        heading = re.match(r"^(#{1,6})\s+(.*?)\s*#*$", line)
+        labelled = LABELLED.match(line.strip())
+        if heading and len(heading.group(1)) == 1 and not roadmap["title"]:
+            roadmap["title"] = heading.group(2)
+        elif heading and len(heading.group(1)) == 2:
+            section, item, goal = heading.group(2).strip().lower(), None, None
+            if section.startswith("goal"):
+                goal = {"id": f"goal-{len(roadmap['goals']) + 1}", "statement": "", "metric": {}, "deadline": ""}
+                roadmap["goals"].append(goal)
+        elif heading:
+            item = new_item(heading.group(2), lane_of(section)) if section != "vision" and not section.startswith("goal") else item
+        elif labelled:
+            label, value = labelled.group(1).strip().lower(), stated(labelled.group(2))
+            if item is not None and label == "moves the goal by" and value:
+                # The document says how, not which goal: the link's goal stays empty for the person to name (#166).
+                item.setdefault("goals", []).append({"goal": "", "moves_goal": value})
+            elif item is not None and label in ITEM_LABELS and value:
+                item[ITEM_LABELS[label]] = [part.strip() for part in value.split(";")] if label == "chunks" else value
+            elif goal is not None and label in GOAL_LABELS:
+                goal["metric"][GOAL_LABELS[label]] = value
+            elif goal is not None and label == "deadline":
+                goal["deadline"] = value
+            elif item is None and goal is None and label in TOP_LABELS:
+                roadmap[TOP_LABELS[label]] = value
+        elif (
+            re.match(r"^\s{0,1}[-*]\s+\S", line)
+            and item is None
+            and section not in ("vision", "not doing", "open questions", "constraints", "company goals")
+            and not section.startswith(("goal", "gaps"))
+        ):
+            new_item(re.sub(r"^\s*[-*]\s+", "", line).strip(), lane_of(section))
+        elif line.strip() and not line.startswith((">", "|", "-", "*", " ")):
+            if section == "vision":
+                prose.append(line.strip())
+            elif goal is not None and not goal["statement"]:
+                goal["statement"] = line.strip()
+    roadmap["vision"] = " ".join(prose)
+    return roadmap
+
+
+def imported(path, source):
+    """A save file converted from the roadmap at path, graded by check like any other; its progress starts fresh."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            raw = handle.read()
+    except OSError as error:
+        raise NotARoadmap(f"cannot read {path}: {error.strerror}") from error
+    try:
+        document = upgraded(json.loads(raw))
+    except ValueError:
+        document = imported_text(raw)
+    if not isinstance(document, dict):
+        raise NotARoadmap(f"{path} holds JSON that is not one roadmap object")
+    document = {**copy.deepcopy(TEMPLATE), **document}
+    document["source"] = text(document.get("source")) or source or path
+    document.setdefault("progress", new_progress(IDEAS))
+    return document
+
+
 # ---- Save file (R39, R41, R42, R44) ------------------------------------------------------------------------------
 # The document plus one top-level "progress" key; the gates never read it. claude.ai copies only a skill's own folder
 # and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
 
-SAVE_VERSION = 1
+SAVE_VERSION = 2
 SUMMARY_SCHEMA = 2
 SENDING = ("not asked", "yes", "no")
 STAGES = ("not met yet", "not yet", "Shu", "Ha", "Ri")
@@ -999,6 +1093,14 @@ def _is_day(value):
     return True
 
 
+def upgrade_progress(progress, ideas):
+    """Version 1 named only the ideas a coach had then; an idea added since starts not met (#160)."""
+    if progress.get("save_version") == 1 and isinstance(progress.get("ideas"), dict):
+        for idea in ideas:
+            progress["ideas"].setdefault(idea, "not met yet")
+        progress["save_version"] = SAVE_VERSION
+
+
 def read_progress(document, ideas):
     """The document's progress, checked; None when it has none (a document saved before R39)."""
     if "progress" not in document:
@@ -1006,6 +1108,7 @@ def read_progress(document, ideas):
     progress = document["progress"]
     if not isinstance(progress, dict):
         raise NotASaveFile("progress is not an object")
+    upgrade_progress(progress, ideas)
     if progress.get("save_version") != SAVE_VERSION:
         raise NotASaveFile(f"progress.save_version must be {SAVE_VERSION}")
     for flag in ("guide_given", "stages_explained"):
@@ -1205,9 +1308,15 @@ def main(argv=None):
     checking.add_argument("--json", action="store_true", help="print the result as JSON")
     commands.add_parser("render", help="print the roadmap as a Markdown page").add_argument("file")
     commands.add_parser("template", help="print an empty roadmap file")
+    importing = commands.add_parser("import", help="print a save file converted from a roadmap in Markdown, text or JSON")
+    importing.add_argument("file")
+    importing.add_argument("--source", help='what to record as the source, such as "pasted"; the file path when left out')
     add_commands(commands)
     args = parser.parse_args(argv)
     try:
+        if args.command == "import":
+            print(json.dumps(imported(args.file, args.source), indent=2))
+            return 0
         if args.command == "template":
             print(json.dumps(template_with_progress(TEMPLATE, IDEAS, args.carry_from, load), indent=2))
             return 0

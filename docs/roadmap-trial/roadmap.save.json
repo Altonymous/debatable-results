@@ -1,0 +1,713 @@
+{
+  "title": "Project roadmap, built from the GitHub milestones and issues (trial)",
+  "owner": "the owner",
+  "review_date": "",
+  "goal": {
+    "statement": "1 of 3 first users shows an increase in mastery above their baseline, scored by the skill during their sessions, by 1 Jan 2027.",
+    "metric": {
+      "name": "First users whose mastery rose above their own baseline",
+      "baseline": null,
+      "target": 1,
+      "unit": "first users of 3",
+      "measured_by": ""
+    },
+    "deadline": "2027-01-01"
+  },
+  "capacity": {
+    "available": null,
+    "unit": "",
+    "buffer_pct": null
+  },
+  "items": [
+    {
+      "id": "A",
+      "title": "Roadmap coach 1.0",
+      "horizon": "now",
+      "problem": "A product manager cannot install the roadmap coach today: the repository is private, cannot go public as it stands because a closed pull request keeps a private term reachable, and no install route has been tried end to end.",
+      "moves_goal": "Without a way to install the coach and gather users' mastery scores, the goal cannot be measured: users' mastery scores never reach the owner.",
+      "solution": "The first public release: anyone can install the plugin and build a roadmap with a coach that opens with a guide, shows a Shu Ha Ri map and a readiness line, keeps one save file and can send scores to the person's own Grafana; behaviour verified before release; licence, icon, clean history, known faults fixed. Published from a fresh repository that takes this name.",
+      "metric": {
+        "name": "",
+        "baseline": null,
+        "target": null,
+        "unit": "",
+        "measured_by": ""
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "summary": "Second behaviour round on v0.4.1, 2026-12-19: with the plugin 13 of 19 cases pass all 3 runs; mean score 0.69 higher than without (#10)."
+        },
+        {
+          "kind": "test",
+          "summary": "presses-on-a-vague-goal passes 0 of 3 runs: the coach's what-if names a measure the person never gave (#107)."
+        },
+        {
+          "kind": "observation",
+          "summary": "No install route in decision 0003 has been tried in a real organization (#11); a closed pull request's ref keeps a commit with a private term (#12, #127, #132)."
+        }
+      ],
+      "confidence": "",
+      "risks": {
+        "value": {
+          "status": "",
+          "note": "Only the author has dry-run the skills; no product manager has used the roadmap coach (#10). The real-session part was dropped from the milestones (#10, owner, 2026-12-20)."
+        },
+        "usability": {
+          "status": "",
+          "note": ""
+        },
+        "feasibility": {
+          "status": "",
+          "note": "Untested: Grafana Cloud's OTLP gateway with JSON (#128); a claude.ai Project resume from a save file (#129); the readiness script in claude.ai's sandbox (#11)."
+        },
+        "viability": {
+          "status": "",
+          "note": "No licence chosen (#12); no trademark search (#14); main not protected on the server (#15); full history not scanned before going public (#127)."
+        }
+      },
+      "size": {},
+      "owner": "",
+      "timeline": {
+        "type": "hard_date",
+        "date": "2026-12-21",
+        "reason": ""
+      },
+      "depends_on": []
+    },
+    {
+      "id": "B",
+      "title": "PRD coach 1.0",
+      "horizon": "now",
+      "problem": "",
+      "moves_goal": "",
+      "solution": "A third coach that turns a roadmap item into a PRD an engineering team can build from, with its own readiness script and the same guide, map, save file and scores; proven by its own cases before it ships (#9, decision 0005).",
+      "metric": {
+        "name": "",
+        "baseline": null,
+        "target": null,
+        "unit": "",
+        "measured_by": ""
+      },
+      "evidence": [],
+      "confidence": "",
+      "risks": {
+        "value": {
+          "status": "",
+          "note": ""
+        },
+        "usability": {
+          "status": "",
+          "note": ""
+        },
+        "feasibility": {
+          "status": "",
+          "note": ""
+        },
+        "viability": {
+          "status": "",
+          "note": ""
+        }
+      },
+      "size": {},
+      "owner": "",
+      "timeline": {
+        "type": "hard_date",
+        "date": "2026-12-23",
+        "reason": ""
+      },
+      "depends_on": []
+    },
+    {
+      "id": "C",
+      "title": "Task-brief coach proven",
+      "horizon": "now",
+      "problem": "Nobody has handed real work to an agent through the task-brief coach, and its R37 case has no repository to search, so a coach that answers from the person's repository instead of questioning them would pass unnoticed.",
+      "moves_goal": "",
+      "solution": "Amend R37 to the owner's wording (read the repository only to question conflicts), say the same in the task-brief SKILL.md, and add behaviour cases with a real repository in the scaffold, then run the coach's behaviour cases (#104).",
+      "metric": {
+        "name": "",
+        "baseline": null,
+        "target": null,
+        "unit": "",
+        "measured_by": ""
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "summary": "First behaviour round: brief-records-an-unknown-command passed but is weak for R37, since there was no repository to search (#10, #104)."
+        }
+      ],
+      "confidence": "",
+      "risks": {
+        "value": {
+          "status": "",
+          "note": ""
+        },
+        "usability": {
+          "status": "",
+          "note": ""
+        },
+        "feasibility": {
+          "status": "",
+          "note": ""
+        },
+        "viability": {
+          "status": "",
+          "note": ""
+        }
+      },
+      "size": {},
+      "owner": "",
+      "timeline": {
+        "type": "hard_date",
+        "date": "2026-12-24",
+        "reason": ""
+      },
+      "depends_on": []
+    },
+    {
+      "id": "D",
+      "title": "Checks and harness",
+      "horizon": "now",
+      "problem": "The owner cannot rely on the checks to stop a bad coach change: a coach could lecture after one weak answer and no case would notice, a red tests job does not say which check broke, and an agent in auto mode can edit a check without the owner approving it.",
+      "moves_goal": "",
+      "solution": "Every coach change verified automatically: multi-turn cases, behaviour-cases as its own CI job, faults isolated per check, and check edits always stop for the owner (#63, #76, #77, #86).",
+      "metric": {
+        "name": "",
+        "baseline": null,
+        "target": null,
+        "unit": "",
+        "measured_by": ""
+      },
+      "evidence": [
+        {
+          "kind": "observation",
+          "summary": "On the #13 throwaways, faults for harness, skill-structure, requirement-scope and install-unit each also failed the tests job (#76)."
+        },
+        {
+          "kind": "observation",
+          "summary": "A B03 fault on #71 failed tests and no behaviour-cases check appeared (#77)."
+        },
+        {
+          "kind": "observation",
+          "summary": "Sessions in auto mode edited files under scripts/ with no protect-checks prompt (#86)."
+        }
+      ],
+      "confidence": "",
+      "risks": {
+        "value": {
+          "status": "",
+          "note": ""
+        },
+        "usability": {
+          "status": "",
+          "note": ""
+        },
+        "feasibility": {
+          "status": "",
+          "note": "Multi-turn cases depend on the evaluator supporting them (#63)."
+        },
+        "viability": {
+          "status": "",
+          "note": ""
+        }
+      },
+      "size": {},
+      "owner": "",
+      "timeline": {
+        "type": "hard_date",
+        "date": "2026-12-27",
+        "reason": ""
+      },
+      "depends_on": [
+        "A"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Linked documents",
+      "horizon": "now",
+      "problem": "A PRD's link to its roadmap item is a field nothing verifies, so a document that serves nothing upstream goes unnoticed.",
+      "moves_goal": "",
+      "solution": "The coaches work as a chain: ids carry from a roadmap item to its PRD and task briefs, and checks follow ids from one document to the next (#17).",
+      "metric": {
+        "name": "",
+        "baseline": null,
+        "target": null,
+        "unit": "",
+        "measured_by": ""
+      },
+      "evidence": [],
+      "confidence": "",
+      "risks": {
+        "value": {
+          "status": "",
+          "note": ""
+        },
+        "usability": {
+          "status": "",
+          "note": ""
+        },
+        "feasibility": {
+          "status": "",
+          "note": ""
+        },
+        "viability": {
+          "status": "",
+          "note": ""
+        }
+      },
+      "size": {},
+      "owner": "",
+      "timeline": {
+        "type": "hard_date",
+        "date": "2027-01-03",
+        "reason": ""
+      },
+      "depends_on": [
+        "A"
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Later: more coaches and telemetry of our own",
+      "horizon": "later",
+      "problem": "",
+      "moves_goal": "",
+      "solution": "Test-plan, RFC, project-instructions, decision-record and retrospective coaches, coaches for other roles, and optional telemetry of our own with consent (#25 to #30, #125).",
+      "timeline": {
+        "type": "none"
+      },
+      "depends_on": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    }
+  ],
+  "not_doing": [
+    {
+      "item": "Real sessions with real users as a milestone (the real-session part of the first test round)",
+      "reason": "Milestones track what we build; real users trying a coach is not a milestone (#10, owner decision 2026-12-20)."
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Where does the owner read the goal's number? Scores go only to each person's own destination; the plugin has none of its own (#124, R43).",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "roadmap"
+      ]
+    },
+    {
+      "question": "How many first users are above their mastery baseline today?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "roadmap"
+      ]
+    },
+    {
+      "question": "Is #124's first-users goal still the roadmap's goal, now that real-user sessions are not a milestone (#10)?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "roadmap"
+      ]
+    },
+    {
+      "question": "When is this roadmap next reviewed?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "roadmap"
+      ]
+    },
+    {
+      "question": "How much engineering time is there before the goal's deadline, and in what unit?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "roadmap"
+      ]
+    },
+    {
+      "question": "What share of that time is held for unplanned work?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "roadmap"
+      ]
+    },
+    {
+      "question": "Roadmap coach 1.0: what are engineering's low and high estimates, in the capacity unit?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "A"
+      ]
+    },
+    {
+      "question": "Roadmap coach 1.0: what number shows it succeeded, what is it today, and what should it reach?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "A"
+      ]
+    },
+    {
+      "question": "Roadmap coach 1.0: how sure is the team that the problem is real (low, medium or high)?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "A"
+      ]
+    },
+    {
+      "question": "Roadmap coach 1.0: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "A"
+      ]
+    },
+    {
+      "question": "Roadmap coach 1.0: who answers for it?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "A"
+      ]
+    },
+    {
+      "question": "Roadmap coach 1.0: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "A"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: who is stuck today without it, and what does it cost them?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: how would it move the number of first users whose mastery rose?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: what are engineering's low and high estimates, in the capacity unit?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: what number shows it succeeded, what is it today, and what should it reach?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: how sure is the team that the problem is real (low, medium or high)?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: who answers for it?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "PRD coach 1.0: what has anyone seen that says the problem is real?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "B"
+      ]
+    },
+    {
+      "question": "Task-brief coach proven: how would it move the number of first users whose mastery rose?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "C"
+      ]
+    },
+    {
+      "question": "Task-brief coach proven: what are engineering's low and high estimates, in the capacity unit?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "C"
+      ]
+    },
+    {
+      "question": "Task-brief coach proven: what number shows it succeeded, what is it today, and what should it reach?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "C"
+      ]
+    },
+    {
+      "question": "Task-brief coach proven: how sure is the team that the problem is real (low, medium or high)?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "C"
+      ]
+    },
+    {
+      "question": "Task-brief coach proven: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "C"
+      ]
+    },
+    {
+      "question": "Task-brief coach proven: who answers for it?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "C"
+      ]
+    },
+    {
+      "question": "Task-brief coach proven: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "C"
+      ]
+    },
+    {
+      "question": "Checks and harness: how would it move the number of first users whose mastery rose?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "D"
+      ]
+    },
+    {
+      "question": "Checks and harness: what are engineering's low and high estimates, in the capacity unit?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "D"
+      ]
+    },
+    {
+      "question": "Checks and harness: what number shows it succeeded, what is it today, and what should it reach?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "D"
+      ]
+    },
+    {
+      "question": "Checks and harness: how sure is the team that the problem is real (low, medium or high)?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "D"
+      ]
+    },
+    {
+      "question": "Checks and harness: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "D"
+      ]
+    },
+    {
+      "question": "Checks and harness: who answers for it?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "D"
+      ]
+    },
+    {
+      "question": "Checks and harness: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "D"
+      ]
+    },
+    {
+      "question": "Linked documents: how would it move the number of first users whose mastery rose?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Linked documents: what are engineering's low and high estimates, in the capacity unit?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Linked documents: what number shows it succeeded, what is it today, and what should it reach?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Linked documents: how sure is the team that the problem is real (low, medium or high)?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Linked documents: which of the value, usability, feasibility and viability risks are addressed or accepted, and how?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Linked documents: who answers for it?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Linked documents: is the milestone's due date fixed by something outside the team, and if not, what are the earliest and latest dates and how sure?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Linked documents: what has anyone seen that says the problem is real?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "E"
+      ]
+    },
+    {
+      "question": "Later: who is stuck today without these coaches and telemetry, and what does it cost them?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "F"
+      ]
+    },
+    {
+      "question": "Later: how would it move the number of first users whose mastery rose?",
+      "owner": "owner (not recorded)",
+      "due": "",
+      "blocks": [
+        "F"
+      ]
+    }
+  ],
+  "progress": {
+    "save_version": 1,
+    "guide_given": true,
+    "stages_explained": true,
+    "ideas": {
+      "outcome": "not met yet",
+      "goal": "not met yet",
+      "evidence": "not met yet",
+      "prioritising": "not met yet",
+      "sizing": "not met yet",
+      "horizons": "not met yet"
+    },
+    "focus": "",
+    "notes": [
+      "Trial run: every answer comes from the GitHub milestones, issues, docs/requirements and README; nothing was asked of a person, so no learning check was made and every idea stays 'not met yet'.",
+      "Horizons come from the milestones: Later is its own milestone; A to E are due 2026-12-21 to 2027-01-03, within two weeks, so they are filed under Now."
+    ],
+    "stopped_at": "Every question the records could answer is answered; the rest are open questions owned by 'owner (not recorded)' with no due date.",
+    "baseline": {
+      "date": "2026-12-20",
+      "readiness_pct": 27,
+      "map_pct": 0
+    },
+    "scores": [
+      {
+        "date": "2026-12-20",
+        "readiness_pct": 27,
+        "map_pct": 0,
+        "with_coach": true
+      }
+    ],
+    "learner_id": "ef3fe432a745cb6b030b9d903238f2e8",
+    "sending": "not asked",
+    "summaries": [
+      {
+        "schema": 1,
+        "id": "ae84060a0fef48ab",
+        "coach": "roadmap",
+        "learner_id": "ef3fe432a745cb6b030b9d903238f2e8",
+        "date": "2026-12-20",
+        "readiness_pct": 27,
+        "map_pct": 0,
+        "stages": {
+          "not_yet": 6,
+          "Shu": 0,
+          "Ha": 0,
+          "Ri": 0
+        },
+        "baseline_readiness_pct": 27,
+        "baseline_map_pct": 0,
+        "with_coach": true
+      }
+    ]
+  }
+}

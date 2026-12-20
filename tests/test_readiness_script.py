@@ -61,7 +61,7 @@ def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
     result = rc.check(ready)
     assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 15 + 13 + 13 + 10 + 4
     assert result["sections"] == {
-        "foundations": {"passed": 13, "total": 13},
+        "direction": {"passed": 13, "total": 13},
         "now": {"passed": 27, "total": 27},
         "next": {"passed": 10, "total": 10},
         "later": {"passed": 4, "total": 4},
@@ -257,34 +257,34 @@ def test_a_goal_link_that_names_no_recorded_goal_fails_at_now_and_next(ready):
     assert result["roadmap"]["failed"] == []
 
 
-def test_an_items_open_questions_count_against_its_own_row_not_foundations(ready):
+def test_an_items_open_questions_count_against_its_own_row_not_direction(ready):
     ready["open_questions"][0]["owner"] = ""
     result = rc.check(ready)
-    assert result["roadmap"]["failed"] == [] and row(result, "foundations")["passed"] == row(result, "foundations")["total"]
+    assert result["roadmap"]["failed"] == [] and row(result, "direction")["passed"] == row(result, "direction")["total"]
     assert [f["gate"] for f in result["items"][0]["failed"]] == ["G34"]
     assert row(result, "now")["passed"] == row(result, "now")["total"] - 1
 
 
-def test_a_question_blocking_the_roadmap_counts_against_foundations(ready):
+def test_a_question_blocking_the_roadmap_counts_against_direction(ready):
     ready["open_questions"].append({"question": "Which company goal comes first?", "owner": "", "due": "2027-01-15", "blocks": ["roadmap"]})
     result = rc.check(ready)
     assert [f["gate"] for f in result["roadmap"]["failed"]] == ["G06"] and row(result, "now")["passed"] == row(result, "now")["total"]
 
 
-def test_a_later_item_naming_a_missing_goal_raises_a_foundations_question(ready):
+def test_a_later_item_naming_a_missing_goal_raises_a_direction_question(ready):
     ready["items"][3]["goal"] = "retention"
     result = rc.check(ready)
     assert [f["gate"] for f in result["roadmap"]["failed"]] == ["G28"]
     assert "retention" in result["roadmap"]["failed"][0]["message"] and result["items"][3]["failed"] == []
-    assert row(result, "later")["passed"] == row(result, "later")["total"] and row(result, "foundations")["passed"] < row(result, "foundations")["total"]
+    assert row(result, "later")["passed"] == row(result, "later")["total"] and row(result, "direction")["passed"] < row(result, "direction")["total"]
 
 
 def test_each_row_counts_only_its_own_bucket_and_now_can_pass_while_next_fails(ready):
     ready["items"][2]["solution"] = ""
     result = rc.check(ready)
     assert row(result, "now")["passed"] == row(result, "now")["total"] and row(result, "next")["passed"] == row(result, "next")["total"] - 1
-    assert row(result, "foundations")["passed"] == row(result, "foundations")["total"]
-    assert rc.section_line(result) == "Foundations 100% ✓ · Now 100% ✓ · Next 90% · Later 100% ✓"
+    assert row(result, "direction")["passed"] == row(result, "direction")["total"]
+    assert rc.section_line(result) == "Direction 100% ✓ · Now 100% ✓ · Next 90% · Later 100% ✓"
     assert rc.report(result).split("\n")[2] == rc.section_line(result)
     page = rc.render(ready)
     assert f"| Now | 100% {rc.DONE} |" in page and "| Next | 90% |" in page and "| **Total** | 98% |" in page
@@ -298,11 +298,11 @@ def test_a_row_with_nothing_in_it_shows_a_dash(ready):
     assert "Now — · Next —" in rc.section_line(result) and "| Now | — |" in rc.render(ready)
 
 
-def test_foundations_ignores_items_and_the_total_counts_everything(ready):
+def test_direction_ignores_items_and_the_total_counts_everything(ready):
     ready["items"][0]["owner"] = ""
     result = rc.check(ready)
     sections = result["sections"]
-    assert sections["foundations"]["passed"] == sections["foundations"]["total"]
+    assert sections["direction"]["passed"] == sections["direction"]["total"]
     assert result["score"]["total"] == sum(part["total"] for part in sections.values()) + 1, "the parts count still holds G08, which no row counts"
 
 
@@ -328,16 +328,16 @@ def test_an_older_save_file_with_one_goal_is_read_as_a_one_goal_list(ready):
     assert "### goal-1. More new accounts" in rc.render(old)
 
 
-def test_the_template_holds_every_foundations_part_empty():
+def test_the_template_holds_every_direction_part_empty():
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
     roadmap = json.loads(out)
     assert status == 0 and roadmap["vision"] == "" and roadmap["company_goals"] == [] and roadmap["goals"] == []
     assert roadmap["timeframe"] == {"start": "", "end": ""} and roadmap["audience"] == "" and "goal" not in roadmap
 
 
-def test_the_total_is_the_equal_average_of_the_rows_so_a_full_lane_cannot_lift_weak_foundations():
+def test_the_total_is_the_equal_average_of_the_rows_so_a_full_lane_cannot_lift_weak_direction():
     """Owner, #157: "Should Total be the equal average of Foundations, Now, Next and Later ...?" "Yes"."""
-    sections = {"foundations": {"passed": 5, "total": 10}, "now": {"passed": 40, "total": 40}, "next": {"passed": 0, "total": 0}, "later": {"passed": 0, "total": 0}}
+    sections = {"direction": {"passed": 5, "total": 10}, "now": {"passed": 40, "total": 40}, "next": {"passed": 0, "total": 0}, "later": {"passed": 0, "total": 0}}
     assert rc.overall(sections) == 75, "a parts-weighted figure would be 90"
     sections["next"] = {"passed": 1, "total": 4}
     assert rc.overall(sections) == round(100 * (0.5 + 1 + 0.25) / 3)
@@ -348,14 +348,14 @@ def test_an_empty_lane_is_left_out_of_the_total(ready):
     ready["items"] = [ready["items"][3]]
     ready["open_questions"] = []
     result = rc.check(ready)
-    foundations, later = (rc.pct(result["sections"][name]) for name in ("foundations", "later"))
+    direction, later = (rc.pct(result["sections"][name]) for name in ("direction", "later"))
     assert result["sections"]["now"]["total"] == result["sections"]["next"]["total"] == 0
-    assert result["score"]["pct"] == round((100 * 12 / 13 + 100) / 2) and later == 100 and foundations == 92
+    assert result["score"]["pct"] == round((100 * 12 / 13 + 100) / 2) and later == 100 and direction == 92
     assert rc.report(result).split("\n")[1].endswith(f" {result['score']['pct']}%")
     assert f"| **Total** | {result['score']['pct']}% |" in rc.render(ready)
 
 
-def perfect_foundations_and(ready, items):
+def perfect_direction_and(ready, items):
     ready["items"] = items
     ready["open_questions"] = []
     return ready
@@ -363,36 +363,36 @@ def perfect_foundations_and(ready, items):
 
 def assert_no_total(roadmap, tmp_path):
     result = rc.check(roadmap)
-    assert result["score"]["pct"] is None and rc.pct(result["sections"]["foundations"]) == 100
-    assert rc.report(result).split("\n")[1].endswith(" —") and "Foundations 100% ✓" in rc.section_line(result)
-    assert "| **Total** | — |" in rc.render(roadmap) and f"| Foundations | 100% {rc.DONE} |" in rc.render(roadmap)
+    assert result["score"]["pct"] is None and rc.pct(result["sections"]["direction"]) == 100
+    assert rc.report(result).split("\n")[1].endswith(" —") and "Direction 100% ✓" in rc.section_line(result)
+    assert "| **Total** | — |" in rc.render(roadmap) and f"| Direction | 100% {rc.DONE} |" in rc.render(roadmap)
     path = tmp_path / "roadmap.json"
     path.write_text(json.dumps(roadmap), encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")
     assert status == 1 and json.loads(out)["score"]["pct"] is None
 
 
-def test_with_no_items_there_is_no_total_however_good_the_foundations(ready, tmp_path):
+def test_with_no_items_there_is_no_total_however_good_the_direction(ready, tmp_path):
     """Owner, 2026-12-20: "Should Readiness show no figure until at least one item is in any lane ...?" "Yes"."""
-    assert_no_total(perfect_foundations_and(ready, []), tmp_path)
+    assert_no_total(perfect_direction_and(ready, []), tmp_path)
 
 
 def test_an_idea_alone_gives_no_total(ready, tmp_path):
     idea = {**ready["items"][3], "horizon": ""}
-    assert_no_total(perfect_foundations_and(ready, [idea]), tmp_path)
+    assert_no_total(perfect_direction_and(ready, [idea]), tmp_path)
 
 
 @pytest.mark.parametrize("lane", rc.HORIZONS)
 def test_one_item_in_any_lane_gives_a_total(ready, lane):
     item = next(item for item in ready["items"] if item["horizon"] == lane)
-    result = rc.check(perfect_foundations_and(ready, [item]))
+    result = rc.check(perfect_direction_and(ready, [item]))
     assert isinstance(result["score"]["pct"], int)
 
 
 def test_the_score_command_records_no_figure_while_nothing_is_in_a_lane(ready, tmp_path):
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
     path = tmp_path / "roadmap.save.json"
-    path.write_text(json.dumps({**perfect_foundations_and(ready, []), "progress": json.loads(out)["progress"]}), encoding="utf-8")
+    path.write_text(json.dumps({**perfect_direction_and(ready, []), "progress": json.loads(out)["progress"]}), encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-21")
     assert status == 0 and "readiness —" in out
     progress = json.loads(path.read_text(encoding="utf-8"))["progress"]

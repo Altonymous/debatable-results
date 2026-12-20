@@ -29,7 +29,7 @@ HORIZONS = ("now", "next", "later")
 RISKS = ("value", "usability", "feasibility", "viability")
 CONFIDENCE = ("low", "medium", "high")
 # The readiness rows (R16 amendment, #157). An item with no horizon is an Idea: outside the rows and the score.
-SECTIONS = ("foundations", "now", "next", "later")
+SECTIONS = ("direction", "now", "next", "later")
 OLD_GOAL_ID = "goal-1"
 
 # Thresholds. Each is listed in references/readiness-gates.md and rests on a requirement in docs/requirements/;
@@ -259,7 +259,7 @@ def question_gaps(entry):
 
 
 def open_questions_can_be_chased(roadmap):
-    """Foundations' share of R25: every question says what it blocks, and those blocking the roadmap can be chased."""
+    """Direction's share of R25: every question says what it blocks, and those blocking the roadmap can be chased."""
     known = {item["id"] for item in rows(roadmap.get("items"))} | {"roadmap"}
     for entry in rows(roadmap.get("open_questions")):
         entry = obj(entry)
@@ -483,23 +483,23 @@ def now_has_an_honest_timeline(item, _roadmap):
 
 # id, requirement, the row it counts in, what it checks, the check. G05 is retired: order is now each item's own gate
 # (G33). G04 counts in Now and applies only once something is in Now; G08 counts in no row, since items are no
-# Foundations part and no single bucket owns "there are none"; while it fails there is no Total.
+# Direction part and no single bucket owns "there are none"; while it fails there is no Total.
 ROADMAP_GATES = [
-    ("G01", "R11", "foundations", "Every roadmap goal names a measure with a baseline, a different target, where it is read and a deadline", goals_are_measurable),
-    ("G02", "R13", "foundations", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
-    ("G03", "R14", "foundations", "Something is listed as not being done, with the reason", says_what_is_cut),
+    ("G01", "R11", "direction", "Every roadmap goal names a measure with a baseline, a different target, where it is read and a deadline", goals_are_measurable),
+    ("G02", "R13", "direction", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
+    ("G03", "R14", "direction", "Something is listed as not being done, with the reason", says_what_is_cut),
     ("G04", "R12", "now", "Now items fit the capacity left after the buffer for unplanned work", fits_capacity),
-    ("G06", "R25", "foundations", "Every open question says what it blocks; one blocking the roadmap has an owner and a due date", open_questions_can_be_chased),
-    ("G07", "R25", "foundations", "Every open question blocking the roadmap is due by the first goal's deadline", answers_arrive_in_time),
+    ("G06", "R25", "direction", "Every open question says what it blocks; one blocking the roadmap has an owner and a due date", open_questions_can_be_chased),
+    ("G07", "R25", "direction", "Every open question blocking the roadmap is due by the first goal's deadline", answers_arrive_in_time),
     ("G08", "R25", None, "The roadmap has at least one item", has_items),
-    ("G22", "R11", "foundations", "Has a vision: what the product is, for whom, and why", has_a_vision),
-    ("G23", "R11", "foundations", "Records the company goals it serves, each with its source", company_goals_have_sources),
-    ("G24", "R11", "foundations", "Every roadmap goal names the company goal it serves", goals_serve_company_goals),
-    ("G25", "R11", "foundations", "Has a timeframe that the goals' deadlines cover", timeframe_is_covered),
-    ("G26", "R11", "foundations", "Names its audience", has_an_audience),
-    ("G27", "R11", "foundations", "Capacity is known: the amount, its unit and the buffer", capacity_is_known),
-    ("G28", "R5", "foundations", "Every goal a Later item names is a recorded goal", later_goals_are_recorded),
-    ("G29", "R16", "foundations", "No Next item ships after the goal it serves ends", next_ships_before_its_goal_ends),
+    ("G22", "R11", "direction", "Has a vision: what the product is, for whom, and why", has_a_vision),
+    ("G23", "R11", "direction", "Records the company goals it serves, each with its source", company_goals_have_sources),
+    ("G24", "R11", "direction", "Every roadmap goal names the company goal it serves", goals_serve_company_goals),
+    ("G25", "R11", "direction", "Has a timeframe that the goals' deadlines cover", timeframe_is_covered),
+    ("G26", "R11", "direction", "Names its audience", has_an_audience),
+    ("G27", "R11", "direction", "Capacity is known: the amount, its unit and the buffer", capacity_is_known),
+    ("G28", "R5", "direction", "Every goal a Later item names is a recorded goal", later_goals_are_recorded),
+    ("G29", "R16", "direction", "No Next item ships after the goal it serves ends", next_ships_before_its_goal_ends),
 ]
 # "shape" gates describe how a horizon's own record is written, such as its timeline or what a Next item must still learn;
 # they are skipped when asking what an item filed elsewhere would be ready for.
@@ -621,8 +621,8 @@ def unchased(roadmap_failed, items, roadmap):
 
 def overall(sections):
     """The Total: the equal average of the rows that have parts (owner, #157), so a full lane cannot lift weak
-    Foundations. Foundations always has parts; an empty lane is left out. With no item in any lane there is no Total
-    (owner, 2026-12-20): Foundations alone would read as a ready roadmap with nothing on it."""
+    Direction. Direction always has parts; an empty lane is left out. With no item in any lane there is no Total
+    (owner, 2026-12-20): Direction alone would read as a ready roadmap with nothing on it."""
     if not any(sections[lane]["total"] for lane in HORIZONS):
         return None
     counted = [part["passed"] / part["total"] for part in sections.values() if part["total"]]
@@ -711,7 +711,7 @@ def report(result):
         f"ready: {bar(score['pct'] or 0, 100)} {figure(score['pct'])}",
         section_line(result),
         rule,
-        f"{'Foundations':<30} {'':<6}[{bar(result['roadmap']['passed'], result['roadmap']['total'])}] {result['roadmap']['passed']}/{result['roadmap']['total']}",
+        f"{'Direction':<30} {'':<6}[{bar(result['roadmap']['passed'], result['roadmap']['total'])}] {result['roadmap']['passed']}/{result['roadmap']['total']}",
     ]
     for item in result["items"]:
         label = f"{item['id']}  {item['title']}"[:30]

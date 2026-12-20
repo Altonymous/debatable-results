@@ -6,12 +6,12 @@ explains it and is the fallback when code cannot be run. Gate numbers match the 
 ## The four rows
 
 The check reports readiness in four rows and a Total (R16, amendment confirmed, #157). Each row counts only its own
-bucket's parts. The Total is the equal average of the rows that have parts, rounded like the rows: Foundations
-always counts, and a lane with nothing in it is left out, so a full lane cannot lift weak Foundations. Until at least
+bucket's parts. The Total is the equal average of the rows that have parts, rounded like the rows: Direction
+always counts, and a lane with nothing in it is left out, so a full lane cannot lift weak Direction. Until at least
 one item is in a lane there is no Total (R16, amendment confirmed, 2026-12-20): it shows "—", and the score records
-null, never 100%, while Foundations still shows its own figure. Ready is not done: a plan for a risk counts.
+null, never 100%, while Direction still shows its own figure. Ready is not done: a plan for a risk counts.
 
-- **Foundations:** what the roadmap needs before any item: vision, company goals, roadmap goals, timeframe, owner and
+- **Direction:** what the roadmap needs before any item: vision, company goals, roadmap goals, timeframe, owner and
   audience, hard constraints, and the open questions that block the roadmap as a whole. Never items, sizes,
   dependencies, risks or item open questions.
 - **Now:** every gate of every Now item, and whether Now fits capacity (G04).
@@ -21,13 +21,13 @@ null, never 100%, while Foundations still shows its own figure. Ready is not don
 An item with no horizon is an Idea (#157): it meets no gate and counts in no row and not in the Total. It moves into
 a lane only when the person directs it.
 
-An item's open questions count against that item's row, not against Foundations. A row with nothing in it yet shows
+An item's open questions count against that item's row, not against Direction. A row with nothing in it yet shows
 "—". G08, that the roadmap has an item in a lane at all, counts in no row; it still blocks publishing, and while it
 fails there is no Total.
 
 ## Roadmap gates
 
-These apply once, to the whole roadmap. All but G04 and G08 count in the Foundations row.
+These apply once, to the whole roadmap. All but G04 and G08 count in the Direction row.
 
 | Gate | Passes when | Typical question to ask |
 |---|---|---|
@@ -44,7 +44,7 @@ These apply once, to the whole roadmap. All but G04 and G08 count in the Foundat
 | G25 | The timeframe has a start and a later end, no goal's deadline is before the start, and the latest deadline reaches the end | "What period does this roadmap cover?" |
 | G26 | It names its audience, which sets how much detail it needs | "Who will read this roadmap?" |
 | G27 | Capacity is known: the amount available, its unit, and the buffer held for unplanned work | "How much engineering time does the team have?" |
-| G28 | Every goal a Later item names is a recorded roadmap goal; a missing one is a Foundations open question | "Is that a goal this roadmap has?" |
+| G28 | Every goal a Later item names is a recorded roadmap goal; a missing one is a Direction open question | "Is that a goal this roadmap has?" |
 | G29 | No Next item's quarter ends after the deadline of the goal it serves; if one does, the goal or the timeframe is incomplete | "Will that goal still be running when this ships?" |
 
 G05 is retired: dependencies are each item's own gate, G33.

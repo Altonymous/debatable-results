@@ -48,7 +48,7 @@ evidence or estimate. When the person does not know, the gap is recorded as an o
   the work is done or its steps is recorded once as a note for the PRD or the task brief, and the coach asks nothing
   about it. If they cannot size yet, the item stays unsized with its open question, and the coach does not ask when they
   will know.
-- Amendment, confirmed (owner, 2026-12-20, #157), Foundations first: the roadmap coach works Foundations (R11)
+- Amendment, confirmed (owner, 2026-12-20, #157), Direction first: the roadmap coach works Direction (R11)
   before it takes any item, and asks for each part by the rules it already follows: one question at a time, never an
   answer of its own.
 
@@ -103,7 +103,7 @@ with no gate codes, such as `ready: █████░░░░░ 48% → 52%  
 change has no line.
 
 - Amendment, confirmed (owner, 2026-12-20, #157), readiness per row: the roadmap coach's readiness has one row
-  per bucket, Foundations, Now, Next and Later, each counting only its own bucket's parts, and a Total that stays the
+  per bucket, Direction, Now, Next and Later, each counting only its own bucket's parts, and a Total that stays the
   overall. Every figure comes from the script. A row at 100% shows a check mark with no words.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

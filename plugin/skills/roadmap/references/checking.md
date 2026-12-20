@@ -29,7 +29,7 @@ gap, or about whatever idea serves their learning most.
 
 The second line of the output, starting `ready:`, is the score, such as `ready: █████░░░░░ 48%`. Until an item is in
 a lane it has no figure, `ready: ░░░░░░░░░░ —`, and the first item gives one, such as `— → 52%`. The third gives one
-figure per row, such as `Foundations 60% · Now 100% ✓ · Next 40% · Later —`: each counts only its own bucket's parts,
+figure per row, such as `Direction 60% · Now 100% ✓ · Next 40% · Later —`: each counts only its own bucket's parts,
 a dash is a row with nothing in it yet, and a check mark is a row at 100% (`references/readiness-gates.md`, "The four
 rows"). Show it only as part of the map; the readiness line below uses the second line. Compare it with the
 score from the last check you ran in this conversation. When an accepted answer changed it, open the reply with the

@@ -14,6 +14,11 @@ An item is judged on its problem.
   says how solving the problem moves that goal; a goal that is not recorded fails ("not the goal"). A Later item may
   instead name a goal the roadmap does not have yet, which becomes a Direction open question (R11); a Later item
   with no goal at all is a wish and fails.
+- Amendment, confirmed (owner, 2026-12-20), several goal links: asked "Confirm the rule: several goal links allowed,
+  each with its own 'how it moves this goal', and a link without one fails?", the owner answered "Yes, confirm". An
+  item may link one or more roadmap goals; every link names a recorded goal (a Later link may name one not recorded
+  yet, as above) and says how solving the problem moves that goal, and a link without its own "how" fails. A file
+  with a single link still reads as one link.
 
 ## R6
 
@@ -76,6 +81,12 @@ The roadmap has one measurable goal: a metric with a baseline, a different targe
     invented.
   - Roadmap goals: one or more, each with a measure, a baseline, a different target, where it is read and a deadline,
     and each naming the company goal it serves.
+- Amendment, confirmed (owner, 2026-12-20), several company goals: asked "Should an item be able to serve several
+  roadmap goals, and a roadmap goal several company goals, as a confirmed rule?", the owner answered "I believe that
+  to be true.. does the industry disagree?"; asked then "Confirm the rule: several links allowed, each with its own
+  'how it moves this goal', and a link without one fails?", the owner answered "Yes, confirm". A roadmap goal may
+  name one or more company goals it serves, as a list of ids, and every one it names is a recorded company goal; the
+  "how" belongs to an item's goal links only (R5). A file with a single company goal still reads as one.
   - Timeframe: the period the roadmap covers; the goals' deadlines cover it.
   - Owner and audience: the audience sets how much detail it needs.
   - Hard constraints: capacity, fixed dates, budget; known facts, not estimates.
@@ -154,6 +165,13 @@ named owner. The check also reports the most committed horizon an item is ready 
   raises is captured in their words in an Ideas area, with no bar, outside the lanes and outside the score, and shown
   on the page below Later. It moves into a lane only when the learner directs it; the coach never moves an item
   itself.
+- Amendment, confirmed (owner, 2026-12-20, #157,
+  https://github.com/Altonymous/debatable-results/issues/157#issuecomment-7894420381, owner: "Yes, add to #157"),
+  import: the coach reads a roadmap in any form it is handed and never asks for it reformatted. Each part goes in its
+  slot in the document's own words, and what the document does not say stays empty as a gap. An item the document
+  gives a time for goes in the matching lane; one with no time is an Idea. The save file records the source, the
+  script grades the converted roadmap at once, and the coach gives its readiness rows; the person's understanding
+  keeps its own baseline. Then the coach goes on with one plain question, starting with Direction.
 
 ## R25
 

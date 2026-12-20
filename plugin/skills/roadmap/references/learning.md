@@ -6,8 +6,10 @@ explanations and the understanding map.
 
 ## The ideas
 
-The roadmap rests on six ideas. Each is something the person can carry to their next roadmap, not a fact about this
-one. The plain question is how the opening guide names it and how the map shows it before the person has met it.
+The roadmap rests on ten ideas. Each is something the person can carry to their next roadmap, not a fact about this
+one. The plain question is how the map shows it before the person has met it; the opening guide names the first six.
+The last four are the reasons behind the roadmap's four rows (#157). Each is met when the person's own roadmap first
+needs it, such as the first item they want their team to work on soon, never taught ahead of that.
 
 | Idea | Plain question | Owned (Ri) when the person can, unaided |
 |---|---|---|
@@ -17,6 +19,10 @@ one. The plain question is how the opening guide names it and how the map shows 
 | Prioritising against the goal | What do you do first? | Judge an item by how it moves the goal it sits under, including a request that arrives as a solution |
 | Sizing with engineering | How big is each piece? | Say why a size comes from the people who build it, and what a range and a confidence say that a single date does not |
 | Horizons and confidence | How sure are you about when? | Say why work further out carries less precision, and what a date on unsized work does to trust |
+| Direction before items | What does the roadmap need before any item? | Say why the vision, goals, timeframe and audience come first, and spot an item the roadmap's direction cannot judge |
+| Why work starting soon is estimated | What does work starting soon need? | Say why work the team starts soon needs the builders' estimate, earliest and latest dates and an owner |
+| Why the work after that asks a question | What must you learn before it starts? | Say why work wanted after that carries the question it must answer and an early signal instead of dates |
+| Why later work has no date | Why does later work carry no date? | Say why a date on work further out breaks trust, and what tells the team when to look at it again |
 
 ## What-if questions
 
@@ -66,35 +72,44 @@ after the answer, that it was a check, when that helps them see their progress; 
 
 ## The understanding map
 
-Keep a map of the six ideas, apart from the roadmap's readiness. Each idea is at one stage, and each stage is earned
+Keep a map of the ten ideas, apart from the roadmap's readiness. Each idea is at one stage, and each stage is earned
 only by its own check:
 
 | Stage | Earned when the person |
 |---|---|
 | not met yet | has not met the idea: no question has put it to work yet |
 | not yet | has met the idea, without a check passing |
-| Shu (follow) | explains the idea in their own words and applies it to their own case |
-| Ha (adapt) | spots where the rule bends in their case, or defends their answer under pushback |
-| Ri (own it) | uses the idea unprompted later, or catches a mistake the coach did not point out |
+| Shu (follow) | explains the idea in their own words |
+| Ha (adapt) | applies it to a new item when asked, or defends their answer under pushback |
+| Ri (own it) | raises it unprompted, or catches a mistake the coach did not point out |
 
-Shu comes from an own-words check; Ha from pushback, or from a what-if or contradiction in which they spot where the
-rule bends; Ri only from something the coach did not prompt: a surprise revisit they handle, the idea used before the
-coach raised it, or a mistake they catch themselves. Never move an idea
+Shu comes from an own-words check; Ha from applying the idea to an item it was not first met on, from pushback, or
+from a what-if or contradiction in which they spot where the rule bends; Ri only from something the coach did not
+prompt: the idea raised before the coach raised it, a surprise revisit they handle unasked, or a mistake they catch
+themselves (#157, owner: "ShuHaRi is about demonstration of mastery.. not about how to learn"). Never move an idea
 up for an answer the coach led them to, or for a claim ("I get it now") that was not checked.
 
+The map records what the person showed; it never changes how the coach asks. At every stage the first question on a
+point is the same open one, a gap is never named, and how far the questions go depends on their answers, not on the
+stage they have reached.
+
 Show the map when a stage changes, when the person asks how they are doing, and at the end of the session. Draw it in
-a code block: the overall percentage of stages earned out of the maximum (three per idea, so eighteen) with a bar of
+a code block: the overall percentage of stages earned out of the maximum (three per idea, so thirty) with a bar of
 ten cells, a marker on the idea in current focus, and a row per idea. A met idea's row has its name, a bar of nine
 cells (none filled for not yet, three for Shu, six for Ha, nine for Ri) and the stage name. An idea not met yet shows
 its plain question and "not met yet", with no bar, so no score stands beside an idea they have not seen:
 
-    Roadmap ideas                        overall: ██░░░░░░░░ 22%
+    Roadmap ideas                        overall: █░░░░░░░░░ 13%
       1 Outcome, not output            [██████░░░]  Ha
       2 A measurable goal              [███░░░░░░]  Shu   <- current focus
       3 Evidence                       [███░░░░░░]  Shu
       4 Prioritising against the goal  [░░░░░░░░░]  not yet
       5 How big is each piece?                      not met yet
       6 How sure are you about when?                not met yet
+      7 Direction before items         [░░░░░░░░░]  not yet
+      8 What does work starting soon need?          not met yet
+      9 What must you learn before it starts?       not met yet
+     10 Why does later work carry no date?          not met yet
 
 When a stage changes in a reply that also opens with the readiness line (`SKILL.md`, "The file and the check"), show
 only that idea's row, in the same code-block form; the full map waits for "how am I doing" and the end of the session.

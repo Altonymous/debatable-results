@@ -33,7 +33,7 @@ roadmap is held to it.
   where they come from. If nobody has given you one, that is the roadmap's first open question. The coach will never
   make one up for you.
 - **One or more roadmap goals.** Each one has a measure, today's value of it, a different target, where the number is
-  read, and a deadline. Each names the company goal it serves. A goal without a number cannot tell you whether the
+  read, and a deadline. Each names the company goal or goals it serves. A goal without a number cannot tell you whether the
   roadmap worked.
 - **A timeframe.** The period the roadmap covers, with a start and a later end. The goals' deadlines fall inside it,
   and the latest one reaches its end, so nothing in the period is working towards no goal.
@@ -58,8 +58,8 @@ Work in Now is work the team is about to start. People will plan around it, so i
 
 - **The problem.** Who has it and what it costs them, in at least six words. A problem that starts "Build" or "Add"
   is usually a solution in disguise, and the check warns about it.
-- **The goal it moves.** It names one of the roadmap's recorded goals and says how solving the problem moves it.
-  "Not the goal" does not pass.
+- **The goal it moves.** It names one or more of the roadmap's recorded goals and says, for each, how solving the
+  problem moves it. "Not the goal" does not pass.
 - **The approach.** A solution hypothesis, and the chunks of work behind it at the level of outcomes: what has to be
   true, not how. No task list.
 - **Its own success measure.** A measure with today's value, a different target, and where it is read. It is the

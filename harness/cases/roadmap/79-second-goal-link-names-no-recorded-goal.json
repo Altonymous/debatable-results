@@ -1,0 +1,27 @@
+{
+  "about": "Every goal link of a Now item names a recorded roadmap goal; one that does not fails G11 alone.",
+  "change": [
+    [
+      "set",
+      "items.0.goals",
+      [
+        {
+          "goal": "activation",
+          "moves_goal": "A user who cannot sign in cannot activate; halving first-sign-in failures lifts activation by about three points."
+        },
+        {
+          "goal": "efficiency",
+          "moves_goal": "Users who sign in on the first try open fewer first-week tickets."
+        }
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G11"
+      ]
+    }
+  }
+}

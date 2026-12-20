@@ -3,7 +3,7 @@
   "change": [
     [
       "set",
-      "items.3.goal",
+      "items.3.goals.0.goal",
       "retention"
     ]
   ],

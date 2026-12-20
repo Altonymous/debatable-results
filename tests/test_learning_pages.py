@@ -40,8 +40,8 @@ def test_no_page_names_a_gate_warning_or_requirement_by_number():
 
 
 def test_each_coach_page_lists_exactly_the_ideas_its_references_name():
-    assert table(PAGES["Roadmap-Coach"], "The six ideas") == reference_ideas(ROADMAP)
-    assert table(PAGES["Task-Brief-Coach"], "The six ideas") == reference_ideas(TASK_BRIEF)
+    assert table(PAGES["Roadmap-Coach"], "The ideas") == reference_ideas(ROADMAP)
+    assert table(PAGES["Task-Brief-Coach"], "The ideas") == reference_ideas(TASK_BRIEF)
     assert len(reference_ideas(ROADMAP)) == len(roadmap_check.IDEAS)
     assert len(reference_ideas(TASK_BRIEF)) == len(task_brief_check.IDEAS)
 

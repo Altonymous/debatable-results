@@ -1,0 +1,17 @@
+{
+  "about": "An item with no horizon field at all is not yet placed, not a broken file.",
+  "change": [
+    [
+      "del",
+      "items.3.horizon"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "D": [
+        "G09"
+      ]
+    }
+  }
+}

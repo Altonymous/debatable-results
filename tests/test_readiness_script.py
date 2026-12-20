@@ -113,6 +113,31 @@ def test_the_template_holds_no_placeholder_item_and_is_a_roadmap_that_fails_its_
     assert status == 1 and "G08" in [f["gate"] for f in json.loads(out)["roadmap"]["failed"]]
 
 
+def test_the_template_holds_no_capacity_unit_or_buffer_the_person_did_not_give():
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
+    assert status == 0
+    capacity = json.loads(out)["capacity"]
+    assert capacity == {"available": None, "unit": "", "buffer_pct": None}
+
+
+@pytest.mark.parametrize("unset", ["", None, "absent"])
+def test_an_item_with_no_horizon_is_not_yet_placed_and_never_treated_as_later(ready, unset):
+    later = next(item for item in ready["items"] if item["horizon"] == "later")
+    if unset == "absent":
+        del later["horizon"]
+    else:
+        later["horizon"] = unset
+    result = rc.check(ready)
+    item = next(item for item in result["items"] if item["id"] == later["id"])
+    assert result["ready"] is False and item["horizon"] is None
+    assert [f["gate"] for f in item["failed"]] == ["G09"] and "Not yet placed" in item["failed"][0]["message"]
+    assert item["passed"] < item["total"]
+    report = rc.report(result)
+    assert f"Item {later['id']} (not yet placed)" in report and "ready for: later" not in report
+    page = rc.render(ready)
+    assert "## Not yet placed" in page and "## Later" not in page
+
+
 def test_the_goal_section_shows_every_part_of_the_goal_or_says_it_is_not_set(ready):
     page = rc.render(ready)
     for line in (

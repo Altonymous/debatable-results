@@ -355,6 +355,54 @@ def test_an_empty_lane_is_left_out_of_the_total(ready):
     assert f"| **Total** | {result['score']['pct']}% |" in rc.render(ready)
 
 
+def perfect_foundations_and(ready, items):
+    ready["items"] = items
+    ready["open_questions"] = []
+    return ready
+
+
+def assert_no_total(roadmap, tmp_path):
+    result = rc.check(roadmap)
+    assert result["score"]["pct"] is None and rc.pct(result["sections"]["foundations"]) == 100
+    assert rc.report(result).split("\n")[1].endswith(" —") and "Direction 100% ✓" in rc.section_line(result)
+    assert "| **Total** | — |" in rc.render(roadmap) and f"| Direction | 100% {rc.DONE} |" in rc.render(roadmap)
+    path = tmp_path / "roadmap.json"
+    path.write_text(json.dumps(roadmap), encoding="utf-8")
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")
+    assert status == 1 and json.loads(out)["score"]["pct"] is None
+
+
+def test_with_no_items_there_is_no_total_however_good_the_foundations(ready, tmp_path):
+    """Owner, 2026-12-20: "Should Readiness show no figure until at least one item is in any lane ...?" "Yes"."""
+    assert_no_total(perfect_foundations_and(ready, []), tmp_path)
+
+
+def test_an_idea_alone_gives_no_total(ready, tmp_path):
+    idea = {**ready["items"][3], "horizon": ""}
+    assert_no_total(perfect_foundations_and(ready, [idea]), tmp_path)
+
+
+@pytest.mark.parametrize("lane", rc.HORIZONS)
+def test_one_item_in_any_lane_gives_a_total(ready, lane):
+    item = next(item for item in ready["items"] if item["horizon"] == lane)
+    result = rc.check(perfect_foundations_and(ready, [item]))
+    assert isinstance(result["score"]["pct"], int)
+
+
+def test_the_score_command_records_no_figure_while_nothing_is_in_a_lane(ready, tmp_path):
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
+    path = tmp_path / "roadmap.save.json"
+    path.write_text(json.dumps({**perfect_foundations_and(ready, []), "progress": json.loads(out)["progress"]}), encoding="utf-8")
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-21")
+    assert status == 0 and "readiness —" in out
+    progress = json.loads(path.read_text(encoding="utf-8"))["progress"]
+    assert progress["scores"][-1]["readiness_pct"] is None and progress["baseline"]["readiness_pct"] is None
+    assert progress["summaries"][-1]["readiness_pct"] is None
+    assert run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-22")[0] == 0, "a saved null readiness still reads"
+    record = rc.otlp_body(progress["summaries"][-1], 1)["resourceLogs"][0]["scopeLogs"][0]["logRecords"][0]
+    assert "readiness_pct" not in [attribute["key"] for attribute in record["attributes"]]
+
+
 def test_the_score_command_records_the_total_as_the_average(ready, tmp_path):
     ready["vision"] = ""
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")

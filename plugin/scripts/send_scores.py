@@ -40,7 +40,7 @@ def otlp_body(summary, time_unix_nano):
             return {"intValue": str(item)}
         return {"stringValue": str(item)}
 
-    flat = {key: item for key, item in summary.items() if key != "stages"} | {f"stages.{key}": item for key, item in summary["stages"].items()}
+    flat = {key: item for key, item in summary.items() if key != "stages" and item is not None} | {f"stages.{key}": item for key, item in summary["stages"].items()}
     return {
         "resourceLogs": [
             {

@@ -796,3 +796,12 @@ def test_ci_checks_the_version_on_every_pull_request_and_release_tag():
     release = (workflows / "release.yml").read_text(encoding="utf-8")
     assert 'scripts/release-tag "$BEFORE" "$GITHUB_SHA"' in release
     assert 'scripts/release-check "$TAG" origin/main' in release and 'scripts/version-check "$TAG"' in release
+
+
+def test_ci_labels_an_open_issue_without_a_milestone_and_clears_it_once_one_is_set():
+    workflow = (ROOT / ".github" / "workflows" / "issue-check.yml").read_text(encoding="utf-8")
+    assert "types: [opened, edited, milestoned, demilestoned]" in workflow
+    assert 'if [ "$STATE" = open ] && [ -z "$MILESTONE" ]' in workflow
+    assert "--add-label needs-milestone" in workflow and "--remove-label needs-milestone" in workflow
+    assert "MILESTONE: ${{ github.event.issue.milestone.title }}" in workflow
+    assert "--add-label needs-template" in workflow

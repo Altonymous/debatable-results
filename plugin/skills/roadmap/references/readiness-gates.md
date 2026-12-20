@@ -10,7 +10,7 @@ These apply once, to the whole roadmap.
 | Gate | Passes when | Typical question to ask |
 |---|---|---|
 | G01 | The goal has a statement, a metric with a name, a baseline number, a different target number and how it is measured, and a deadline | "What is that number today, and where do you read it?" |
-| G02 | The roadmap has an owner and a review date | "Who answers for this roadmap, and when do you next look at it?" |
+| G02 | The roadmap has an owner and a review date or a review cadence in the person's words | "Who answers for this roadmap, and how will you keep looking at it?" |
 | G03 | At least one thing is listed as not being done, each with a reason | "What did you decide not to do this period, and why?" |
 | G04 | The upper size estimates of all Now items add up to no more than capacity minus the buffer, in the same unit | "How many person-weeks does the team have, and how much goes to unplanned work?" |
 | G05 | Every dependency is on the roadmap, none loop, and no item depends on one in a later horizon | "Can this start before that one is done?" |

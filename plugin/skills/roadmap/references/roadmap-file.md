@@ -13,7 +13,8 @@ is not known; the check reports the gap.
 |---|---|
 | `title` | Name of the roadmap |
 | `owner` | The person who answers for it |
-| `review_date` | When it is next reviewed, `YYYY-MM-DD` |
+| `review_date` | When it is next reviewed, `YYYY-MM-DD`; may stay empty when `review_cadence` is set |
+| `review_cadence` | How it is reviewed, in the person's words, such as `monthly, shared with the team`; may stay empty when `review_date` is set |
 | `goal` | `statement`, `metric`, `deadline` (`YYYY-MM-DD`) |
 | `capacity` | `available` (number), `unit` (for example `person-weeks`), `buffer_pct` (percent held for unplanned work) |
 | `items` | The list of items; empty until the first is added |

@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Moves publication to a fresh repository that takes this one's name, one step at a time, each printed before it runs.
+
+Default run, in order: rename <owner/name> to <name>-archive (it stays private), create a private <owner/name>, push
+main and the v* tags to it and nothing else. Before the rename it refuses unless no pull request is open, local main
+is origin's main, and scripts/history-scan finds nothing in what will be pushed.
+--go-public runs last, after scripts/repo-move and scripts/secrets-copy: it refuses while the archive has an open
+issue or the new repository lacks a secret the workflows read, then makes the new repository public and protects main
+with every pull-request check required (decision 0004, #15).
+Each step first looks whether it is already done and says so, so a run that stopped can be run again. Nothing changes
+without --apply.
+
+Usage: scripts/publish [--apply] [--go-public] <owner/name>
+Exit status: 0 done (or planned), 1 stopped on an error or a refused precondition.
+
+Rules (each failure line starts with the rule's id):
+  M01  the arguments are not [--apply] [--go-public] and one owner/repo name
+  M02  a gh or git call failed
+  M04  a precondition does not hold; the message says which
+"""
+
+import json
+import subprocess
+import sys
+
+import move_common
+from move_common import NAME, Refusal
+
+
+def archive_of(repo):
+    return f"{repo}-archive"
+
+
+def protection_body(checks):
+    return {
+        "required_status_checks": {"strict": False, "contexts": checks},
+        "enforce_admins": False,
+        "required_pull_request_reviews": None,
+        "restrictions": None,
+    }
+
+
+def steps_for(repo, state, go_public):
+    """The ordered steps still to do. `state` says what already exists, as facts read from GitHub and git."""
+    if go_public:
+        todo = []
+        if state["visibility"] != "public":
+            todo.append(("make-public", f"make {repo} public"))
+        if not state["protected"]:
+            todo.append(("protect-main", f"protect main on {repo}: require {len(state['checks'])} pull-request checks"))
+        return todo
+    todo = []
+    if not state["archive_exists"]:
+        todo.append(("rename", f"rename {repo} to {archive_of(repo)}"))
+    if not state["new_exists"]:
+        todo.append(("create", f"create {repo} as a private repository"))
+    if not state["pushed"]:
+        todo.append(("push", f"push main and the v* tags to {repo}, nothing else"))
+    return todo
+
+
+def preconditions(repo, state, go_public):
+    """The reasons not to start; empty when it is safe."""
+    if go_public:
+        problems = []
+        if not state["new_exists"]:
+            problems.append(f"{repo} does not exist; run without --go-public first")
+        if state["open_issues"]:
+            problems.append(f"{archive_of(repo)} still has {state['open_issues']} open issue(s); run scripts/repo-move first")
+        if state["missing_secrets"]:
+            problems.append(f"{repo} lacks secret(s) {', '.join(state['missing_secrets'])}; run scripts/secrets-copy first")
+        return problems
+    problems = []
+    if not state["archive_exists"] and state["open_pull_requests"]:
+        problems.append(f"{state['open_pull_requests']} pull request(s) are open; merge or close them before the rename")
+    if not state["main_matches_origin"]:
+        problems.append("local main is not origin's main; fetch and fast-forward it")
+    return problems
+
+
+def run_step(kind, repo, checks):
+    name = repo.split("/")[1]
+    if kind == "rename":
+        move_common.gh("repo", "rename", f"{name}-archive", "--repo", repo, "--yes")
+    elif kind == "create":
+        move_common.gh("repo", "create", repo, "--private")
+    elif kind == "push":
+        move_common.git("push", f"https://github.com/{repo}.git", "refs/heads/main:refs/heads/main", "refs/tags/v*:refs/tags/v*")
+    elif kind == "make-public":
+        move_common.gh("repo", "edit", repo, "--visibility", "public", "--accept-visibility-change-consequences")
+    elif kind == "protect-main":
+        done = subprocess.run(
+            ["gh", "api", "-X", "PUT", f"repos/{repo}/branches/main/protection", "--input", "-"],
+            input=json.dumps(protection_body(checks)),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if done.returncode != 0:
+            raise Refusal("M02", f"gh api protection failed: {done.stderr.strip()}")
+
+
+def read_state(repo, root):
+    archive = archive_of(repo)
+    archive_exists = move_common.repo_exists(archive)
+    new_exists = move_common.repo_exists(repo) and archive_exists
+    move_common.git("fetch", "-q", "origin", "main", "--tags", cwd=root)
+    local = move_common.git("rev-parse", "refs/heads/main", cwd=root).strip()
+    origin = move_common.git("rev-parse", "refs/remotes/origin/main", cwd=root).strip()
+    state = {
+        "archive_exists": archive_exists,
+        "new_exists": new_exists,
+        "main_matches_origin": local == origin,
+        "open_pull_requests": 0,
+        "pushed": False,
+        "open_issues": 0,
+        "visibility": None,
+        "protected": False,
+        "missing_secrets": [],
+        "checks": move_common.pull_request_checks(root),
+    }
+    if not archive_exists:
+        state["open_pull_requests"] = len(json.loads(move_common.gh("pr", "list", "--repo", repo, "--state", "open", "--json", "number")))
+    if archive_exists:
+        state["open_issues"] = len([i for i in move_common.gh_pages(f"repos/{archive}/issues?state=open&per_page=100") if "pull_request" not in i])
+    if new_exists:
+        state["visibility"] = json.loads(move_common.gh("repo", "view", repo, "--json", "visibility"))["visibility"].lower()
+        remote = move_common.git("ls-remote", f"https://github.com/{repo}.git", "refs/heads/main", "refs/tags/v*", cwd=root)
+        want = move_common.git("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads/main", "refs/tags/v*", cwd=root)
+        have = {line for line in remote.splitlines() if "^{}" not in line}
+        state["pushed"] = all(f"{sha}\t{ref}" in have for sha, ref in (line.split(" ", 1) for line in want.splitlines()))
+        have_secrets = {s["name"] for s in json.loads(move_common.gh("secret", "list", "--repo", repo, "--json", "name"))}
+        state["missing_secrets"] = sorted(set(move_common.secrets_used(root)) - have_secrets)
+        protected = move_common.gh("api", f"repos/{repo}/branches/main/protection", allow_failure=True)
+        state["protected"] = protected.returncode == 0
+    return state
+
+
+def main(argv):
+    arguments = argv[1:]
+    apply, go_public = "--apply" in arguments, "--go-public" in arguments
+    names = [argument for argument in arguments if argument not in ("--apply", "--go-public")]
+    try:
+        if len(names) != 1 or not NAME.match(names[0]):
+            raise Refusal("M01", "usage: scripts/publish [--apply] [--go-public] <owner/name>")
+        repo = names[0]
+        root = move_common.checkout_root()
+        state = read_state(repo, root)
+        problems = preconditions(repo, state, go_public)
+        if problems:
+            raise Refusal("M04", "; ".join(problems))
+        todo = steps_for(repo, state, go_public)
+        if apply and not go_public and todo and todo[0][0] == "rename":
+            scan = subprocess.run([str(root / "scripts" / "history-scan"), repo], check=False)
+            if scan.returncode != 0:
+                raise Refusal("M04", "scripts/history-scan did not come back clean; fix that before anything is renamed")
+        for kind, text in todo:
+            print(("" if apply else "would ") + text)
+            if apply:
+                run_step(kind, repo, state["checks"])
+    except Refusal as refusal:
+        print(f"publish: {refusal.rule} {refusal}", file=sys.stderr)
+        return 1
+    print(f"publish: {'done' if apply else 'dry run, nothing changed'} ({len(todo)} step(s) to do)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

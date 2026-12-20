@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Copies a repository's labels and milestones to another, then moves its open issues there, each back in its
+milestone.
+
+GitHub does not transfer issues from a private repository to a public one, so run this while the destination is still
+private. Without --apply it only reads and prints what it would do. A label or milestone that already matches in the
+destination is skipped, and an issue that was already transferred no longer appears among the source's open issues,
+so a run that stopped part-way can be run again. A transfer drops the milestone, so each issue is put back in its
+milestone by title once it has moved; if that step fails the message gives the new issue and the milestone to set.
+
+Usage: scripts/repo-move [--apply] <from-owner/repo> <to-owner/repo>
+Exit status: 0 done (or planned), 1 stopped on an error or a bad argument.
+
+Rules (each failure line starts with the rule's id):
+  M01  the arguments are not [--apply] and two different owner/repo names
+  M02  a gh call failed or returned something that is not what was asked for
+"""
+
+import json
+import re
+import subprocess
+import sys
+
+NAME = re.compile(r"^[\w.-]+/[\w.-]+$")
+
+
+class Refusal(Exception):
+    def __init__(self, rule, message):
+        super().__init__(message)
+        self.rule = rule
+
+
+def label_wanted(label):
+    return {"name": label["name"], "color": label["color"].lower(), "description": label.get("description") or ""}
+
+
+def milestone_wanted(milestone):
+    return {
+        "title": milestone["title"],
+        "description": milestone.get("description") or "",
+        "due_on": (milestone.get("due_on") or "")[:10],
+        "state": milestone["state"],
+    }
+
+
+def plan(source_labels, destination_labels, source_milestones, destination_milestones, source_issues):
+    """The steps that make the destination match the source, in the order to run them."""
+    steps = []
+    have = {label["name"]: label_wanted(label) for label in destination_labels}
+    for label in map(label_wanted, source_labels):
+        if label["name"] not in have:
+            steps.append({"do": "create-label", **label})
+        elif have[label["name"]] != label:
+            steps.append({"do": "update-label", **label})
+    have = {milestone["title"]: milestone_wanted(milestone) for milestone in destination_milestones}
+    for milestone in map(milestone_wanted, source_milestones):
+        if milestone["title"] not in have:
+            steps.append({"do": "create-milestone", **milestone})
+        elif have[milestone["title"]] != milestone:
+            steps.append({"do": "update-milestone", **milestone})
+    for issue in source_issues:
+        if "pull_request" in issue:
+            continue
+        milestone = (issue.get("milestone") or {}).get("title")
+        steps.append({"do": "transfer-issue", "number": issue["number"], "milestone": milestone})
+    return steps
+
+
+def describe(step):
+    kind = step["do"]
+    if kind.endswith("-label"):
+        return f"{kind} {step['name']!r}"
+    if kind.endswith("-milestone"):
+        return f"{kind} {step['title']!r} ({step['state']}, due {step['due_on'] or 'none'})"
+    return f"transfer-issue #{step['number']} (milestone {step['milestone']!r})"
+
+
+def gh(*arguments):
+    done = subprocess.run(["gh", *arguments], capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise Refusal("M02", f"gh {' '.join(arguments[:3])} failed: {done.stderr.strip() or done.stdout.strip()}")
+    return done.stdout
+
+
+def gh_pages(path):
+    out = gh("api", "--paginate", "--slurp", path)
+    try:
+        return [item for page in json.loads(out) for item in page]
+    except (ValueError, TypeError) as error:
+        raise Refusal("M02", f"gh api {path} returned something that is not a list of pages: {error}") from error
+
+
+def read(repo):
+    return (
+        gh_pages(f"repos/{repo}/labels?per_page=100"),
+        gh_pages(f"repos/{repo}/milestones?state=all&per_page=100"),
+    )
+
+
+def apply_step(step, source, destination):
+    kind = step["do"]
+    if kind in ("create-label", "update-label"):
+        fields = ["-f", f"color={step['color']}", "-f", f"description={step['description']}"]
+        if kind == "create-label":
+            gh("api", "-X", "POST", f"repos/{destination}/labels", "-f", f"name={step['name']}", *fields)
+        else:
+            gh("api", "-X", "PATCH", f"repos/{destination}/labels/{step['name']}", *fields)
+    elif kind in ("create-milestone", "update-milestone"):
+        fields = ["-f", f"title={step['title']}", "-f", f"description={step['description']}", "-f", f"state={step['state']}"]
+        if step["due_on"]:
+            fields += ["-f", f"due_on={step['due_on']}T00:00:00Z"]
+        if kind == "create-milestone":
+            gh("api", "-X", "POST", f"repos/{destination}/milestones", *fields)
+        else:
+            number = next(m["number"] for m in gh_pages(f"repos/{destination}/milestones?state=all&per_page=100") if m["title"] == step["title"])
+            gh("api", "-X", "PATCH", f"repos/{destination}/milestones/{number}", *fields)
+    else:
+        url = gh("issue", "transfer", str(step["number"]), destination, "--repo", source).strip()
+        if step["milestone"]:
+            try:
+                gh("issue", "edit", url, "--milestone", step["milestone"])
+            except Refusal as refusal:
+                raise Refusal("M02", f"#{step['number']} moved to {url} but is not in milestone {step['milestone']!r}: {refusal}") from refusal
+
+
+def main(argv):
+    arguments = argv[1:]
+    apply = "--apply" in arguments
+    names = [argument for argument in arguments if argument != "--apply"]
+    try:
+        if len(names) != 2 or not all(NAME.match(name) for name in names) or names[0] == names[1]:
+            raise Refusal("M01", "usage: scripts/repo-move [--apply] <from-owner/repo> <to-owner/repo>")
+        source, destination = names
+        source_labels, source_milestones = read(source)
+        destination_labels, destination_milestones = read(destination)
+        issues = gh_pages(f"repos/{source}/issues?state=open&per_page=100")
+        steps = plan(source_labels, destination_labels, source_milestones, destination_milestones, issues)
+        for step in steps:
+            print(("" if apply else "would ") + describe(step))
+            if apply:
+                apply_step(step, source, destination)
+    except Refusal as refusal:
+        print(f"repo-move: {refusal.rule} {refusal}", file=sys.stderr)
+        return 1
+    counts = {}
+    for step in steps:
+        counts[step["do"]] = counts.get(step["do"], 0) + 1
+    summary = ", ".join(f"{kind} {count}" for kind, count in sorted(counts.items())) or "nothing to do"
+    print(f"repo-move: {'done' if apply else 'dry run, nothing changed'} ({summary})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

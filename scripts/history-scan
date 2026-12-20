@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Reads everything that would become public against the private-terms list, and reports where it matches, never what.
+
+Read-only. Scans the commits (their messages and diffs) reachable from main and the v* tags, which are all the new
+repository will receive, plus every issue, pull request, comment, release, label and milestone text of the source
+repository, which the issue transfer carries over. --all also scans every ref, including each refs/pull/* that the
+script fetches into this clone, to show what the closed pull requests still hold. The list is found the way
+scripts/private-scan finds it.
+
+Usage: scripts/history-scan [--all] <owner/repo>
+Exit status: 0 clean, 1 at least one hit, 2 the list or a source could not be read.
+
+Rules (each failure line starts with the rule's id):
+  M01  the arguments are not [--all] and one owner/repo name
+  M02  a gh or git call failed
+  M03  no usable list of private terms, or a line of it is not a regular expression or matches an empty line
+"""
+
+import re
+import sys
+
+import move_common
+from move_common import NAME, Refusal
+
+RECORDS = {
+    "issues?state=all": ("issue or pull request", ("title", "body")),
+    "issues/comments": ("comment", ("body",)),
+    "pulls/comments": ("review comment", ("body",)),
+    "releases": ("release", ("name", "tag_name", "body")),
+    "labels": ("label", ("name", "description")),
+    "milestones?state=all": ("milestone", ("title", "description")),
+}
+
+
+def compile_terms(terms):
+    patterns = []
+    for number, term in enumerate(terms, 1):
+        try:
+            pattern = re.compile(term, re.IGNORECASE)
+        except re.error as error:
+            raise Refusal("M03", f"list line {number} is not a valid regular expression") from error
+        if pattern.search(""):
+            raise Refusal("M03", f"list line {number} matches an empty line, so it would match every line")
+        patterns.append(pattern)
+    return re.compile("|".join(f"(?:{p.pattern})" for p in patterns), re.IGNORECASE)
+
+
+def scan_log(lines, pattern):
+    """Hit counts per commit from `git log -p --format='commit %H'` output."""
+    hits, commit = {}, None
+    for line in lines:
+        if line.startswith("commit ") and re.fullmatch(r"commit [0-9a-f]{40}", line):
+            commit = line.split()[1]
+        elif commit and pattern.search(line):
+            hits[commit] = hits.get(commit, 0) + 1
+    return hits
+
+
+def location(record, kind):
+    """Where a record is, by number or id: its title or name could itself be the private term."""
+    own = record.get("number") or record.get("id")
+    parent = re.search(r"/(?:issues|pulls)/(\d+)$", record.get("issue_url") or record.get("pull_request_url") or "")
+    if parent and kind != "issue or pull request":
+        return f"{kind} {record.get('id')} on #{parent.group(1)}"
+    return f"{kind} #{own}" if own else kind
+
+
+def scan_records(records, kind, fields, pattern):
+    """(location, hit count) for each record whose text matches."""
+    found = []
+    for record in records:
+        count = sum(len(pattern.findall(str(record.get(field) or ""))) for field in fields)
+        if count:
+            found.append((location(record, kind), count))
+    return found
+
+
+def refs_holding(sha, root):
+    out = move_common.git("for-each-ref", "--contains", sha, "--format=%(refname)", cwd=root)
+    refs = [ref for ref in out.splitlines() if ref]
+    return ", ".join(refs[:3]) + (f" and {len(refs) - 3} more" if len(refs) > 3 else "")
+
+
+def main(argv):
+    arguments = argv[1:]
+    everything = "--all" in arguments
+    names = [argument for argument in arguments if argument != "--all"]
+    try:
+        if len(names) != 1 or not NAME.match(names[0]):
+            raise Refusal("M01", "usage: scripts/history-scan [--all] <owner/repo>")
+        root = move_common.checkout_root()
+        pattern = compile_terms(move_common.private_terms(root))
+        if everything:
+            move_common.git("fetch", "-q", "origin", "+refs/pull/*/head:refs/pull/*", cwd=root)
+        selection = ["--all"] if everything else ["refs/heads/main", "--tags=v*"]
+        log = move_common.git("log", *selection, "-p", "--format=commit %H", cwd=root)
+        findings = [
+            (f"commit {sha[:10]} (in {refs_holding(sha, root)})", count)
+            for sha, count in scan_log(log.splitlines(), pattern).items()
+        ]
+        for path, (kind, fields) in RECORDS.items():
+            records = move_common.gh_pages(f"repos/{names[0]}/{path}{'&' if '?' in path else '?'}per_page=100")
+            findings += scan_records(records, kind, fields, pattern)
+    except Refusal as refusal:
+        print(f"history-scan: {refusal.rule} {refusal}", file=sys.stderr)
+        return 2 if refusal.rule != "M01" else 1
+    for where, count in findings:
+        print(f"history-scan: {count} hit(s) in {where}")
+    if findings:
+        print(f"history-scan: {len(findings)} place(s) hold a private term", file=sys.stderr)
+        return 1
+    print(f"history-scan: clean ({'every ref' if everything else 'main and v* tags'}, and the text of {names[0]})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

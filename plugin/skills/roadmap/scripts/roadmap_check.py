@@ -6,7 +6,7 @@ code means the same roadmap always gets the same verdict, and nobody can talk th
 
 Usage:
     roadmap_check.py check roadmap.json [--json]
-    roadmap_check.py render roadmap.json
+    roadmap_check.py render roadmap.json [--html [--date YYYY-MM-DD]]
     roadmap_check.py template [--from old.save.json]
     roadmap_check.py score roadmap.save.json [--document other.json] [--date YYYY-MM-DD]
 
@@ -18,12 +18,14 @@ Each gate cites the requirement it implements (R numbers, from docs/requirements
 
 import argparse
 import copy
+import html
 import json
 import re
 import secrets
 import sys
 import time
 from datetime import date, timedelta
+from pathlib import Path
 
 HORIZONS = ("now", "next", "later")
 RISKS = ("value", "usability", "feasibility", "viability")
@@ -924,6 +926,255 @@ def render(roadmap):
     return "\n".join(out) + "\n"
 
 
+PAGE_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "roadmap-template.html"
+NOTE = re.compile(r"<!-- TEMPLATE NOTE.*?-->\n", re.DOTALL)
+PART = re.compile(r"<!-- REPEAT ([\w-]+) -->(.*?)<!-- END \1 -->|\{\{(\w+)\}\}", re.DOTALL)
+# The chips each lane's cards show, in order, by gate; the goal line stands for G11. references/roadmap-file.md
+# ("The page") lists the same table, and a test keeps the two and ITEM_GATES in step.
+CHIPS = {
+    "now": {
+        "G10": "Problem",
+        "G13": "Approach",
+        "G30": "Chunks",
+        "G16": "Size",
+        "G17": "Success metric",
+        "G18": "Evidence",
+        "G19": "Risks",
+        "G20": "Owner",
+        "G21": "Dates",
+        "G33": "Order",
+        "G34": "Questions owned",
+        "G35": "Answers in time",
+    },
+    "next": {
+        "G10": "Problem",
+        "G13": "Approach",
+        "G14": "Size",
+        "G15": "Quarter",
+        "G31": "Early signal",
+        "G32": "To learn",
+        "G33": "Order",
+        "G34": "Questions owned",
+        "G35": "Answers in time",
+    },
+    "later": {"G10": "Problem", "G12": "No date", "G34": "Questions owned"},
+}
+GOAL_LINE = "G11"
+DASH = "—"
+
+
+def fill(page, values):
+    """Copies each REPEAT block once per entry values[name] lists, and puts each {{name}} value in, escaped.
+
+    One pass, so text from the save file is never read again as a part of the template."""
+
+    def part(match):
+        if match.group(3):
+            return html.escape(str(values[match.group(3)]))
+        return "".join(fill(match.group(2), {**values, **entry}) for entry in values[match.group(1)])
+
+    return PART.sub(part, page)
+
+
+def dash(value):
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return f"{value:g}"
+    return text(value) or DASH
+
+
+def listed(value):
+    return [text(entry) for entry in rows(value) if text(entry)]
+
+
+def one(flag):
+    return [{}] if flag else []
+
+
+def page_figure(value):
+    """A readiness row as the page shows it: the figure, its bar, and a tick at 100."""
+    return {"figure": figure(value), "pct": value or 0, "done": one(value == 100)}
+
+
+def hue(order, prefix):
+    return f"{prefix}-{order}" if order <= 9 else ""
+
+
+def question_for(entry):
+    blocks = listed(obj(entry).get("blocks"))
+    return "Roadmap" if "roadmap" in blocks else ", ".join(blocks) or DASH
+
+
+def page_values(roadmap, result, today):
+    """Every value on the roadmap page, from the save file and its check result only."""
+    roadmap = upgraded(roadmap)
+    timeframe, capacity = obj(roadmap.get("timeframe")), obj(roadmap.get("capacity"))
+    company = [obj(entry) for entry in rows(roadmap.get("company_goals"))]
+    company_order = {text(entry.get("id")): n for n, entry in enumerate(company, 1)}
+    goal_order = {text(goal.get("id")): n for n, goal in enumerate(goals(roadmap), 1)}
+
+    def detail(label, value):
+        return {"label": label, "known": [{"value": value}] if value else [], "unknown": one(not value)}
+
+    start, end = text(timeframe.get("start")), text(timeframe.get("end"))
+    review = text(roadmap.get("review_date")) or text(roadmap.get("review_cadence"))
+    available = number(capacity.get("available"))
+    buffer = number(capacity.get("buffer_pct"))
+
+    def company_served(goal):
+        return [
+            {"co": hue(company_order[name], "co"), "label": f"C{company_order[name]}", "words": text(company[company_order[name] - 1].get("statement"))}
+            for name in served(goal)
+            if name in company_order
+        ]
+
+    goal_rows = []
+    for goal in goals(roadmap):
+        metric = obj(goal.get("metric"))
+        order = goal_order[text(goal.get("id"))]
+        links = company_served(goal)
+        goal_rows.append(
+            {
+                "hue": hue(order, "hue"),
+                "label": f"R{order}",
+                "statement": dash(goal.get("statement")),
+                "served": links,
+                "serves-none": one(not links),
+                "baseline": dash(metric.get("baseline")),
+                "target": dash(metric.get("target")),
+                "unit": dash(metric.get("unit")),
+                "measure": dash(metric.get("name")),
+                "deadline": dash(goal.get("deadline")),
+                "tracked_in": dash(metric.get("measured_by")),
+            }
+        )
+
+    checked = {entry["id"]: entry for entry in result["items"]}
+    questions = [obj(entry) for entry in rows(roadmap.get("open_questions")) if text(obj(entry).get("question"))]
+    cut = [obj(entry) for entry in rows(roadmap.get("not_doing")) if text(obj(entry).get("item"))]
+
+    def card(item):
+        horizon = placed(item)
+        found = checked[text(item.get("id"))]
+        failed = {entry["gate"] for entry in found["failed"]}
+        links = []
+        for name, _moves in goal_links(item):
+            if name in goal_order:
+                order = goal_order[name]
+                links.append({"hue": hue(order, "hue"), "label": f"R{order}", "words": text(goal_named(roadmap, name).get("statement"))})
+            elif name:
+                links.append({"hue": "", "label": name, "words": "not on this roadmap yet"})
+        values = {
+            "id": text(item.get("id")),
+            "title": dash(item.get("title")),
+            "goal-gap": one(GOAL_LINE in failed),
+            "served": links,
+            "problem": dash(item.get("problem")),
+            "chip": [{"chip": chip, "state": "gap" if gate in failed else "ok"} for gate, chip in CHIPS[horizon].items()],
+            "passed": found["passed"],
+            "total": found["total"],
+            "waits": [{"ids": ", ".join(listed(item.get("depends_on")))}] if listed(item.get("depends_on")) else [],
+        }
+        size, timeline = obj(item.get("size")), obj(item.get("timeline"))
+        if horizon == "now":
+            metric = obj(item.get("metric"))
+            moves = [f"R{goal_order[name]}: {how}" if name in goal_order else how for name, how in goal_links(item) if how]
+            success = DASH
+            if text(metric.get("name")):
+                success = f"{text(metric.get('name'))}: {dash(metric.get('baseline'))} → {dash(metric.get('target'))} {text(metric.get('unit'))}".rstrip()
+            low, high = number(size.get("low")), number(size.get("high"))
+            fixed = timeline.get("type") == "hard_date"
+            values |= {
+                "moves": [{"moves": how} for how in moves] or [{"moves": DASH}],
+                "solution": dash(item.get("solution")),
+                "chunk": [{"chunk": chunk} for chunk in listed(item.get("chunks"))] or [{"chunk": DASH}],
+                "success": success,
+                "tracked_in": dash(metric.get("measured_by")),
+                "size": f"{low:g}–{high:g} {text(size.get('unit'))}, sized by {dash(size.get('sized_by'))}" if low is not None and high is not None else DASH,
+                "range": [] if fixed else [{"earliest": dash(timeline.get("earliest")), "latest": latest(timeline)}],
+                "fixed": [{"date": dash(timeline.get("date")), "reason": dash(timeline.get("reason"))}] if fixed else [],
+                "owner": dash(item.get("owner")),
+            }
+        elif horizon == "next":
+            blocking = sorted((entry for entry in questions if text(item.get("id")) in listed(entry.get("blocks"))), key=lambda entry: text(entry.get("due")) or "9999")
+            learn = blocking[0] if blocking else {}
+            signal = text(item.get("early_signal")) or DASH
+            if text(item.get("confidence")):
+                signal += f" · confidence {text(item.get('confidence'))}"
+            low, high = number(size.get("low")), number(size.get("high"))
+            rough = text(size.get("label")) or (f"{low:g}–{high:g} {text(size.get('unit'))}".rstrip() if low is not None and high is not None else DASH)
+            values |= {
+                "solution": dash(item.get("solution")),
+                "early_signal": signal,
+                "size": rough,
+                "quarter": dash(timeline.get("quarter")),
+                "question": dash(learn.get("question")),
+                "owner": dash(learn.get("owner")),
+                "due": dash(learn.get("due")),
+            }
+        else:
+            values |= {"trigger": [{"trigger": text(item.get("trigger"))}] if text(item.get("trigger")) else []}
+        return values
+
+    def latest(timeline):
+        sure = number(timeline.get("confidence_pct"))
+        return dash(timeline.get("latest")) + (f" ({sure:g}% sure)" if sure is not None else "")
+
+    items = [obj(item) for item in rows(roadmap.get("items"))]
+    lanes = {}
+    for horizon in HORIZONS:
+        own = [card(item) for item in items if placed(item) == horizon]
+        section = result["sections"][horizon]
+        lanes[horizon] = [{**page_figure(pct(section)), "item": own, "no-item": one(not own)}]
+    direction = result["sections"]["direction"]
+    ordered = sorted(questions, key=lambda entry: (question_for(entry) != "Roadmap", question_for(entry)))
+    constraints = listed(roadmap.get("constraints"))
+    return {
+        "title": result["title"],
+        "draft": one(not result["ready"]),
+        "detail": [
+            detail("Owner", text(roadmap.get("owner"))),
+            detail("Audience", text(roadmap.get("audience"))),
+            detail("Timeframe", f"{start} to {end}" if start and end else ""),
+            detail("Review", review),
+        ],
+        "capacity": [{"available": f"{available:g} {text(capacity.get('unit'))}".rstrip(), "held": [{"buffer": f"{buffer:g}"}] if buffer is not None else []}]
+        if available is not None
+        else [],
+        "no-capacity": one(available is None),
+        "updated": today,
+        "constraint": [{"constraint": entry} for entry in constraints],
+        "no-constraint": one(not constraints),
+        **page_figure(result["score"]["pct"]),
+        "direction": [
+            {
+                **page_figure(pct(direction)),
+                "vision": dash(roadmap.get("vision")),
+                "company-goal": [
+                    {"co": hue(n, "co"), "label": f"C{n}", "statement": dash(entry.get("statement")), "source": dash(entry.get("source"))}
+                    for n, entry in enumerate(company, 1)
+                ],
+                "no-company-goal": one(not company),
+                "goal": goal_rows,
+                "no-goal": one(not goal_rows),
+            }
+        ],
+        **lanes,
+        "idea": [{"idea": dash(item.get("title"))} for item in items if placed(item) is None],
+        "no-idea": one(not any(placed(item) is None for item in items)),
+        "not-doing": [{"item": text(entry.get("item")), "reason": dash(entry.get("reason"))} for entry in cut],
+        "no-not-doing": one(not cut),
+        "question": [
+            {"for": question_for(entry), "question": dash(entry.get("question")), "owner": dash(entry.get("owner")), "due": dash(entry.get("due"))} for entry in ordered
+        ],
+        "no-question": one(not questions),
+    }
+
+
+def render_html(roadmap, today):
+    """The roadmap as one static HTML page, from assets/roadmap-template.html. The draft mark stays until it is ready."""
+    return fill(NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8")), page_values(roadmap, check(roadmap), today))
+
+
 TEMPLATE = {
     "title": "",
     "source": "",
@@ -1306,7 +1557,10 @@ def main(argv=None):
     checking = commands.add_parser("check", help="apply the gates and print the readiness map")
     checking.add_argument("file")
     checking.add_argument("--json", action="store_true", help="print the result as JSON")
-    commands.add_parser("render", help="print the roadmap as a Markdown page").add_argument("file")
+    rendering = commands.add_parser("render", help="print the roadmap as a Markdown page, or with --html as an HTML page")
+    rendering.add_argument("file")
+    rendering.add_argument("--html", action="store_true", help="print the HTML page instead")
+    rendering.add_argument("--date", help="the Updated date on the HTML page, YYYY-MM-DD; today by default")
     commands.add_parser("template", help="print an empty roadmap file")
     importing = commands.add_parser("import", help="print a save file converted from a roadmap in Markdown, text or JSON")
     importing.add_argument("file")
@@ -1325,6 +1579,12 @@ def main(argv=None):
         if args.command == "summary":
             return summary_command(args, IDEAS, load)
         roadmap = load(args.file)
+        if args.command == "render" and args.html:
+            if args.date is not None and day(args.date) is None:
+                print("roadmap_check: --date needs a date like 2027-01-31", file=sys.stderr)
+                return 2
+            sys.stdout.write(render_html(roadmap, args.date or date.today().isoformat()))
+            return 0
         if args.command == "render":
             sys.stdout.write(render(roadmap))
             return 0

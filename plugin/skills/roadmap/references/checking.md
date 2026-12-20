@@ -98,8 +98,10 @@ the token, and never write one into any file.
 
     python3 <skill>/scripts/roadmap_check.py render roadmap.save.json
 
-Put its output, unchanged, where the person chose. An HTML page is the exception: it is filled from
-`assets/roadmap-template.html` with the figures from `check --json` (see "The page" in `references/roadmap-file.md`).
-Every other destination gets the same rendered text: do not retype, reword or reformat it, and keep the draft mark
+    python3 <skill>/scripts/roadmap_check.py render roadmap.save.json --html
+
+Put the output, unchanged, where the person chose. The first prints Markdown; the second prints the HTML page, filled
+from `assets/roadmap-template.html`, for an artifact or an `.html` file (see "The page" in `references/roadmap-file.md`).
+Every destination gets the printed text: do not retype, reword or reformat it, and keep the draft mark
 a page with failing gates carries. With no file tools there is no file to write, and with no artifact tool there is no artifact. Keep the save file beside the Markdown file, or give it
 to the person in the chat when the page went to an artifact or the chat, so the session can be resumed.

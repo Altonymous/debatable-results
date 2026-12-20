@@ -115,3 +115,20 @@ def test_markdown_render_is_unchanged_without_html(tmp_path, ready):
     path.write_text(json.dumps(ready), encoding="utf-8")
     status, out, _ = run(sys.executable, ROADMAP_SCRIPT, "render", path)
     assert status == 0 and out.startswith(f"# {ready['title']}")
+
+
+def test_the_page_key_is_kept_off_the_page(tmp_path, ready):
+    ready["page"] = {"where": "confluence", "id": "PAGE-4471"}
+    page, result = page_of(tmp_path, ready)
+    assert result["ready"] and "PAGE-4471" not in page and "confluence" not in page
+
+
+def test_no_link_on_the_page_takes_its_address_from_the_save_file():
+    assert not re.search(r"""(?:href|src)\s*=\s*["']?[^"'>]*\{\{""", TEMPLATE)
+
+
+def test_a_bad_date_is_refused(tmp_path, ready):
+    path = tmp_path / "roadmap.save.json"
+    path.write_text(json.dumps(ready), encoding="utf-8")
+    status, out, err = run(sys.executable, ROADMAP_SCRIPT, "render", path, "--html", "--date", "2027-13-01")
+    assert status == 2 and not out and "--date" in err

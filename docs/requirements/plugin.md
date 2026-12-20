@@ -41,6 +41,10 @@ evidence or estimate. When the person does not know, the gap is recorded as an o
   sentence, such as "not yet, three parts are open", then asks one plain question about the most important open part. It
   gives no list, no field or gate names, and never "the script says". When the coach has drifted from the work, it says
   so as its own choice, or not at all, and never puts it on the person.
+- Amendment, confirmed (owner, 2026-12-20, #103), analogies: an explanation may use an analogy from outside the
+  person's field, and the coach may first ask about an area they know outside their work to build it from. A measure
+  from their own product or field, in an analogy or anywhere else, is still handing them the answer. A what-if leaves
+  the measure for the person to name (#107).
 - Amendment, confirmed (owner, 2026-12-20, #144), chunks before size: before asking for a size, the roadmap coach checks
   that the person can name the chunks of work behind the approach at outcome level, such as "installed in the org" or
   "scores reach Grafana". If they cannot, it asks one question that gets them to name the chunks, records them in their

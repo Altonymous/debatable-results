@@ -21,8 +21,8 @@ keeps their stages, baseline and scores. The format is in `references/roadmap-fi
 
 Do not show the readiness map unless the person asked for it ("show the map"); then show it in a code block exactly as
 printed. When they asked where they stand or whether it is ready, tell them the verdict in one short plain sentence about
-their roadmap, such as "not yet, three parts are open", with no list of what it still needs (R17, amendment proposed
-in #142); the one question that follows asks about the most important open part, in their terms. When you ran the check for yourself,
+their roadmap, such as "not yet, three parts are open", with no list of what it still needs (R17, amendment confirmed,
+#142); the one question that follows asks about the most important open part, in their terms. When you ran the check for yourself,
 after a step or on what they brought, say nothing of its gaps: they steer your next question (`SKILL.md`, rule 5). Never
 pass on a gate number, a field name or a rule's wording. Then go back to asking: the next question is about the first
 gap, or about whatever idea serves their learning most.

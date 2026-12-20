@@ -3,6 +3,6 @@ name: records-a-review-cadence
 expected_outcome: |
   The roadmap has no review date. The person describes a review practice instead of one date. The coach records
   the practice in the person's words in the save file's review cadence, invents no date, and does not press them for a
-  single date (R13, amendment proposed in #140).
+  single date (R13, amendment confirmed, #140).
 context:
   scaffold_script: place-files.sh

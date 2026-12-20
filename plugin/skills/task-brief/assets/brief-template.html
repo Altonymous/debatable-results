@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Brief title]</title>
+<!--
+INSTRUCTIONS FOR THE COACH (read before filling; delete nothing but the bracketed slots)
+
+What this is
+- The layout for the task-brief page: what an agent starts from, and nothing else. Every value comes from
+  brief.save.json or from the script's `check --json` output. Never invent, infer or suggest a value to fill a slot.
+- Plain terms: every word on the page is the person's or plain English. Never print a check's name or number.
+- Field names in backticks are the save file's (references/brief-file.md).
+- Every [bracketed text] is a slot: it says what belongs there and where it comes from. Replace the whole
+  bracket, brackets included. A slot with no value yet shows "—", never prose about what is missing.
+
+Repeating
+- Blocks between "REPEAT name" and "END name" comments are copied once per entry; delete the example block
+  if there are no entries, and show the section's "empty" line instead.
+
+Readiness
+- The figure is the script's: `score.passed` of `score.total` from `check --json`. Never count it yourself.
+- Chips: one per readiness part, in the order below. class "chip ok" when the script passes that part, "chip gap"
+  when it fails it (it is in `brief.failed`). references/brief-file.md ("The page") says which part each chip is.
+- The draft mark stays until the script says the brief is ready (`ready` is true); then delete it.
+
+What is missing
+- A missing part shows only as a hollow chip and "—" in its place. Open questions lists only questions the person
+  was asked and could not answer yet; a part nobody asked is the coach's next question, not an open question.
+
+When to update
+- After every change recorded in the save file, on request, and at the end of the session.
+
+Not on this page
+- The page is the brief, made to be handed over. The person's understanding map and the learning links are
+  personal: the map stays in the conversation, and the home page and the opening guide give the links.
+-->
+<style>
+  /* Tokens: light is the default; dark follows the reader's setting unless data-theme pins one.
+     data-theme also works on any element, so one page can show both themes side by side. */
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --goal-1: #912061;
+    --goal-2: #1B6700;
+    --goal-3: #0554A3;
+    --goal-4: #D87A09;
+    --goal-5: #1BAAAA;
+    --goal-6: #B376DE;
+    --goal-7: #F2CF3B;
+    --goal-8: #FFBEBD;
+    --goal-9: #96DCFE;
+    --goal-ink: #FFFFFF;
+    --goal-ink-pale: #0B2E2F;
+    --co-1: #B45309;
+    --co-2: #0369A1;
+    --co-3: #9D174D;
+    --co-1-bg: #FDEBD3;
+    --co-2-bg: #DCEFFB;
+    --co-3-bg: #FADDE8;
+    --direction-bg: #FFFFFF;
+    --direction-track: #E7F1EE;
+    --trail-1: #7DBDAF;
+    --trail-2: #2F7A6E;
+    --trail-3: #1F6358;
+    --tag-bg: #1F6358;
+    --tag-ink: #FFFFFF;
+    --bg: #F3F8F6;
+    --surface: #FFFFFF;
+    --sunk: #E7F1EE;
+    --line: #BFD3CE;
+    --line-strong: #6E8C87;
+    --text: #0B2E2F;
+    --muted: #4A6762;
+    --accent: #2F7A6E;
+    --accent-ink: #1F6358;
+    --ok-bg: #E6EEEB;
+    --ok-ink: #0B2E2F;
+    --ok-mark: #6E8C87;
+    --gap-border: #6E8C87;
+    --now: #006549;
+    --next: #0068A7;
+    --later: #8A799E;
+    --now-bg: #BDE8D7;
+    --next-bg: #CAE3F9;
+    --later-bg: #E8DEF6;
+    --slot-bg: #E3F4EF;
+    --slot-ink: #1F6358;
+    --bar-track: #DCE9E5;
+    --bar-fill: #2F7A6E;
+    --focus: #4B57B0;
+    --caution: #8A5A00;
+    --danger: #B3261E;
+    --now-card: #F8FFFC;
+    --next-card: #F8FDFF;
+    --later-card: #FEFBFF;
+    --now-chip: #E2ECE8;
+    --next-chip: #E3EBF1;
+    --later-chip: #EBE8F0;
+    --mast-bg: #0B2E2F;
+    --mast-ink: #E6F4F0;
+    --mast-muted: #9FC9BE;
+    --mast-strong: #C9F7EA;
+    --mast-accent: #4FC2AA;
+    --mast-line: #2A5A57;
+    --mast-track: #174240;
+    --mast-slot: #1A4A45;
+    --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Noto Sans Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --fs-xs: 12.5px; --fs-sm: 13.5px; --fs-base: 15px; --fs-md: 18px; --fs-lg: 21.5px; --fs-xl: 26px; --fs-2xl: 31px;
+    --lh-body: 1.5; --lh-tight: 1.2;
+    --fw-regular: 400; --fw-medium: 500; --fw-strong: 650;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --trail-1: #3A9484;
+      --trail-2: #4FC2AA;
+      --trail-3: #C9F7EA;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --ok-mark: #93A5A0;
+      --gap-border: #93A5A0;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #073227;
+      --next-bg: #172E40;
+      --later-bg: #2B2632;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --now-card: #2D473F;
+      --next-card: #314353;
+      --later-card: #443E4C;
+      --now-chip: #485D56;
+      --next-chip: #4B5A67;
+      --later-chip: #5A5561;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+    }
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --trail-1: #3A9484;
+      --trail-2: #4FC2AA;
+      --trail-3: #C9F7EA;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --ok-mark: #93A5A0;
+      --gap-border: #93A5A0;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #073227;
+      --next-bg: #172E40;
+      --later-bg: #2B2632;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --now-card: #2D473F;
+      --next-card: #314353;
+      --later-card: #443E4C;
+      --now-chip: #485D56;
+      --next-chip: #4B5A67;
+      --later-chip: #5A5561;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-5) var(--space-6); background: var(--bg); color: var(--text);
+         font: var(--fs-base)/var(--lh-body) var(--font-sans); font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { body { padding: var(--space-4); } }
+  h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); font-weight: var(--fw-strong); letter-spacing: -0.01em; margin: 0 0 var(--space-1); }
+  h2 { font-size: var(--fs-lg); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: var(--space-6) 0 var(--space-3);
+       padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: var(--space-2); }
+  /* The dot echoes the plugin icon's trail of dots. */
+  h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+  h3 { font-size: var(--fs-md); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: 0 0 var(--space-2); }
+  p { margin: 0 0 var(--space-3); }
+  code { font-family: var(--font-mono); font-size: 0.9em; background: var(--sunk); padding: 1px 5px; border-radius: var(--radius-sm); }
+  .muted { color: var(--muted); }
+
+  a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:visited { color: var(--accent); }
+  a:hover { color: var(--accent-ink); text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+  /* A template slot: upright and tinted so it reads as "to be filled", not as a link or as content. */
+  .slot { color: var(--slot-ink); background: var(--slot-bg); border-bottom: 1px dashed var(--accent);
+          border-radius: var(--radius-sm); padding: 0 3px; font-style: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  .draft { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.6; padding: 1px 10px;
+           border: 1px solid var(--line-strong); color: var(--muted); background: var(--sunk); border-radius: var(--radius-pill);
+           margin-left: var(--space-2); vertical-align: middle; letter-spacing: 0; }
+
+  @media (max-width: 1000px) {
+  }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
+  .box .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); margin-bottom: var(--space-1); }
+  .box .big { font-size: var(--fs-md); font-weight: var(--fw-strong); line-height: 1.35; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .mast-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-6); }
+  .mast-top dl.meta { grid-column: 1; grid-row: 2; }
+  .note { font-size: var(--fs-sm); margin: 0 0 var(--space-3); }
+  .masthead { background: var(--mast-bg); color: var(--mast-ink);
+              margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) var(--space-6);
+              padding: var(--space-4) var(--space-6); }
+  @media (max-width: 600px) { .masthead { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-5); padding: var(--space-4); } }
+  .masthead h1 { font-size: var(--fs-md); font-weight: var(--fw-strong); letter-spacing: 0; color: var(--mast-ink); margin: 0; }
+  .masthead .draft { color: var(--mast-strong); background: transparent; border-color: var(--mast-muted); }
+  dl.meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--fs-sm); line-height: 1.35; }
+  dl.meta dt { color: var(--mast-muted); font-size: var(--fs-xs); }
+  dl.meta dd { margin: 0; color: var(--mast-ink); }
+  .masthead .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--mast-muted); margin-bottom: var(--space-2); }
+  .masthead .slot { color: var(--mast-strong); background: var(--mast-slot); border-bottom-color: var(--mast-accent); }
+  .overall { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+             min-width: 220px; padding-left: var(--space-6); border-left: 1px solid var(--mast-line); }
+  .overall .label { margin: 0 0 var(--space-1); }
+  .overall .ov-fig { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; color: var(--mast-strong); white-space: nowrap; }
+  .overall .bar { width: 100%; height: 8px; margin-top: var(--space-3); }
+  @media (max-width: 700px) { .mast-top { grid-template-columns: 1fr; } .overall { grid-column: 1; grid-row: 4; min-width: 0; padding: var(--space-3) 0 0; border-left: 0; border-top: 1px solid var(--mast-line); } }
+  .masthead .overall .bar > span { background: var(--mast-accent); }
+  .done { font-weight: 700; margin-left: 6px; }
+  .masthead .done { color: var(--mast-accent); }
+  .masthead .bar { background: var(--mast-track); }
+  .bar { height: 8px; background: var(--bar-track); border-radius: var(--radius-pill); margin-top: var(--space-2); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--bar-fill); border-radius: var(--radius-pill); }
+  .goal-statement { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.12; font-weight: var(--fw-strong); letter-spacing: -0.02em;
+                    color: var(--text); margin: 0 0 var(--space-5); text-wrap: balance; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-1) 6px; margin-top: var(--space-3); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); line-height: 1.5;
+          padding: 1px 9px 1px 7px; border-radius: var(--radius-pill); border: 1px solid; white-space: nowrap; }
+  .chip::before { font-size: 0.95em; line-height: 1; }
+  .chip.ok { color: var(--ok-ink); background: var(--ok-bg); border-color: var(--ok-mark); }
+  .chip.ok::before { content: "\2713"; content: "\2713" / "Ready: "; color: var(--ok-ink); font-weight: var(--fw-strong); }
+  .chip.gap { color: var(--muted); background: transparent; border-style: dashed; border-color: var(--gap-border); }
+  .chip.gap::before { content: "\25CB"; content: "\25CB" / "Not yet: "; color: var(--gap-border); }
+
+  .ready { font-size: var(--fs-sm); color: var(--muted); margin-top: var(--space-2); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: var(--fw-medium); background: var(--sunk); border-bottom-color: var(--line-strong); }
+  tbody tr:last-child td, table tr:last-child td { border-bottom-color: var(--line); }
+  ul { padding-left: var(--space-5); margin: 0; } li { margin: var(--space-1) 0; }
+  footer { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+  .box.parts, .box.outcome { margin-bottom: var(--space-3); }
+  .box.parts .chips { margin-top: 0; }
+  .outcome .goal-statement { margin-bottom: var(--space-4); }
+  .scope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (max-width: 900px) { .scope { grid-template-columns: 1fr; } }
+  table + .note { margin-top: var(--space-2); }
+</style>
+</head>
+<body>
+
+<!-- HEADER (masthead): the title, who accepts the work, what it serves, and its readiness. -->
+<header class="masthead">
+  <div class="mast-top">
+    <h1><span class="slot">[Brief title: `title`]</span> <span class="draft">Draft: not ready to hand over</span></h1>
+    <dl class="meta">
+      <div><dt>Accepted by</dt><dd class="slot">[`owner`: the person who answers the agent's questions and says it is done]</dd></div>
+      <div><dt>Serves</dt><dd class="slot">[`serves`: the issue, roadmap item or requirement, or "—"]</dd></div>
+      <div><dt>Updated</dt><dd class="slot">[today's date]</dd></div>
+    </dl>
+    <!-- READINESS: the script's figure, never worked out by the coach: N is `score.passed` and M is `score.total`
+         from `check --json`. When every part passes, the figure is followed by span.done "✓", with no words.
+         The bar's width is N / M. -->
+    <div class="overall" aria-label="Brief readiness">
+      <span class="label">Ready to hand over</span><span class="ov-fig slot">[N] of [M][ ✓]</span>
+      <div class="bar"><span style="width:0%"></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- PARTS: one chip per readiness part, in this order. -->
+<section class="box parts" aria-label="Readiness parts">
+  <div class="chips">
+    <span class="chip gap">Outcome</span><span class="chip gap">Scope</span><span class="chip gap">Start here</span>
+    <span class="chip gap">Checks complete</span><span class="chip gap">A check the agent runs</span><span class="chip gap">Done when</span>
+    <span class="chip gap">One task</span><span class="chip gap">Questions owned</span><span class="chip gap">Nothing blocking</span>
+    <span class="chip gap">Accepted by</span>
+  </div>
+</section>
+
+<!-- OUTCOME: what will be true when the work is done, as a result, then why it is wanted. Both in the person's
+     words, one statement each. -->
+<section class="box outcome" aria-label="Outcome">
+  <div class="label">Outcome</div>
+  <p class="goal-statement slot">[`outcome`: what will be true when the work is done]</p>
+  <div class="label">Why</div>
+  <p class="slot">[`reason`: what goes wrong today, or what it makes possible]</p>
+</section>
+
+<!-- SCOPE: where the work may change things, what it must leave alone, and the rules it keeps. Constraints may be
+     the single entry "none", which the person said on purpose: show it as "None". -->
+<h2>Scope</h2>
+<div class="scope">
+  <section class="box" aria-label="In scope">
+    <div class="label">In scope</div>
+    <ul>
+      <!-- REPEAT in-scope -->
+      <li class="slot">[`scope.in[]`: a path, module or area the work may change]</li>
+      <!-- END in-scope -->
+      <!-- empty: <li class="muted">—</li> -->
+    </ul>
+  </section>
+  <section class="box" aria-label="Out of scope">
+    <div class="label">Out of scope</div>
+    <ul>
+      <!-- REPEAT out-of-scope -->
+      <li class="slot">[`scope.out[]`: what the work must leave alone]</li>
+      <!-- END out-of-scope -->
+      <!-- empty: <li class="muted">—</li> -->
+    </ul>
+  </section>
+  <section class="box" aria-label="Constraints">
+    <div class="label">Constraints</div>
+    <ul>
+      <!-- REPEAT constraint -->
+      <li class="slot">[`scope.constraints[]`: a rule the work must respect]</li>
+      <!-- END constraint -->
+      <!-- empty: <li class="muted">—</li> -->
+    </ul>
+  </section>
+</div>
+
+<!-- START HERE: what a fresh agent reads or runs first, each with why it matters. From `context`. A source that is a
+     path or a command goes in <code>. -->
+<h2>Start here</h2>
+<table>
+  <tr><th style="width:35%">Read or run</th><th>Why</th></tr>
+  <!-- REPEAT context -->
+  <tr><td><code class="slot">[`context[].source`]</code></td><td class="slot">[`context[].why`]</td></tr>
+  <!-- END context -->
+  <!-- empty: <tr><td colspan="2" class="muted">—</td></tr> -->
+</table>
+
+<!-- CHECKS: from `checks`, by `id`. A command check: Kind "Command", the command in <code>, its `expect`, and
+     "The agent" under Who. A manual check: Kind "By hand", its `step`, its `observe`, and its `by`.
+     When `no_command_reason` is set, show the line under the table; leave it out otherwise. -->
+<h2>Checks</h2>
+<table>
+  <tr><th style="width:6%">Check</th><th style="width:10%">Kind</th><th>Run or do</th><th>Success looks like</th><th style="width:14%">Who</th></tr>
+  <!-- REPEAT check -->
+  <tr><td class="slot">[`checks[].id`]</td><td class="slot">[Command | By hand, from `checks[].kind`]</td><td class="slot">[`checks[].command` | `checks[].step`]</td><td class="slot">[`checks[].expect` | `checks[].observe`]</td><td class="slot">[The agent | `checks[].by`]</td></tr>
+  <!-- END check -->
+  <!-- empty: <tr><td colspan="5" class="muted">—</td></tr> -->
+</table>
+<p class="note muted slot">[No check can be a command the agent runs, because `no_command_reason`]</p>
+
+<!-- DONE WHEN: from `done`, one row per result someone can observe, with the ids of the checks that show it. -->
+<h2>Done when</h2>
+<table>
+  <tr><th>Result</th><th style="width:16%">Shown by</th></tr>
+  <!-- REPEAT done -->
+  <tr><td class="slot">[`done[].criterion`]</td><td class="slot">[`done[].checked_by`, joined with ", "]</td></tr>
+  <!-- END done -->
+  <!-- empty: <tr><td colspan="2" class="muted">—</td></tr> -->
+</table>
+
+<!-- OPEN QUESTIONS: only questions the person was asked and could not answer yet (`open_questions`). Blocking
+     questions first. "Blocks the work" is Yes or No from `blocking`; "Until then" is the `assumption`, or "—" for a
+     blocking question. Who and By show "—" until given. -->
+<h2>Open questions</h2>
+<table>
+  <tr><th>Question</th><th style="width:14%">Who</th><th style="width:11%">By</th><th style="width:9%">Blocks the work</th><th style="width:30%">Until then, assume</th></tr>
+  <!-- REPEAT open-question -->
+  <tr><td class="slot">[`open_questions[].question`]</td><td class="slot">[`open_questions[].owner`]</td><td class="slot">[`open_questions[].due`]</td><td class="slot">[Yes | No, from `open_questions[].blocking`]</td><td class="slot">[`open_questions[].assumption`]</td></tr>
+  <!-- END open-question -->
+  <!-- empty: <tr><td colspan="5" class="muted">None open.</td></tr> -->
+</table>
+
+<footer>Task brief: an agent starts from this page and nothing else. Each result names the checks that show it.</footer>
+</body>
+</html>

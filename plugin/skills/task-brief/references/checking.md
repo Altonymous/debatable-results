@@ -83,7 +83,8 @@ the token, and never write one into any file.
 
     python3 <skill>/scripts/task_brief_check.py render brief.save.json
 
-Put its output, unchanged, where the person chose. Every destination gets the same rendered text: do not retype,
-reword or reformat it, and keep the draft mark a page with failing gates carries. With no file tools there is no file
+Put its output, unchanged, where the person chose. An HTML page is the exception: it is filled from
+`assets/brief-template.html` with the figures from `check --json` (see "The page" in `references/brief-file.md`).
+Every other destination gets the same rendered text: do not retype, reword or reformat it, and keep the draft mark a page with failing gates carries. With no file tools there is no file
 to write, and with no artifact tool there is no artifact. Keep the save file beside the Markdown file, or give it to
 the person in the chat when the page went to an artifact or the chat, so the session can be resumed.

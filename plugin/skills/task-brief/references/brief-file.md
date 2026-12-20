@@ -48,6 +48,29 @@ When the work is more than one task, each piece gets its own file, named after i
 `brief-sign-in-link.save.json`, started from the first with `template --from`, with its page beside it. Work on one
 at a time.
 
+## The page
+
+An HTML page of the brief is built by filling `assets/brief-template.html` from this file; its slots name the fields
+above. Every value on it comes from the save file or from the script's `check --json` output: nothing is invented, and
+a value not known yet shows as "—". The readiness figure is the script's `score`, and the draft mark stays until
+`ready` is true.
+
+No gate name or number appears on the page. It shows one chip per gate, in this order, and a chip is a gap when its gate
+is in `brief.failed`, so "N of M" always counts the chips the page shows.
+
+| Chip | Gate |
+|---|---|
+| Outcome | G01 |
+| Scope | G02 |
+| Start here | G03 |
+| Checks complete | G04 |
+| A check the agent runs | G05 |
+| Done when | G06 |
+| One task | G07 |
+| Questions owned | G08 |
+| Nothing blocking | G09 |
+| Accepted by | G10 |
+
 ## Progress
 
 `progress` belongs to the person, not the brief: it carries over to their next brief (`template --from`). The check

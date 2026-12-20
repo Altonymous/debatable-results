@@ -1,0 +1,27 @@
+{
+  "about": "Each goal link says how the item moves that goal; one link without it fails G11 alone.",
+  "change": [
+    [
+      "set",
+      "items.0.goals",
+      [
+        {
+          "goal": "activation",
+          "moves_goal": "A user who cannot sign in cannot activate; halving first-sign-in failures lifts activation by about three points."
+        },
+        {
+          "goal": "support",
+          "moves_goal": ""
+        }
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": [
+        "G11"
+      ]
+    }
+  }
+}

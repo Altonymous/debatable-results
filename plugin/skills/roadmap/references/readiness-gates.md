@@ -13,7 +13,10 @@ bucket's parts; the Total counts every part. Ready is not done: a plan for a ris
   dependencies, risks or item open questions.
 - **Now:** every gate of every Now item, and whether Now fits capacity (G04).
 - **Next:** every gate of every Next item.
-- **Later:** every gate of every Later item, and of any item not yet placed.
+- **Later:** every gate of every Later item.
+
+An item with no horizon is an Idea (#157): it meets no gate and counts in no row and not in the Total. It moves into
+a lane only when the person directs it.
 
 An item's open questions count against that item's row, not against Foundations. A row with nothing in it yet shows
 "—". G08, that the roadmap has an item at all, counts only in the Total.
@@ -30,26 +33,25 @@ These apply once, to the whole roadmap. All but G04 and G08 count in the Foundat
 | G04 | The upper size estimates of all Now items add up to no more than capacity minus the buffer, in the same unit. Counts in the Now row, and only once something is in Now | "How many person-weeks does the team have, and how much goes to unplanned work?" |
 | G06 | Every open question says what it blocks, as a list of item ids on the roadmap or `roadmap`; one that blocks the roadmap also has the question, a named owner and a due date | "What is waiting on that answer?" |
 | G07 | Every open question that blocks the roadmap is due on or before the first goal's deadline | "Will that answer arrive before the roadmap needs it?" |
-| G08 | The roadmap has at least one item. A file with no items yet is a roadmap that is not ready, not a broken file. Counts only in the Total | "What is the first problem worth putting on it?" |
+| G08 | At least one item is in a lane; Ideas do not count. A file with no items yet is a roadmap that is not ready, not a broken file. Counts only in the Total | "What is the first problem worth putting on it?" |
 | G22 | It has a vision: what the product is, for whom, and why; the test each item is held to | "Who is the product for, and why does it exist?" |
 | G23 | At least one company goal is recorded as given, each with an id and its source. None recorded is the first open question, never invented | "Which company goal does this roadmap serve, and where is it written down?" |
 | G24 | Every roadmap goal names, in `serves`, a recorded company goal | "Which of the company's goals does this one move?" |
 | G25 | The timeframe has a start and a later end, no goal's deadline is before the start, and the latest deadline reaches the end | "What period does this roadmap cover?" |
 | G26 | It names its audience, which sets how much detail it needs | "Who will read this roadmap?" |
 | G27 | Capacity is known: the amount available, its unit, and the buffer held for unplanned work | "How much engineering time does the team have?" |
-| G28 | Every goal a Later item, or an item not yet placed, names is a recorded roadmap goal; a missing one is a Foundations open question | "Is that a goal this roadmap has?" |
+| G28 | Every goal a Later item names is a recorded roadmap goal; a missing one is a Foundations open question | "Is that a goal this roadmap has?" |
 | G29 | No Next item's quarter ends after the deadline of the goal it serves; if one does, the goal or the timeframe is incomplete | "Will that goal still be running when this ships?" |
 
 G05 is retired: dependencies are each item's own gate, G33.
 
 ## Item gates
 
-An item is checked against the bar for the horizon it is filed under. An item the person has not placed yet has no
-horizon: it fails G09 and is held to the Later bar without G12, since nobody has said it carries no date.
+An item is checked against the bar for the horizon it is filed under. G09 is retired: an item with no horizon is an
+Idea, which meets no gate.
 
 | Gate | Later | Next | Now | Passes when |
 |---|---|---|---|---|
-| G09 | | | | It has the horizon the person chose. Applies only to an item with none |
 | G10 | yes | yes | yes | The problem says who has it and what it costs them (at least six words) |
 | G11 | yes | yes | yes | Its `goal` names a recorded roadmap goal, and it says how solving the problem moves that goal. A Later item may name a goal not recorded yet (G28 then fails); no goal at all fails at every horizon |
 | G12 | yes | | | It carries no date, no quarter and no size |

@@ -131,21 +131,36 @@ def test_the_template_holds_no_capacity_unit_or_buffer_the_person_did_not_give()
 
 
 @pytest.mark.parametrize("unset", ["", None, "absent"])
-def test_an_item_with_no_horizon_is_not_yet_placed_and_never_treated_as_later(ready, unset):
+def test_an_item_with_no_horizon_is_an_idea_outside_every_row_and_the_score(ready, unset):
+    """#157: an Idea has no bar, sits outside the lanes and the score, and shows on the page below Later."""
+    before = rc.check(ready)
     later = next(item for item in ready["items"] if item["horizon"] == "later")
     if unset == "absent":
         del later["horizon"]
     else:
         later["horizon"] = unset
+    later["timeline"] = {"type": "quarter", "quarter": "2027-Q3"}
+    later["goal"] = "a goal nobody recorded"
     result = rc.check(ready)
-    item = next(item for item in result["items"] if item["id"] == later["id"])
-    assert result["ready"] is False and item["horizon"] is None
-    assert [f["gate"] for f in item["failed"]] == ["G09"] and "Not yet placed" in item["failed"][0]["message"]
-    assert item["passed"] < item["total"]
+    assert result["ready"] is True and later["id"] not in [item["id"] for item in result["items"]]
+    assert result["ideas"] == [{"id": later["id"], "title": later["title"]}]
+    assert result["sections"]["later"] == {"passed": 0, "total": 0}
+    assert result["score"]["total"] == before["score"]["total"] - before["sections"]["later"]["total"]
     report = rc.report(result)
-    assert f"Item {later['id']} (not yet placed)" in report and "ready for: later" not in report
+    assert f"Ideas (outside the score): {later['id']} {later['title']}" in report
     page = rc.render(ready)
-    assert "## Not yet placed" in page and "## Later" not in page
+    assert "## Ideas" in page and "## Later" not in page and page.index("## Ideas") > page.index("## Next")
+    assert f"- {later['id']}. {later['title']}" in page and "| Later | — |" in page
+
+
+def test_the_source_document_is_recorded_as_text_and_never_judged(ready):
+    ready["source"] = "Q1 plan.xlsx, exported from the team's planning sheet"
+    assert rc.check(ready)["ready"] is True
+    ready["source"] = {"file": "Q1 plan.xlsx"}
+    with pytest.raises(rc.NotARoadmap, match="'source' must be text"):
+        rc.check(ready)
+    status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
+    assert status == 0 and json.loads(out)["source"] == ""
 
 
 def test_the_goal_section_shows_every_part_of_every_goal_or_says_it_is_not_set(ready):

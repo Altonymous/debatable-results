@@ -1,0 +1,31 @@
+{
+  "about": "A roadmap whose items are all still Ideas has nothing in a lane: G08 alone refuses it, and no row counts the Ideas.",
+  "change": [
+    [
+      "set",
+      "items.0.horizon",
+      ""
+    ],
+    [
+      "set",
+      "items.1.horizon",
+      ""
+    ],
+    [
+      "set",
+      "items.2.horizon",
+      ""
+    ],
+    [
+      "set",
+      "items.3.horizon",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G08"
+    ]
+  }
+}

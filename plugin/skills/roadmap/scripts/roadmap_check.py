@@ -28,7 +28,7 @@ from datetime import date, timedelta
 HORIZONS = ("now", "next", "later")
 RISKS = ("value", "usability", "feasibility", "viability")
 CONFIDENCE = ("low", "medium", "high")
-# The readiness rows (R16 amendment, #157). An item not yet placed counts in Later, where the page shows it.
+# The readiness rows (R16 amendment, #157). An item with no horizon is an Idea: outside the rows and the score.
 SECTIONS = ("foundations", "now", "next", "later")
 OLD_GOAL_ID = "goal-1"
 
@@ -189,7 +189,7 @@ def capacity_is_known(roadmap):
 def later_goals_are_recorded(roadmap):
     for item in rows(roadmap.get("items")):
         named = text(item.get("goal"))
-        if placed(item) in ("later", None) and named and named not in goal_ids(roadmap):
+        if placed(item) == "later" and named and named not in goal_ids(roadmap):
             return f"Item {item['id']} names a goal the roadmap does not have yet ({named}); record it as a goal, or as an open question blocking the roadmap"
     return None
 
@@ -213,7 +213,7 @@ def next_ships_before_its_goal_ends(roadmap):
 
 
 def has_items(roadmap):
-    return None if roadmap["items"] else "No items yet; add the first item, with the horizon the person chooses"
+    return None if any(placed(item) for item in roadmap["items"]) else "No items in a lane yet; an Idea moves into one only when the person directs it"
 
 
 def has_owner_and_review(roadmap):
@@ -350,10 +350,6 @@ def later_has_no_date(item, _roadmap):
     if text(size.get("label")) or number(size.get("low")) is not None or number(size.get("high")) is not None:
         return "A Later item carries no size; nobody has looked closely enough to size it"
     return None
-
-
-def has_a_horizon(item, _roadmap):
-    return None if placed(item) else "Not yet placed: ask how soon the person wants it worked on"
 
 
 def has_a_hypothesis(item, _roadmap):
@@ -507,10 +503,8 @@ ROADMAP_GATES = [
 ]
 # "shape" gates describe how a horizon's own record is written, such as its timeline or what a Next item must still learn;
 # they are skipped when asking what an item filed elsewhere would be ready for.
-# A gate that lists no horizon applies only to an item not yet placed, which is otherwise held to the Later bar
-# without its timeline shape: nobody has said it carries no date.
+# G09 is retired: an item with no horizon is an Idea and meets no gate (#157).
 ITEM_GATES = [
-    ("G09", "R10", (), False, "Has the horizon the person chose", has_a_horizon),
     ("G10", "R5", ("later", "next", "now"), False, "States the problem and who has it", states_the_problem),
     ("G11", "R5", ("later", "next", "now"), False, "Names a recorded roadmap goal and how it moves it", traces_to_the_goal),
     ("G12", "R10", ("later",), True, "Carries no date, quarter or size", later_has_no_date),
@@ -548,6 +542,8 @@ def read_structure(roadmap):
     """Raises NotARoadmap when the file cannot be judged at all."""
     if not isinstance(roadmap, dict):
         raise NotARoadmap("the file must hold one JSON object")
+    if not isinstance(roadmap.get("source", ""), str):
+        raise NotARoadmap("'source' must be text: what the roadmap was converted from, or empty")
     for key in ("goals", "company_goals"):
         if key in roadmap and not (isinstance(roadmap[key], list) and all(isinstance(entry, dict) for entry in roadmap[key])):
             raise NotARoadmap(f"'{key}' must be a list of objects")
@@ -580,11 +576,7 @@ def read_structure(roadmap):
 def item_failures(item, roadmap, horizon, for_demotion=False):
     failed, total = [], 0
     for gate, requirement, horizons, shape, _what, check in ITEM_GATES:
-        if horizon is None:
-            applies = not horizons or ("later" in horizons and not shape)
-        else:
-            applies = horizon in horizons and not (for_demotion and shape)
-        if not applies:
+        if horizon not in horizons or (for_demotion and shape):
             continue
         total += 1
         message = check(item, roadmap)
@@ -607,7 +599,7 @@ def warnings_for(roadmap):
     buffer_pct = number(obj(roadmap.get("capacity")).get("buffer_pct"))
     if buffer_pct is not None and buffer_pct < MIN_BUFFER_PCT:
         found.append({"id": "W02", "message": f"The buffer for unplanned work is {buffer_pct:g}%; under {MIN_BUFFER_PCT}% rarely survives a quarter"})
-    for item in roadmap["items"]:
+    for item in (item for item in roadmap["items"] if placed(item)):
         words = text(item.get("problem")).split()
         if words and words[0].lower().strip(".,:") in OUTPUT_VERBS:
             found.append({"id": "W01", "message": f'Item {item["id"]}: the problem reads like something to build ("{words[0]} ..."), not a problem someone has'})
@@ -625,10 +617,6 @@ def unchased(roadmap_failed, items, roadmap):
         if item["failed"] and not item["waiting_on"]:
             found.append({"id": "W04", "message": f"Item {item['id']} has gaps and no open question blocking it says who is closing them"})
     return found
-
-
-def section_of(item):
-    return placed(item) or "later"
 
 
 def check(roadmap):
@@ -653,9 +641,9 @@ def check(roadmap):
             roadmap_failed.append({"gate": gate, "requirement": requirement, "message": message})
         count(section, 1, 1 if message else 0)
     roadmap_passed = sum(1 for gate in ROADMAP_GATES if gate[2] != "now" or has_now) - len(roadmap_failed)
-    for item in roadmap["items"]:
+    for item in (item for item in roadmap["items"] if placed(item)):
         failed, gates = item_failures(item, roadmap, placed(item))
-        count(section_of(item), gates, len(failed))
+        count(placed(item), gates, len(failed))
         items.append(
             {
                 "id": item["id"],
@@ -675,6 +663,7 @@ def check(roadmap):
         "sections": sections,
         "roadmap": {"passed": roadmap_passed, "total": roadmap_passed + len(roadmap_failed), "failed": roadmap_failed},
         "items": items,
+        "ideas": [{"id": item["id"], "title": text(item.get("title")) or "Untitled"} for item in roadmap["items"] if not placed(item)],
         "waiting_on": [chase(entry) for entry in waiting_on(roadmap, "roadmap")],
         "warnings": sorted(warnings_for(roadmap) + unchased(roadmap_failed, items, roadmap), key=lambda warning: warning["id"]),
     }
@@ -712,11 +701,10 @@ def report(result):
     ]
     for item in result["items"]:
         label = f"{item['id']}  {item['title']}"[:30]
-        if item["horizon"] is None:
-            note = "  not yet placed"
-        else:
-            note = "" if item["ready_for"] == item["horizon"] else f"  ready for: {item['ready_for']}"
-        lines.append(f"{label:<30} {item['horizon'] or 'unset':<6}[{bar(item['passed'], item['total'])}] {item['passed']}/{item['total']}{note}")
+        note = "" if item["ready_for"] == item["horizon"] else f"  ready for: {item['ready_for']}"
+        lines.append(f"{label:<30} {item['horizon']:<6}[{bar(item['passed'], item['total'])}] {item['passed']}/{item['total']}{note}")
+    if result["ideas"]:
+        lines.append("Ideas (outside the score): " + "; ".join(f"{idea['id']} {idea['title']}" for idea in result["ideas"]))
     lines.append(rule)
     failing = len(result["roadmap"]["failed"]) + sum(len(item["failed"]) for item in result["items"])
     lines.append("READY TO PUBLISH" if result["ready"] else f"NOT READY TO PUBLISH: {failing} gate(s) fail")
@@ -725,7 +713,7 @@ def report(result):
         lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in result["roadmap"]["failed"]]
     for item in result["items"]:
         if item["failed"]:
-            lines.append(f"Item {item['id']} ({item['horizon'] or 'not yet placed'})")
+            lines.append(f"Item {item['id']} ({item['horizon']})")
             lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in item["failed"]]
     waits = [("Roadmap", wait) for wait in result["waiting_on"]] + [(f"Item {item['id']}", wait) for item in result["items"] for wait in item["waiting_on"]]
     if waits:
@@ -847,7 +835,7 @@ def render(roadmap):
             held = "buffer not set" if buffer_pct is None else f"{buffer_pct:g}% held for unplanned work"
             out.append(f"- **Capacity:** {with_unit(capacity['available'], text(capacity.get('unit')) or 'units')}, {held}")
         out += [f"- {fact}" for fact in facts]
-    for horizon, heading in (("now", "Now"), ("next", "Next"), ("later", "Later"), (None, "Not yet placed")):
+    for horizon, heading in (("now", "Now"), ("next", "Next"), ("later", "Later")):
         chosen = [item for item in roadmap["items"] if placed(item) == horizon]
         if not chosen:
             continue
@@ -875,9 +863,11 @@ def render(roadmap):
                 out.append(f"- **When:** {when(item)}")
             if text(item.get("owner")):
                 out.append(f"- **Owner:** {text(item.get('owner'))}")
-            if horizon in ("later", None) and text(item.get("trigger")):
+            if horizon == "later" and text(item.get("trigger")):
                 out.append(f"- **Moves to Next when:** {text(item.get('trigger'))}")
             out += [f"- **Waiting on:** {chase(entry)}" for entry in waiting_on(roadmap, item["id"])]
+    if result["ideas"]:
+        out += ["", "## Ideas", ""] + [f"- {idea['id']}. {idea['title']}" for idea in result["ideas"]]
     cut = [entry for entry in rows(roadmap.get("not_doing")) if text(obj(entry).get("item"))]
     if cut:
         out += ["", "## Not doing", ""] + [f"- **{text(entry.get('item'))}:** {shown(entry.get('reason'))}" for entry in cut]
@@ -893,6 +883,7 @@ def render(roadmap):
 
 TEMPLATE = {
     "title": "",
+    "source": "",
     "vision": "",
     "company_goals": [],
     "goals": [],

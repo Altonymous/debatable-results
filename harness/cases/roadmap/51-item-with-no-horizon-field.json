@@ -1,5 +1,5 @@
 {
-  "about": "An item with no horizon field at all is not yet placed, not a broken file.",
+  "about": "An item with no horizon field at all is an Idea, not a broken file.",
   "change": [
     [
       "del",
@@ -7,11 +7,10 @@
     ]
   ],
   "expect": {
-    "exit": 1,
-    "items": {
-      "D": [
-        "G09"
-      ]
-    }
+    "exit": 0,
+    "render": [
+      "## Ideas",
+      "- D. Activation for accounts created by an administrator"
+    ]
   }
 }

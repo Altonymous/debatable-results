@@ -139,6 +139,11 @@ named owner. The check also reports the most committed horizon an item is ready 
     goal, or a goal the roadmap does not have yet, which becomes a Foundations open question, while no goal at all is
     a wish; no date, quarter or size; optionally, the trigger that would move it to Next. Not here: approach,
     evidence, sizes, owners, risks.
+- Amendment, confirmed (owner, 2026-12-20, #157,
+  https://github.com/Altonymous/debatable-results/issues/157#issuecomment-7894294573), Ideas: anything the learner
+  raises is captured in their words in an Ideas area, with no bar, outside the lanes and outside the score, and shown
+  on the page below Later. It moves into a lane only when the learner directs it; the coach never moves an item
+  itself.
 
 ## R25
 

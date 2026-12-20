@@ -4,7 +4,7 @@ One JSON object. The save file, `roadmap.save.json`, holds the roadmap and one m
 person's understanding and the session (R39). The script's `template` command (`references/checking.md`) prints one with
 no items, and `assets/example-roadmap.json` is a full roadmap without `progress`; the gates never read `progress`, so a
 roadmap gets the same verdict with or without it. Until the first item is added, the check fails G08. Each item carries
-the horizon the person chose, and none until they choose one. Leave a field empty (`""`, `null`, `[]`) when the answer
+the horizon the person chose; an item with none is an Idea, outside the rows and the score. Leave a field empty (`""`, `null`, `[]`) when the answer
 is not known; the check reports the gap.
 
 ## Top level
@@ -12,6 +12,7 @@ is not known; the check reports the gap.
 | Field | Holds |
 |---|---|
 | `title` | Name of the roadmap |
+| `source` | What the roadmap was converted from, such as a file name or "pasted in the chat", in plain text; empty when it was built with the coach |
 | `vision` | What the product is, for whom, and why, in the person's words |
 | `company_goals` | List of `{ "id", "statement", "source" }`: the company goals it serves, as given, and where they come from |
 | `goals` | List of roadmap goals, each `{ "id", "statement", "metric", "deadline", "serves" }`: `deadline` is `YYYY-MM-DD`; `serves` is the id of a company goal |
@@ -44,7 +45,7 @@ the company goal it serves once the person has named it.
 |---|---|---|
 | `id` | Short unique label, such as `A` | all |
 | `title` | A few words | all |
-| `horizon` | `now`, `next` or `later`; empty (`""`) until the person chooses one | all |
+| `horizon` | `now`, `next` or `later`; empty (`""`) while it is an Idea, until the person directs it into a lane | lanes |
 | `problem` | Who has the problem and what it costs them | all |
 | `goal` | The id of the roadmap goal it serves; for Later, possibly a goal the roadmap does not have yet | all |
 | `moves_goal` | How solving it moves that goal | all |

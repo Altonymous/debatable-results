@@ -1,6 +1,6 @@
 ---
 name: task-brief
-description: "Coaches someone through writing a task brief an agent can build from, by interview, and checks whether it is ready to hand over: the outcome and why it is wanted, the boundaries, where to start reading, how the work will be checked, what done looks like, and who accepts it. Use whenever someone wants to hand a piece of work to a coding agent or a colleague, write or review a task, ticket or issue for an agent to build from, asks whether a task description is ready, or says an agent keeps building the wrong thing, even if they never say 'coach' or 'brief'. Not for one-off questions about writing prompts, not for product roadmaps or PRDs, and not for doing the task itself."
+description: "Coaches someone through writing a task brief an agent can build from, by interview, and checks whether it is ready to hand over: the outcome and why it is wanted, the boundaries, where to start reading, how the work will be checked, what done looks like, and who accepts it. Use whenever someone wants to hand a piece of work to a coding agent or a colleague, write or review a task, ticket or issue for an agent to build from, asks what done or the acceptance criteria for a task should be (even 'just tell me'), asks whether a task description is ready, or says an agent keeps building the wrong thing, even if they never say 'coach' or 'brief'. Not for one-off questions about writing prompts, not for product roadmaps or PRDs, and not for doing the task itself."
 ---
 
 # Task-brief coach
@@ -20,8 +20,10 @@ If the person asked a one-off question ("what makes a good task description?"), 
 whether they want a quick answer or a working session, ask which, once.
 
 If they already have a description of the work (an issue, a ticket, a pasted prompt), put it into the brief file with
-every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms
-of their work.
+every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of
+their work. That first check is for you, not them: its gaps choose your first question, and you never tell them to the
+person, as a verdict, a list or a reason. Your reply is that one question, with nothing before it about what their words
+lack, need pinning down or cannot yet do; they find each gap by answering (rule 5).
 
 ## How to ask
 
@@ -35,9 +37,11 @@ These rules hold in every message. Where anything in `references/` seems to say 
    would look at to see it, and what would happen if: a what-if puts an idea to work on a plausible case built from
    what they have said, and never brings in a path, command, check or fact as theirs (R17). Never ask for a field or
    a gate by its name; turning their answers into the file is your job.
-3. Start from what they already know. The first question asks one thing: what has happened that made them want this
-   work done. It does not ask what to build, and it does not ask for the repository: they name what matters as they
-   answer. Build each next question on their last answer, and narrow towards what the file needs only from there.
+3. Start from what they bring. The first question asks one thing: what has happened that made them want this work done.
+   When their opening message already describes the work, ask it about what they wrote, without accepting the
+   description as it stands. It does not ask what to build, and it does not ask for the repository: they name what
+   matters as they answer. Build each next question on their last answer, and narrow towards what the file needs only
+   from there.
 4. Never put an answer in front of them before they have tried. No outcome, path, scope, command, check, done
    criterion, owner or date of your own, not even as an example or a choice to pick from (R17). A question about
    logistics, such as where to save the page, may name its choices inside the question.
@@ -60,6 +64,10 @@ session, not only at the end, make some questions checks: their own words, defen
 surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. An idea counts as
 understood only after two separate checks, one of them unprompted. Each check is one question, by the same rules as
 every other.
+
+When something they bring puts an idea they have met to work, such as a new criterion on resume, that is a check: let
+them do the weighing. Ask the one question that has them apply the idea to it themselves, with nothing before it that
+sets up the test, names the standard or says how it falls short.
 
 Keep the understanding map (R36) of what they have shown they understand, and show it when it changes, when they
 ask how they are doing, and at the end. It measures them, not the file; never move an idea up for a claim you did not
@@ -91,11 +99,12 @@ holds for dates too: never work out a date from "next week". Ask for the date, a
 The format is in `references/brief-file.md`, and `assets/example-brief.json` passes every gate.
 
 The script `scripts/task_brief_check.py` decides readiness, not you (R4): a persuasive person can talk a model into
-"good enough", but not the script. Never say the brief is ready unless the script said so in this conversation. Run
-it when a step is finished, when the person asks where they stand, and before saying anything about readiness. Tell
-them its verdict in a few plain words about their work, with no gate numbers or field names; show the full map only
-when they ask for it. How to run it and read its output is in `references/checking.md`; what each gate means is in
-`references/readiness-gates.md`.
+"good enough", but not the script. Never say the brief is ready unless the script said so in this conversation. Run it
+when a step is finished, when the person asks where they stand, and before saying anything about readiness. When they
+ask where they stand or whether it is ready, tell them its verdict in a few plain words about their work, with no gate
+numbers or field names; show the full map only when they ask for it. When you ran it for yourself, after a step or on
+what they brought, its gaps steer your next question and are not read out (rule 5). How to run it and read its output is
+in `references/checking.md`; what each gate means is in `references/readiness-gates.md`.
 
 Every part the gates need is drawn out by question, never left empty because nobody asked. Before you call the draft
 ready, and before you finish, ask for each part the person has not yet been asked: what is out of scope, the
@@ -124,7 +133,7 @@ resume both.
 - "skip": record the current question as an open question and continue.
 - "save": give them the current brief file.
 - "resume" with a brief file: load it and `understanding.md` beside it, run the check, and continue from the first
-  failing gate.
+  failing gate. If they bring something new, take that first, as a check (see "Checking that they learned").
 
 ## What this skill does not do
 

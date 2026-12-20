@@ -4,15 +4,18 @@ A gate that has never been seen to fire is not trusted. Each test breaks one rul
 check as a program, and reads its exit status and which rule it named.
 """
 
+import importlib.machinery
+import importlib.util
 import json
 import os
 import re
 import secrets
 import shutil
 import sys
+from functools import partial
 
 import pytest
-from conftest import ROOT, run
+from conftest import ROOT, added_by, passing_on_the_real_tree, run
 
 CANARY = f"zqx{secrets.token_hex(6)}"  # new each run, so it can never also be in the real list
 
@@ -68,14 +71,12 @@ STRUCTURE_FAULTS = {
 
 
 def test_the_real_skill_is_well_formed():
-    status, out, _err = run(sys.executable, ROOT / "scripts" / "skill-structure")
-    assert status == 0 and "well formed" in out
+    assert "well formed" in passing_on_the_real_tree(sys.executable, ROOT / "scripts" / "skill-structure")
 
 
 @pytest.mark.parametrize("rule", sorted(STRUCTURE_FAULTS))
 def test_each_structure_rule_fires_alone_on_its_own_fault(rule, repo_copy):
-    STRUCTURE_FAULTS[rule](skill_in(repo_copy))
-    status, _out, err = run(sys.executable, ROOT / "scripts" / "skill-structure", repo_copy / "plugin")
+    status, _out, err = added_by(partial(STRUCTURE_FAULTS[rule], skill_in(repo_copy)), sys.executable, ROOT / "scripts" / "skill-structure", repo_copy / "plugin")
     assert status == 1 and rules_named(err, "skill-structure") == [rule]
 
 
@@ -97,24 +98,30 @@ def append(path, text):
     path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
 
 
+def recite_g01(repo, number):
+    # Any number, not only the real R11, so a citation fault the tree already has at G01 does not stop this one.
+    script = skill_in(repo) / "scripts" / "roadmap_check.py"
+    content, count = re.subn(r'\("G01", "R\d+"', f'("G01", "{number}"', script.read_text(encoding="utf-8"), count=1)
+    assert count == 1, "G01's citation not found"
+    script.write_text(content, encoding="utf-8")
+
+
 SCOPE_FAULTS = {
     "C01": lambda repo: append(repo / "docs" / "requirements" / "plugin.md", "\n## R5\n\nTwice.\n"),
     "C02": lambda repo: append(repo / "docs" / "requirements" / "README.md", "\n## R999\n\nNo scope.\n"),
     "C03": lambda repo: (repo / "plugin" / "skills" / "retro").mkdir(),
-    "C04": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R999"'),
-    "C05": lambda repo: rewrite(skill_in(repo) / "scripts" / "roadmap_check.py", '("G01", "R11"', '("G01", "R19"'),
+    "C04": lambda repo: recite_g01(repo, "R999"),
+    "C05": lambda repo: recite_g01(repo, "R19"),
 }
 
 
 def test_the_real_citations_are_in_scope():
-    status, out, _err = run(sys.executable, ROOT / "scripts" / "requirement-scope")
-    assert status == 0 and "every citation in scope" in out
+    assert "every citation in scope" in passing_on_the_real_tree(sys.executable, ROOT / "scripts" / "requirement-scope")
 
 
 @pytest.mark.parametrize("rule", sorted(SCOPE_FAULTS))
 def test_each_scope_rule_fires_alone_on_its_own_fault(rule, scope_copy):
-    SCOPE_FAULTS[rule](scope_copy)
-    status, _out, err = run(sys.executable, ROOT / "scripts" / "requirement-scope", scope_copy)
+    status, _out, err = added_by(partial(SCOPE_FAULTS[rule], scope_copy), sys.executable, ROOT / "scripts" / "requirement-scope", scope_copy)
     assert status == 1 and rules_named(err, "requirement-scope") == [rule]
 
 
@@ -147,28 +154,27 @@ INSTALL_FAULTS = {
 
 
 def test_the_real_install_unit_passes_and_lists_what_ships():
-    status, out, _err = run(sys.executable, ROOT / "scripts" / "install-unit")
+    out = passing_on_the_real_tree(sys.executable, ROOT / "scripts" / "install-unit")
     shipped = re.findall(r"^install-unit: ships (.+)$", out, re.MULTILINE)
-    assert status == 0 and "plugin/.claude-plugin/plugin.json" in shipped
+    assert "plugin/.claude-plugin/plugin.json" in shipped
     assert all(path.startswith("plugin/") for path in shipped) and re.search(r"^install-unit: digest [0-9a-f]{64}$", out, re.MULTILINE)
 
 
 def test_the_plugin_ships_the_repository_licence_unchanged():
-    status, out, _err = run(sys.executable, ROOT / "scripts" / "install-unit")
-    assert status == 0 and "plugin/LICENSE" in re.findall(r"^install-unit: ships (.+)$", out, re.MULTILINE)
     assert (ROOT / "plugin" / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
+    out = passing_on_the_real_tree(sys.executable, ROOT / "scripts" / "install-unit")
+    assert "plugin/LICENSE" in re.findall(r"^install-unit: ships (.+)$", out, re.MULTILINE)
 
 
 def test_a_licence_anywhere_but_the_plugin_root_does_not_ship(repo_copy):
-    (skill_in(repo_copy) / "LICENSE").write_text("a second licence\n", encoding="utf-8")
-    status, _out, err = run(sys.executable, ROOT / "scripts" / "install-unit", repo_copy)
+    second = skill_in(repo_copy) / "LICENSE"
+    status, _out, err = added_by(partial(second.write_text, "a second licence\n", encoding="utf-8"), sys.executable, ROOT / "scripts" / "install-unit", repo_copy)
     assert status == 1 and rules_named(err, "install-unit") == ["U04"]
 
 
 @pytest.mark.parametrize("rule", sorted(INSTALL_FAULTS))
 def test_each_install_rule_fires_alone_on_its_own_fault(rule, repo_copy):
-    INSTALL_FAULTS[rule](repo_copy)
-    status, _out, err = run(sys.executable, ROOT / "scripts" / "install-unit", repo_copy)
+    status, _out, err = added_by(partial(INSTALL_FAULTS[rule], repo_copy), sys.executable, ROOT / "scripts" / "install-unit", repo_copy)
     assert status == 1 and rules_named(err, "install-unit") == [rule]
 
 
@@ -177,11 +183,20 @@ def test_every_install_rule_in_the_script_has_a_fault_that_proves_it():
     assert listed == sorted(INSTALL_FAULTS)
 
 
+def install_unit():
+    loader = importlib.machinery.SourceFileLoader("install_unit", str(ROOT / "scripts" / "install-unit"))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
 def test_the_digest_depends_on_contents_and_not_on_when_or_where_the_files_were_written(repo_copy, tmp_path_factory):
+    # The digest is computed straight from the script's functions, so a fault in the real tree, which makes the
+    # program refuse to print one, does not fail this test as well.
+    unit = install_unit()
+
     def digest(root):
-        status, out, _err = run(sys.executable, ROOT / "scripts" / "install-unit", root, "--digest")
-        assert status == 0
-        return out.strip()
+        return unit.digest(root, unit.check(root)[1])
 
     original = digest(ROOT)
     assert digest(repo_copy) == original, "a fresh copy with new timestamps must give the same digest"
@@ -196,17 +211,16 @@ def test_the_digest_depends_on_contents_and_not_on_when_or_where_the_files_were_
 
 
 def test_the_harness_passes_on_the_real_cases():
-    status, out, _err = run(sys.executable, ROOT / "harness" / "run")
-    assert status == 0 and "every gate fires alone" in out
+    assert "every gate fires alone" in passing_on_the_real_tree(sys.executable, ROOT / "harness" / "run")
 
 
 def test_the_harness_fails_when_a_case_expects_the_wrong_verdict(tmp_path):
     cases = tmp_path / "cases"
     shutil.copytree(ROOT / "harness" / "cases", cases)
     wrong = next(cases.glob("roadmap/*-no-review-date.json"))
-    edit_json(wrong, lambda case: case["expect"].update(exit=0, roadmap=[]))
-    status, out, err = run(sys.executable, ROOT / "harness" / "run", cases)
-    assert status == 1 and f"MISMATCH roadmap/{wrong.name}" in out and "1 of" in err
+    fault = partial(edit_json, wrong, lambda case: case["expect"].update(exit=0, roadmap=[]))
+    status, out, _err = added_by(fault, sys.executable, ROOT / "harness" / "run", cases)
+    assert status == 1 and re.findall(r"^MISMATCH (\S+):", out, re.MULTILINE) == [f"roadmap/{wrong.name}"]
 
 
 @pytest.mark.parametrize(
@@ -224,20 +238,31 @@ def test_the_harness_fails_unless_every_coach_and_only_a_coach_has_cases(fault, 
     assert status == 1 and said in err
 
 
+def unproven_gates(cases):
+    _status, out, err = run(sys.executable, ROOT / "harness" / "run", cases)
+    listed = re.search(r"no case shows these gates failing alone: (.+)$", err, re.MULTILINE)
+    return out, set(listed.group(1).split(", ")) if listed else set()
+
+
 def test_the_harness_fails_when_a_gate_is_never_seen_to_fire_alone(tmp_path):
     cases = tmp_path / "cases"
     shutil.copytree(ROOT / "harness" / "cases", cases)
+    # A case the real tree already gets wrong may still prove a gate its expect no longer names, so it is set aside.
+    out, _unproven = unproven_gates(cases)
+    for name in re.findall(r"^MISMATCH (\S+):", out, re.MULTILINE):
+        (cases / name).unlink()
+    _out, before = unproven_gates(cases)
     isolating = {}
     for path in cases.glob("roadmap/*.json"):
         expect = json.loads(path.read_text(encoding="utf-8"))["expect"]
         gates = expect.get("roadmap", []) + [gate for item in expect.get("items", {}).values() for gate in item]
-        if len(gates) == 1:
+        if len(gates) == 1 and gates[0] not in before:
             isolating.setdefault(gates[0], []).append(path)
     gate = sorted(isolating)[0]
     for path in isolating[gate]:
         path.unlink()
-    status, _out, err = run(sys.executable, ROOT / "harness" / "run", cases)
-    assert status == 1 and f"no case shows these gates failing alone: {gate}" in err
+    _out, after = unproven_gates(cases)
+    assert after - before == {gate}
 
 
 # ---- private-scan and pr-rules, in throwaway git repositories -----------------------------------------------------

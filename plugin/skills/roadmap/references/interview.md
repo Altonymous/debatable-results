@@ -26,14 +26,17 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
    - **The owner and the audience**, which sets how much detail the roadmap needs. Fills `owner` and `audience`.
    - **The hard constraints:** how much engineering time the team has and how much of it goes to unplanned work, and
      any fixed dates or budget; known facts, not estimates. Fills `capacity` and `constraints`.
-2. **The candidates.** What they are considering doing, as short titles. Do not judge them yet. Fills each item's `id`
-   and `title`, with `horizon` left empty until step 4.
+2. **The candidates.** What they are considering doing, as short titles, in their words. Do not judge them yet. Each
+   is an Idea until they place it: fills each item's `id` and `title`, with `horizon` left empty until step 4. Anything
+   they raise at another point in the session is captured the same way (`SKILL.md`, "Where an item goes").
 3. **Each candidate, most important first.** Who is stuck today and what it costs them, which recorded goal it moves
    and how that would show up in the goal's number, what they have seen that says the problem is real, how sure they
    are, and how they expect to solve it. Fills `problem`, `goals` (each link's `goal` and `moves_goal`), `evidence` or `early_signal`,
    `confidence` and `solution`.
-4. **How soon.** For every item, ask when they want it worked on, then ask only for what that horizon needs, as set
-   out in `references/readiness-gates.md`. Fills `horizon`, and for that horizon `size`, `timeline`, `metric`, `risks`,
+4. **How soon.** For every item, ask when they expect their team to work on it, in those plain terms, never by a
+   lane's name, and map their answer to the lane. The lane is their choice: ask the question that tests it, and when
+   they keep it, record it; never move an item yourself (`SKILL.md`, "Where an item goes"). Then ask only for what that
+   horizon needs, as set out in `references/readiness-gates.md`. Fills `horizon`, and for that horizon `size`, `timeline`, `metric`, `risks`,
    `owner`, `depends_on`, `chunks` (Now), the open question it must learn from (Next), and `trigger` (Later, optional).
 5. **Sizing, for items wanted soonest.** The estimate comes from engineering; see `SKILL.md`. First the chunks of
    work behind the approach, named at outcome level, then a range for them, and nothing deeper ("Sizing stops at the
@@ -46,8 +49,10 @@ Record what they actually do; do not press a practice into one date.
 
 ## When to accept an answer
 
-Each rule says what the answer must hold. When it falls short, the next question is a narrower one aimed at the part
-that is missing; the rule itself is never said to the person.
+Each rule says what the answer must hold. When it falls short, the first question is an open one that lets the person
+find what is missing, such as what they would need to know before their team starts building it; only when they cannot
+see it does the next question narrow towards that part. The rule itself, and the name of what is missing, are never
+said to the person, whatever their stage.
 
 - **A goal** is accepted when it names one number that someone reads from a named place, with today's value, a
   different target value the person chose, and a date. A direction without a number is not yet a goal.

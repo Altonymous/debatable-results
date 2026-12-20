@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Makes the zip the owner uploads to claude.ai's organisation plugin settings (docs/org-install.md, step 5).
+
+The zip is the plugin folder as committed, with the plugin manifest at its root. Before writing it, the script
+refuses unless the plugin folder has no uncommitted change and the committed files are exactly the ones
+scripts/install-unit says ship; after writing it, it reads the zip back and checks the same list.
+
+Without --apply it writes nothing and prints the files the zip would hold.
+
+Usage: scripts/plugin-zip [--apply] [--out FILE]
+Exit status: 0 written (or planned), 1 refused, 2 a git or install-unit call failed.
+"""
+
+import argparse
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PLUGIN = "plugin"
+PREFIX = "install-unit: ships plugin/"
+
+
+class Refused(Exception):
+    pass
+
+
+class Failed(Exception):
+    pass
+
+
+def output(*command):
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise Failed(f"{' '.join(command[:2])} failed: {done.stderr.strip() or done.stdout.strip()}")
+    return done.stdout
+
+
+def shipped():
+    return sorted(line[len(PREFIX) :] for line in output(sys.executable, str(ROOT / "scripts" / "install-unit"), str(ROOT)).splitlines() if line.startswith(PREFIX))
+
+
+def committed():
+    return sorted(output("git", "ls-tree", "-r", "--name-only", f"HEAD:{PLUGIN}").splitlines())
+
+
+def difference(wanted, actual, where):
+    missing, extra = sorted(set(wanted) - set(actual)), sorted(set(actual) - set(wanted))
+    if missing or extra:
+        raise Refused(
+            f"{where} differs from what install-unit ships: "
+            + "; ".join(filter(None, [missing and f"missing {', '.join(missing)}", extra and f"extra {', '.join(extra)}"]))
+        )
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(prog="scripts/plugin-zip", description="Make the plugin zip for claude.ai's organisation upload.")
+    parser.add_argument("--apply", action="store_true", help="write the zip; without this nothing is written")
+    parser.add_argument("--out", default=str(ROOT / "plugin.zip"), help="where to write it (default: plugin.zip in the checkout)")
+    args = parser.parse_args(argv)
+    out = Path(args.out).resolve()
+    try:
+        if output("git", "status", "--porcelain", "--", PLUGIN).strip():
+            raise Refused("the plugin folder has uncommitted changes; commit or discard them, since the zip is made from the commit")
+        files = committed()
+        difference(shipped(), files, "the committed plugin folder")
+        print(f"{'writing' if args.apply else 'would write'} {out} from {output('git', 'rev-parse', '--short', 'HEAD').strip()}, holding {len(files)} files:")
+        for name in files:
+            print(f"  {name}")
+        if not args.apply:
+            print("Nothing written. Run again with --apply to write it.")
+            return 0
+        output("git", "archive", "--format=zip", "-o", str(out), f"HEAD:{PLUGIN}")
+        with zipfile.ZipFile(out) as archive:
+            difference(files, [name for name in archive.namelist() if not name.endswith("/")], str(out))
+    except Refused as error:
+        print(f"plugin-zip: {error}", file=sys.stderr)
+        return 1
+    except Failed as error:
+        print(f"plugin-zip: {error}", file=sys.stderr)
+        return 2
+    print(f"wrote {out} ({out.stat().st_size} bytes). Upload it under Organization settings > Plugins & skills.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

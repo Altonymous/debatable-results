@@ -20,9 +20,9 @@ answer.
 The coach opens with a short guide, then asks its first question. If you bring a goal, the first question tests it.
 If you bring none, it starts with what you already know about the people who use your product.
 
-**Strategy comes first.** Before any item, the coach works through what the roadmap is for: the vision, the company
+**Direction comes first.** Before any item, the coach works through what the roadmap is for: the vision, the company
 goals it serves, the roadmap's own goals, the timeframe, who owns and reads it, and what is fixed. If you raise an item
-along the way, it is noted, and the coach comes back to it once the strategy has been asked.
+along the way, it is noted, and the coach comes back to it once the direction has been asked.
 
 **Then the work.** For each item, the coach asks about the problem behind it, who has it and what it costs them, and
 which goal solving it would move. When it asks when you expect your team to work on it, your answer places it, and the

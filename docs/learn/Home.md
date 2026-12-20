@@ -6,7 +6,7 @@ does not spoil that. The coach still asks, and you still have to show what you u
 
 ## Start here
 
-- [How readiness is judged](How-Readiness-Is-Judged): the four rows of a roadmap's readiness, Strategy, Now, Next
+- [How readiness is judged](How-Readiness-Is-Judged): the four rows of a roadmap's readiness, Direction, Now, Next
   and Later, what each one needs and why.
 - [Scoring and the understanding map](Scoring-And-The-Understanding-Map): what the figures mean, who decides them,
   and how your own understanding is recorded apart from the document.

@@ -9,7 +9,7 @@ Readiness is reported in four rows and a Total:
 
 | Row | The question it answers |
 |---|---|
-| Strategy | Does the roadmap know what it is for, before any item is on it? |
+| Direction | Does the roadmap know what it is for, before any item is on it? |
 | Now | Is this work ready to commit to? |
 | Next | Is this work worth shaping? |
 | Later | Is this worth remembering? |
@@ -18,10 +18,15 @@ Readiness is reported in four rows and a Total:
 Ready is not the same as done. A risk with a plan to handle it counts as handled; an open question with an owner and
 a due date counts as a known gap, not a hidden one. What the check rewards is honesty about what you know.
 
-## Strategy
+## Direction
 
-Strategy is what the roadmap needs before any item goes on it. Without it, every item can claim to matter and none
-can be held to account.
+Direction is what the roadmap needs before any item goes on it. Without it, every item can claim to matter and none
+can be held to account. It holds the vision, the goals, and the roadmap's frame: its timeframe, owner, audience,
+review, capacity and constraints.
+
+The order matters. A vision sits above the strategy, the strategy above the roadmap, and the roadmap above the
+backlog of work; each answers to the one above it. So the vision opens Direction, and everything below it on the
+roadmap is held to it.
 
 - **A vision.** What the product is, who it is for, and why it exists. This is the test every item is held to.
 - **The company goals it serves.** These are inherited, not invented: you record them as they were given to you, with
@@ -41,7 +46,7 @@ can be held to account.
 - **Open questions that block the roadmap.** Each says what it is, who will answer it, and by when, and is due before
   the first goal's deadline. A question nobody owns is a wish.
 
-Some gaps show up on items but belong to the strategy, so they count here. A Later item that names a goal the roadmap
+Some gaps show up on items but belong to the direction, so they count here. A Later item that names a goal the roadmap
 does not have yet means the roadmap may be missing a goal. A Next item planned for a quarter that ends after its goal's
 deadline means either the goal or the timeframe is incomplete.
 
@@ -74,7 +79,7 @@ Work in Now is work the team is about to start. People will plan around it, so i
 - **It waits only on Now.** Everything it depends on is on the roadmap, nothing loops back to it, and nothing it needs
   sits in Next or Later.
 - **Its open questions are chased.** Each has an owner and a due date before the work needs the answer. They count
-  against this item, not against the strategy.
+  against this item, not against the direction.
 
 Now as a whole must also fit: the high estimates of all Now items add up to no more than the team's time minus what is
 held back for unplanned work. Holding back less than a fifth earns a warning, since less rarely survives a quarter.
@@ -104,7 +109,7 @@ Not here: an engineering estimate, its own success measure, a full risk review, 
 Work in Later is a problem worth keeping in view. It needs very little, on purpose.
 
 - **A problem, not a feature.** Who has it and what it costs them.
-- **The goal it would move.** A recorded goal, or one the roadmap does not have yet, which then becomes a strategy
+- **The goal it would move.** A recorded goal, or one the roadmap does not have yet, which then becomes a Direction
   question. No goal at all is a wish.
 - **No date, no quarter, no size.** Work this far out is not understood well enough to size, and a date on unsized
   work is a guess that will be read as a promise.
@@ -130,9 +135,9 @@ moves an item for you. It asks the question that tests your choice, and the choi
 
 ## The Total
 
-Each row's figure counts only its own row's parts. The Total is the plain average of the rows that have parts. Strategy
+Each row's figure counts only its own row's parts. The Total is the plain average of the rows that have parts. Direction
 always counts; a lane with nothing in it is left out. So a full, polished Now lane cannot lift a roadmap whose
-strategy is weak: the strategy row pulls the Total down until it is fixed.
+direction is weak: the Direction row pulls the Total down until it is fixed.
 
 The Total shows no figure until at least one item is in a lane, because a roadmap with no work on it is not yet a
 roadmap. A row with nothing in it shows a dash, and a row at 100 percent shows a check mark.

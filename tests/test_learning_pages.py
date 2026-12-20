@@ -8,9 +8,9 @@ from conftest import ROADMAP, ROOT, TASK_BRIEF
 
 LEARN = ROOT / "docs" / "learn"
 PAGES = {path.stem: path.read_text(encoding="utf-8") for path in sorted(LEARN.glob("*.md"))}
-# The owner renamed the first row from Foundations to Strategy on 2026-12-20; the pages use the new name while the
+# The owner renamed the first row from Foundations to Direction on 2026-12-20; the pages use the new name while the
 # script still says Foundations, and the mapping does nothing once the script is renamed.
-ROW_NAMES = {"foundations": "Strategy"}
+ROW_NAMES = {"foundations": "Direction"}
 
 
 def table(text, heading):

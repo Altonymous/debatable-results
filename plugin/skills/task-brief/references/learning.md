@@ -53,10 +53,10 @@ stretch of four or five exchanges, at least one question is a check. Four kinds:
 - **Contradiction.** When a later answer contradicts an earlier one, such as a check that touches a place they put
   out of scope, ask about the contradiction rather than resolving it.
 
-Each check earns at most one stage, in order: a pass moves the idea up one stage only when it is the check for the
-next stage, as the map section below says. A failed check sends the idea back to questions on that point and earns
-nothing, but never lowers a stage already earned. Say briefly, after the answer, that it was a check, when that helps
-them see their progress; never before.
+Each check earns at most one stage, in order: a pass moves the idea up one stage only when it is the check for the next
+stage, as the map section below says. A failed check earns nothing: it drops an idea already earned one stage (Ha to
+Shu, say) and sends it back to questions on that point, and passing the right check earns the stage back. Say briefly,
+after the answer, that it was a check, when that helps them see their progress; never before.
 
 ## The understanding map
 

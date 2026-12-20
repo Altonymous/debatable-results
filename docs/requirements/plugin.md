@@ -72,8 +72,8 @@ check for that stage, never for an answer the coach led them to or a claim that 
 The map shows a bar and the stage for each idea, an overall percentage (stages earned out of the maximum), and the idea
 in current focus. The coach shows it when a stage changes, when asked, and at the end of the session. The stages are
 explained in the opening guide (R38); a resumed session whose `understanding.md` does not record that they were
-explained still explains them once before showing the map. A failed check earns nothing and never lowers a stage
-already earned.
+explained still explains them once before showing the map. A failed check on an idea already earned drops it one
+stage (Ha to Shu, say) and sends it back to questions on that point; passing the right check earns the stage back.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 

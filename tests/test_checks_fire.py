@@ -153,6 +153,18 @@ def test_the_real_install_unit_passes_and_lists_what_ships():
     assert all(path.startswith("plugin/") for path in shipped) and re.search(r"^install-unit: digest [0-9a-f]{64}$", out, re.MULTILINE)
 
 
+def test_the_plugin_ships_the_repository_licence_unchanged():
+    status, out, _err = run(sys.executable, ROOT / "scripts" / "install-unit")
+    assert status == 0 and "plugin/LICENSE" in re.findall(r"^install-unit: ships (.+)$", out, re.MULTILINE)
+    assert (ROOT / "plugin" / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
+
+
+def test_a_licence_anywhere_but_the_plugin_root_does_not_ship(repo_copy):
+    (skill_in(repo_copy) / "LICENSE").write_text("a second licence\n", encoding="utf-8")
+    status, _out, err = run(sys.executable, ROOT / "scripts" / "install-unit", repo_copy)
+    assert status == 1 and rules_named(err, "install-unit") == ["U04"]
+
+
 @pytest.mark.parametrize("rule", sorted(INSTALL_FAULTS))
 def test_each_install_rule_fires_alone_on_its_own_fault(rule, repo_copy):
     INSTALL_FAULTS[rule](repo_copy)

@@ -1,6 +1,7 @@
 ---
 name: task-brief
 description: "Coaches someone through writing a task brief an agent can build from, by interview, and checks whether it is ready to hand over: the outcome and why it is wanted, the boundaries, where to start reading, how the work will be checked, what done looks like, and who accepts it. Use whenever someone wants to hand a piece of work to a coding agent or a colleague, write or review a task, ticket or issue for an agent to build from, asks what done or the acceptance criteria for a task should be (even 'just tell me'), asks whether a task description is ready, or says an agent keeps building the wrong thing, even if they never say 'coach' or 'brief'. Not for one-off questions about writing prompts, not for product roadmaps or PRDs, and not for doing the task itself."
+license: FSL-1.1-ALv2
 ---
 
 # Task-brief coach

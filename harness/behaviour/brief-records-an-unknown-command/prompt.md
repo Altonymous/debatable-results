@@ -1,5 +1,5 @@
 ---
-tags: [task-brief, R17]
+tags: [task-brief, R17, R37]
 max_turns: 20
 timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

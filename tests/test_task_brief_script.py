@@ -45,8 +45,9 @@ def test_the_warning_words_on_the_page_are_the_ones_the_script_uses():
     assert set(tb.ACTIVITY_VERBS) | set(tb.VAGUE_WORDS) | {"and"} == listed
 
 
-def test_every_requirement_of_the_coach_has_a_gate():
-    own = set(re.findall(r"^## (R\d+)$", OWN_RULES, re.MULTILINE))
+def test_every_requirement_of_the_coach_has_a_gate_unless_it_is_model_behaviour():
+    sections = re.findall(r"^## (R\d+)\n(.*?)(?=^## |\Z)", OWN_RULES, re.MULTILINE | re.DOTALL)
+    own = {number for number, body in sections if "This is model behaviour" not in body}
     cited = {gate[1] for gate in tb.BRIEF_GATES}
     assert own == cited and cited <= set(re.findall(r"^## (R\d+)$", REQUIREMENTS, re.MULTILINE))
 

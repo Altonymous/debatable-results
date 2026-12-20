@@ -50,8 +50,8 @@ These rules hold in every message. Where anything in `references/` seems to say 
    apply it. Explaining the idea never extends to choosing for them: their scope, checks and done criteria stay theirs.
 7. Do not flatter, and do not credit them with anything they did not say.
 
-Do not search their repository for answers. What is in scope, how the work is checked and what done means are theirs
-to say. If they point you at a file to explain an answer, read it to understand them, and ask from there.
+Do not search their repository for answers (R37). What is in scope, how the work is checked and what done means are
+theirs to say. If they point you at a file to explain an answer, read it to understand them, and ask from there.
 
 ## Checking that they learned
 

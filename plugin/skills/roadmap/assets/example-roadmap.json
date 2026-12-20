@@ -20,7 +20,9 @@
         "measured_by": "Weekly cohort report from product analytics"
       },
       "deadline": "2027-06-30",
-      "serves": "growth"
+      "serves": [
+        "growth"
+      ]
     },
     {
       "id": "support",
@@ -33,7 +35,9 @@
         "measured_by": "Support desk report, monthly"
       },
       "deadline": "2027-06-30",
-      "serves": "growth"
+      "serves": [
+        "growth"
+      ]
     }
   ],
   "timeframe": {
@@ -57,7 +61,12 @@
       "title": "Fewer failed first sign-ins",
       "horizon": "now",
       "problem": "One in five invited users fails their first sign-in and a third of those never come back.",
-      "moves_goal": "A user who cannot sign in cannot activate; halving first-sign-in failures lifts activation by about three points.",
+      "goals": [
+        {
+          "goal": "activation",
+          "moves_goal": "A user who cannot sign in cannot activate; halving first-sign-in failures lifts activation by about three points."
+        }
+      ],
       "solution": "Offer a sign-in link by email alongside the password form, and test single sign-on with two pilot customers.",
       "metric": {
         "name": "First sign-in failure rate",
@@ -109,7 +118,6 @@
         "confidence_pct": 80
       },
       "depends_on": [],
-      "goal": "activation",
       "chunks": [
         "New users can sign in by email link",
         "Two pilot customers sign in with single sign-on"
@@ -120,7 +128,12 @@
       "title": "A first project in the first session",
       "horizon": "now",
       "problem": "Half of new users who sign in leave the empty workspace without creating a project.",
-      "moves_goal": "Creating a project is the second half of activation; the empty workspace is where signed-in users stall.",
+      "goals": [
+        {
+          "goal": "activation",
+          "moves_goal": "Creating a project is the second half of activation; the empty workspace is where signed-in users stall."
+        }
+      ],
       "solution": "Start new accounts in a sample project chosen from three templates.",
       "metric": {
         "name": "Share of new users who create a project in their first session",
@@ -168,7 +181,6 @@
         "confidence_pct": 70
       },
       "depends_on": [],
-      "goal": "activation",
       "chunks": [
         "Three project templates exist",
         "New accounts land in a template they chose"
@@ -179,7 +191,12 @@
       "title": "Invitations that get accepted",
       "horizon": "next",
       "problem": "Invited teammates often ignore the invitation email, so accounts stay single-user and inactive.",
-      "moves_goal": "Accounts with two or more active users activate at twice the rate of single-user accounts.",
+      "goals": [
+        {
+          "goal": "activation",
+          "moves_goal": "Accounts with two or more active users activate at twice the rate of single-user accounts."
+        }
+      ],
       "solution": "Let the inviter add a personal note and send a reminder after three days.",
       "size": {
         "label": "M"
@@ -191,7 +208,6 @@
       "depends_on": [
         "A"
       ],
-      "goal": "activation",
       "early_signal": "Three customers asked for invitation reminders in the last quarter.",
       "confidence": "low"
     },
@@ -200,12 +216,16 @@
       "title": "Activation for accounts created by an administrator",
       "horizon": "later",
       "problem": "Accounts created in bulk by an administrator activate far less often than self-signed-up accounts.",
-      "moves_goal": "Administrators of bulk-created accounts open the most first-week tickets; helping them activate cuts those tickets.",
+      "goals": [
+        {
+          "goal": "support",
+          "moves_goal": "Administrators of bulk-created accounts open the most first-week tickets; helping them activate cuts those tickets."
+        }
+      ],
       "timeline": {
         "type": "none"
       },
       "depends_on": [],
-      "goal": "support",
       "trigger": "Bulk-created accounts pass a quarter of new accounts."
     }
   ],

@@ -1,0 +1,19 @@
+{
+  "about": "A roadmap goal may serve several company goals, and every one it names must be recorded (G24).",
+  "change": [
+    [
+      "set",
+      "goals.0.serves",
+      [
+        "growth",
+        "efficiency"
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G24"
+    ]
+  }
+}

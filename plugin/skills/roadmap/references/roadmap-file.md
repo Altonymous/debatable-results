@@ -15,7 +15,7 @@ is not known; the check reports the gap.
 | `source` | What the roadmap was converted from, such as a file name or "pasted in the chat", in plain text; empty when it was built with the coach |
 | `vision` | What the product is, for whom, and why, in the person's words |
 | `company_goals` | List of `{ "id", "statement", "source" }`: the company goals it serves, as given, and where they come from |
-| `goals` | List of roadmap goals, each `{ "id", "statement", "metric", "deadline", "serves" }`: `deadline` is `YYYY-MM-DD`; `serves` is the id of a company goal |
+| `goals` | List of roadmap goals, each `{ "id", "statement", "metric", "deadline", "serves" }`: `deadline` is `YYYY-MM-DD`; `serves` lists the ids of the company goals it serves |
 | `timeframe` | `start` and `end`, `YYYY-MM-DD`: the period the roadmap covers |
 | `owner` | The person who answers for it |
 | `audience` | Who reads it, in the person's words |
@@ -39,6 +39,10 @@ A file saved before several goals existed has one `goal` object instead of `goal
 list with the id `goal-1`, which every item serves; when you next save the file, write it as `goals`, and give the goal
 the company goal it serves once the person has named it.
 
+A file saved before several links existed has, on an item, one `goal` and one `moves_goal` instead of `goals`, and on
+a roadmap goal one id in `serves` instead of a list. The check reads each as a single link; when you next save the
+file, write the lists.
+
 ## An item
 
 | Field | Holds | Needed for |
@@ -47,8 +51,7 @@ the company goal it serves once the person has named it.
 | `title` | A few words | all |
 | `horizon` | `now`, `next` or `later`; empty (`""`) while it is an Idea, until the person directs it into a lane | lanes |
 | `problem` | Who has the problem and what it costs them | all |
-| `goal` | The id of the roadmap goal it serves; for Later, possibly a goal the roadmap does not have yet | all |
-| `moves_goal` | How solving it moves that goal | all |
+| `goals` | List of goal links, each `{ "goal", "moves_goal" }`: the id of a roadmap goal it serves (for Later, possibly a goal the roadmap does not have yet) and how solving it moves that goal. Every link needs both | all |
 | `solution` | The approach the team expects to take, or two to choose between | next, now |
 | `chunks` | List of the chunks of work behind the approach, at outcome level, in the person's words | now |
 | `size` | `label` (S, M, L) or `low` and `high` numbers with `unit`; `sized_by` | next (rough), now (`low`, `high`, `unit`, `sized_by: "engineering"`); never later |

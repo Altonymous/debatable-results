@@ -30,7 +30,7 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
    and `title`, with `horizon` left empty until step 4.
 3. **Each candidate, most important first.** Who is stuck today and what it costs them, which recorded goal it moves
    and how that would show up in the goal's number, what they have seen that says the problem is real, how sure they
-   are, and how they expect to solve it. Fills `problem`, `goal`, `moves_goal`, `evidence` or `early_signal`,
+   are, and how they expect to solve it. Fills `problem`, `goals` (each link's `goal` and `moves_goal`), `evidence` or `early_signal`,
    `confidence` and `solution`.
 4. **How soon.** For every item, ask when they want it worked on, then ask only for what that horizon needs, as set
    out in `references/readiness-gates.md`. Fills `horizon`, and for that horizon `size`, `timeline`, `metric`, `risks`,

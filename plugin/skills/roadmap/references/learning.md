@@ -9,7 +9,7 @@ explanations and the understanding map.
 The roadmap rests on six ideas. Each is something the person can carry to their next roadmap, not a fact about this
 one.
 
-| Idea | Understood when the person can, unaided |
+| Idea | Owned (Ri) when the person can, unaided |
 |---|---|
 | Outcome, not output | Tell a change in what customers or the business do from a thing the team ships, in their own case and in a new one |
 | A measurable goal | Say why a goal needs one number with today's value, a different target, where it is read and a date, and spot a goal that lacks one |
@@ -45,7 +45,7 @@ could adopt. The question that follows does the teaching; the explanation only m
 
 ## Checking that they learned
 
-An answer that went into the file is not yet understood. Check throughout the session, not only when an item is done:
+An answer that went into the file is not yet learned. Check throughout the session, not only when an item is done:
 in any stretch of four or five exchanges, at least one question is a check. Four kinds:
 
 - **Own words.** Have them say why something is so, such as why this item moves the goal, without the coach's
@@ -57,26 +57,39 @@ in any stretch of four or five exchanges, at least one question is a check. Four
 - **Contradiction.** When a later answer contradicts an earlier one, ask about the contradiction rather than resolving
   it.
 
-An idea counts as understood after two separate checks passed, at least one of them unprompted: a surprise revisit,
-or the person using the idea correctly before the coach raised it. One passed check makes it "seen once". A failed
-check sends it back to questions on that point and does not count. Say briefly, after the answer, that it was a
-check, when that helps them see their progress; never before.
+Each check earns at most one stage, in order: a pass moves the idea up one stage only when it is the check for the
+next stage, as the map section below says. A failed check sends the idea back to questions on that point and earns
+nothing. Say briefly, after the answer, that it was a check, when that helps them see their progress; never before.
 
 ## The understanding map
 
-Keep a plain-words map of the six ideas, apart from the roadmap's readiness. Show it when an idea changes state, when
-the person asks how they are doing, and at the end of the session. Keep it short, in a code block:
+Keep a map of the six ideas, apart from the roadmap's readiness. Each idea is at one stage, and each stage is earned
+only by its own check:
 
-    What you have shown you understand
-      understood   Outcome, not output
-      seen once    A measurable goal
-      not yet      Evidence
-      not yet      Prioritising against the goal
-      not yet      Sizing with engineering
-      not yet      Horizons and confidence
+| Stage | Earned when the person |
+|---|---|
+| not yet | has not met the idea, or met it without a check passing |
+| Shu (follow) | explains the idea in their own words and applies it to their own case |
+| Ha (adapt) | spots where the rule bends in their case, or defends their answer under pushback |
+| Ri (own it) | uses the idea unprompted later, or catches a mistake the coach did not point out |
 
-No percentages and no levels: three states only. Never move an idea up for an answer the coach led them to, or for a
-claim ("I get it now") that was not checked.
+Shu comes from an own-words check; Ha from pushback, or from a what-if or contradiction in which they spot where the
+rule bends; Ri only from something the coach did not prompt: a surprise revisit they handle, the idea used before the
+coach raised it, or a mistake they catch themselves. Never move an idea
+up for an answer the coach led them to, or for a claim ("I get it now") that was not checked.
 
-Keep the map in `understanding.md` beside the roadmap file, updated whenever it changes, so a resumed session starts
-from it. With no file tools, give it in the chat at the end with the roadmap file.
+Show the map when a stage changes, when the person asks how they are doing, and at the end of the session. Draw it in
+a code block: a bar of nine cells per idea (three filled for Shu, six for Ha, nine for Ri), the stage name, the
+overall percentage of stages earned out of the maximum (three per idea, so eighteen) with a bar of ten cells, and a
+marker on the idea in current focus:
+
+    Roadmap ideas                        overall: ██░░░░░░░░ 22%
+      1 Outcome, not output            [██████░░░]  Ha
+      2 A measurable goal              [███░░░░░░]  Shu   <- current focus
+      3 Evidence                       [███░░░░░░]  Shu
+      4 Prioritising against the goal  [░░░░░░░░░]  not yet
+      5 Sizing with engineering        [░░░░░░░░░]  not yet
+      6 Horizons and confidence        [░░░░░░░░░]  not yet
+
+Keep the map in `understanding.md` beside the roadmap file, with each idea's stage, updated whenever one changes,
+so a resumed session starts from those stages. With no file tools, give it in the chat at the end with the roadmap file.

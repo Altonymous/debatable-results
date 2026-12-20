@@ -61,10 +61,15 @@ file (the JSON) is kept with it, so the session can be resumed.
 
 ## R36
 
-The coach keeps a plain-words map of the ideas the person has shown they understand, kept apart from the document's
-readiness. An idea counts as understood only after two separate checks, at least one of them not prompted by the coach
-just before. The coach shows the map when it changes, when asked, and at the end of the session, so a short session
-still leaves the person with what they learned. Readiness is told in plain words, and the script's full map is shown
-only on request.
+The coach keeps a map of its ideas, apart from the document's readiness. Each idea is at one stage, earned only by the
+check for that stage, never for an answer the coach led them to or a claim that was not checked:
 
-- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- **not yet**: not met, or met without a check passing.
+- **Shu** (follow): explains the idea in their own words and applies it to their own case.
+- **Ha** (adapt): spots where the rule bends in their case, or defends their answer under pushback.
+- **Ri** (own it): uses the idea unprompted later, or catches a mistake the coach did not point out.
+
+The map shows a bar and the stage for each idea, an overall percentage (stages earned out of the maximum), and the idea
+in current focus. The coach shows it when a stage changes, when asked, and at the end of the session.
+
+- Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

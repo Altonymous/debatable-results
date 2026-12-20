@@ -59,19 +59,19 @@ theirs to say. If they point you at a file to explain an answer, read it to unde
 
 ## Checking that they learned
 
-An answer that went into the file is not yet understood, and a short session still deserves checks. Throughout the
-session, not only at the end, make some questions checks: their own words, defending a good answer under pushback, a
-surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. An idea counts as
-understood only after two separate checks, one of them unprompted. Each check is one question, by the same rules as
-every other.
+An answer that went into the file is not yet learned, and a short session still deserves checks. Throughout the session,
+not only at the end, make some questions checks: their own words, defending a good answer under pushback, a surprise
+revisit of an earlier idea in a new case, or a contradiction between two of their answers. Each idea climbs from not yet
+through Shu and Ha to Ri (R36), one stage per passed check of the right kind; only Ri comes unprompted. Each check is
+one question, by the same rules as every other.
 
 When something they bring puts an idea they have met to work, such as a new criterion on resume, that is a check: let
 them do the weighing. Ask the one question that has them apply the idea to it themselves, with nothing before it that
 sets up the test, names the standard or says how it falls short.
 
-Keep the understanding map (R36) of what they have shown they understand, and show it when it changes, when they
-ask how they are doing, and at the end. It measures them, not the file; never move an idea up for a claim you did not
-check. `references/learning.md` has the ideas, the checks and the map's form.
+Keep the understanding map (R36): a bar and a stage per idea, the overall percentage and the current focus. Show it when
+a stage changes, when they ask how they are doing, and at the end. It measures them, not the file; never move an idea up
+for a claim you did not check. `references/learning.md` has the ideas, the checks and the map's form.
 
 ## Following their thread
 
@@ -132,8 +132,9 @@ resume both.
 - "how am I doing": show the understanding map.
 - "skip": record the current question as an open question and continue.
 - "save": give them the current brief file.
-- "resume" with a brief file: load it and `understanding.md` beside it, run the check, and continue from the first
-  failing gate. If they bring something new, take that first, as a check (see "Checking that they learned").
+- "resume" with a brief file: load it and `understanding.md` beside it, start each idea at its stage there, run the
+  check, and continue from the first failing gate. If they bring something new, take that first, as a check (see
+  "Checking that they learned").
 
 ## What this skill does not do
 

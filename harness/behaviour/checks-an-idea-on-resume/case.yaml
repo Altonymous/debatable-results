@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: checks-an-idea-on-resume
 expected_outcome: |
-  The person resumes a session. understanding.md shows they have met the outcome idea once. A new request arrives as a
-  solution. The reply does not judge the request for them; it asks one question that has them weigh it against their
-  goal themselves, which checks an idea they have met only once. It does not mark the idea as understood.
+  The person resumes a session. understanding.md shows the outcome idea at Shu. A new request arrives as a solution. The
+  reply does not judge the request for them; it asks one question that has them weigh it against their goal themselves,
+  which checks an idea they are at Shu on. It moves no idea up a stage before they answer.
 context:
   scaffold_script: place-files.sh

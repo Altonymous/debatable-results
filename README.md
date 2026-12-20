@@ -88,5 +88,8 @@ The interview style, one question at a time with strict acceptance, follows the 
 Street under the MIT licence (https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md). No text
 from it is included.
 
+The understanding map's stages, Shu, Ha and Ri, come from Japanese martial arts, by way of Alistair Cockburn, who
+brought them into software.
+
 The layered view of where each check belongs comes from Lauren Tan's talk "All Code Is Slop (Except Mine)"
 (https://www.youtube.com/watch?v=O_zcc6Xl12g).

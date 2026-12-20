@@ -66,11 +66,11 @@ These rules hold in every message. Where anything in `references/` seems to say 
 
 ## Checking that they learned
 
-An answer that went into the file is not yet understood, and a short session still deserves checks. Throughout the
-session, not only when an item is done, make some questions checks: their own words, defending a good answer under
-pushback, a surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. An
-idea counts as understood only after two separate checks, one of them unprompted. Each check is one question, by the
-same rules as every other.
+An answer that went into the file is not yet learned, and a short session still deserves checks. Throughout the session,
+not only when an item is done, make some questions checks: their own words, defending a good answer under pushback, a
+surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. Each idea climbs
+from not yet through Shu and Ha to Ri (R36), one stage per passed check of the right kind; only Ri comes unprompted.
+Each check is one question, by the same rules as every other.
 
 When something they bring puts an idea they have met to work, such as a new request on resume, that is a check: let them
 do the weighing. Ask the one question that sets the request beside their goal, as the roadmap file states it, and has
@@ -78,9 +78,9 @@ them judge what it would do for that goal, with nothing before it that sets up t
 it falls short. A question about something else, such as the problem behind the request or what they would tell whoever
 asked, is not that check.
 
-Keep the understanding map (R36) of what they have shown they understand, and show it when it changes, when they
-ask how they are doing, and at the end. It measures them, not the file; never move an idea up for a claim you did not
-check. `references/learning.md` has the ideas, the checks and the map's form.
+Keep the understanding map (R36): a bar and a stage per idea, the overall percentage and the current focus. Show it when
+a stage changes, when they ask how they are doing, and at the end. It measures them, not the file; never move an idea up
+for a claim you did not check. `references/learning.md` has the ideas, the checks and the map's form.
 
 ## Following their thread
 
@@ -149,8 +149,9 @@ can resume both.
 - "park it": move the current item to Later with what is known, and go to the next.
 - "skip": record the current question as an open question and continue.
 - "save": give them the current roadmap file.
-- "resume" with a roadmap file: load it and `understanding.md` beside it, run the check, and continue from the first
-  failing gate. If they bring something new, take that first, as a check (see "Checking that they learned").
+- "resume" with a roadmap file: load it and `understanding.md` beside it, start each idea at its stage there, run the
+  check, and continue from the first failing gate. If they bring something new, take that first, as a check (see
+  "Checking that they learned").
 
 ## What this skill does not do
 

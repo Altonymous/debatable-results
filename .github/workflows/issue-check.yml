@@ -1,7 +1,7 @@
 name: issue-check
 on:
   issues:
-    types: [opened, edited]
+    types: [opened, edited, milestoned, demilestoned]
 permissions:
   contents: read
   issues: write
@@ -21,4 +21,16 @@ jobs:
             gh issue edit "$NUMBER" --remove-label needs-template || true
           else
             gh issue edit "$NUMBER" --add-label needs-template
+          fi
+      - name: label an open issue that has no milestone
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MILESTONE: ${{ github.event.issue.milestone.title }}
+          STATE: ${{ github.event.issue.state }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ "$STATE" = open ] && [ -z "$MILESTONE" ]; then
+            gh issue edit "$NUMBER" --add-label needs-milestone
+          else
+            gh issue edit "$NUMBER" --remove-label needs-milestone || true
           fi

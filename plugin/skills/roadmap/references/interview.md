@@ -10,7 +10,7 @@ How to ask is in `SKILL.md` and wins over this page.
 Each step feeds the next, so this is the usual path. It is not a fence: when the person raises an item, a request or
 a question early, follow it if it serves their learning and come back (`SKILL.md`, "Following their thread").
 
-1. **Foundations, before any item** (`SKILL.md`, "Foundations first"). Each part is asked by the rules in `SKILL.md`,
+1. **Direction, before any item** (`SKILL.md`, "Direction first"). Each part is asked by the rules in `SKILL.md`,
    one question at a time, and a part waiting on someone else's answer is an open question blocking `["roadmap"]`.
    - **The goals.** When the opening message already gives a goal, open with one question that starts from it and
      tests it, such as what they have seen that makes them want it; never take it as it stands. When they bring none,
@@ -63,7 +63,7 @@ that is missing; the rule itself is never said to the person.
   planned when there is a plan with a date and a fallback, each with a note saying how. Ignoring a risk is none of
   these. Feasibility is addressed by an engineering review or planned, never merely accepted.
 - **A goal link** is accepted when it names one goal the roadmap has recorded. "It serves another goal" is not yet a
-  link; see `SKILL.md`, "Foundations first".
+  link; see `SKILL.md`, "Direction first".
 - **A company goal** is accepted when the person gives it as written somewhere else, with where. One they make up on
   the spot is not inherited.
 

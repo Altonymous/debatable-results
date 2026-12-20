@@ -5,89 +5,57 @@ on:
     branches: [main]
 permissions:
   contents: read
+# A newer push to a pull request makes the older run moot; a push to main is a delivery, so each one runs to the end.
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# One job, not one per check: GitHub bills every job as at least a whole minute, and each check takes seconds (#136).
+# Every check step runs even after another failed, so each still fails under its own name on its own fault; a step
+# that could not set up stops the rest, since nothing after it would be a verdict.
 jobs:
-  lint:
-    name: lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements-dev.txt
-      - run: ruff check .
-      - run: ruff format --check .
-  tests:
-    name: tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q
-  harness:
-    name: harness
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: harness/run
-  skill-structure:
-    name: skill-structure
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: scripts/skill-structure
-  requirement-scope:
-    name: requirement-scope
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: scripts/requirement-scope
-  install-unit:
-    name: install-unit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: scripts/install-unit
-  privacy:
-    name: privacy
+  checks:
+    name: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: setup
+        run: pip install -r requirements-dev.txt
+      - name: lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: ruff check .
+      - name: format
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: ruff format --check .
+      - name: tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python -m pytest -q
+      - name: harness
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: harness/run
+      - name: skill-structure
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: scripts/skill-structure
+      - name: requirement-scope
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: scripts/requirement-scope
+      - name: install-unit
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: scripts/install-unit
       - name: private terms in tracked files
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
         run: scripts/private-scan
       - name: private terms in commit messages
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'pull_request' }}
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
         run: git log --format=%B origin/${{ github.base_ref }}..HEAD | scripts/private-scan --stdin
-  pr-rules:
-    name: pr-rules
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - run: scripts/pr-rules origin/${{ github.base_ref }}
+      - name: pr-rules
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'pull_request' }}
+        run: scripts/pr-rules origin/${{ github.base_ref }}

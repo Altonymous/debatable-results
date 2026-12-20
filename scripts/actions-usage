@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Reports this month's GitHub Actions use on the owner's account against the spending limit, reading only.
+
+Run by hand, not on a schedule: a scheduled workflow would spend the minutes it counts (#136). It reads the billing
+summary and the per-repository usage with the caller's own gh login, and changes nothing.
+
+Usage: scripts/actions-usage [--limit DOLLARS] [user]   (default limit 10, default user the gh login)
+Exit status: 0 under 80% of the limit, 1 at or over it, 2 the usage could not be read.
+"""
+
+import json
+import subprocess
+import sys
+from collections import Counter
+from datetime import datetime, timezone
+
+WARN_AT = 0.8
+
+
+class Unreadable(Exception):
+    pass
+
+
+def gh_json(path):
+    done = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise Unreadable(f"gh api {path} failed: {done.stderr.strip()}")
+    return json.loads(done.stdout)
+
+
+def report(user, limit, now):
+    summary = gh_json(f"users/{user}/settings/billing/usage/summary?year={now.year}&month={now.month}")
+    actions = [item for item in summary.get("usageItems", []) if item.get("product", "").lower() == "actions"]
+    linux = next((item for item in actions if item.get("sku") == "actions_linux"), None)
+    if linux is None:
+        raise Unreadable("the billing summary has no actions_linux line")
+    spent = sum(item.get("netAmount", 0) for item in actions)
+    price = linux["pricePerUnit"]
+    usage = gh_json(f"users/{user}/settings/billing/usage?year={now.year}&month={now.month}")
+    by_repo = Counter()
+    for item in usage.get("usageItems", []):
+        if item.get("product") == "actions" and item.get("unitType") == "Minutes":
+            by_repo[item.get("repositoryName") or "(none)"] += item.get("quantity", 0)
+    lines = [
+        f"Actions, {now:%Y-%m} so far, for {user}:",
+        f"  Linux minutes: {linux['grossQuantity']:g} used, {linux['discountQuantity']:g} of them included, {linux['netQuantity']:g} billed",
+        f"  spent ${spent:.2f} of the ${limit:.2f} limit; ${max(limit - spent, 0):.2f} left, about {max(limit - spent, 0) / price:.0f} Linux minutes",
+        "  minutes by repository:",
+    ]
+    lines += [f"    {minutes:7g}  {repo}" for repo, minutes in by_repo.most_common()]
+    return lines, spent >= WARN_AT * limit
+
+
+def main(argv):
+    arguments = argv[1:]
+    limit = 10.0
+    if arguments[:1] == ["--limit"]:
+        if len(arguments) < 2:
+            print("actions-usage: --limit needs a dollar amount", file=sys.stderr)
+            return 2
+        limit, arguments = float(arguments[1]), arguments[2:]
+    try:
+        user = arguments[0] if arguments else gh_json("user")["login"]
+        lines, near = report(user, limit, datetime.now(timezone.utc))
+    except (Unreadable, KeyError, ValueError) as error:
+        print(f"actions-usage: could not read the usage: {error}", file=sys.stderr)
+        return 2
+    print("\n".join(lines))
+    if near:
+        print(f"actions-usage: spending has reached {WARN_AT:.0%} of the limit", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

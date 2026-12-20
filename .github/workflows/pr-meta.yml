@@ -5,13 +5,27 @@ on:
 permissions:
   contents: read
   pull-requests: write
+# Every step reads the pull request as GitHub stores it now, so a newer event's run gives the same verdict an older one
+# would, on newer text.
+concurrency:
+  group: pr-meta-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+# One job, not three: GitHub bills every job as at least a whole minute (#136). Each step runs even after another
+# failed, so each still fails under its own name.
 jobs:
-  pr-label:
-    name: pr-label
+  pr-meta:
+    name: pr-meta
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: label from the title
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ github.event.pull_request.title }}
@@ -20,12 +34,9 @@ jobs:
           label="$(scripts/pr-label "$TITLE")"
           stale="$(gh pr view "$NUMBER" --json labels -q '.labels[].name' | grep -xE 'breaking|enhancement|bug|documentation|maintenance' | grep -vx "$label" | paste -sd, || true)"
           gh pr edit "$NUMBER" --add-label "$label" ${stale:+--remove-label "$stale"}
-  pr-body:
-    name: pr-body
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
       - name: template comments removed from the description
+        id: strip
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
@@ -37,6 +48,7 @@ jobs:
           fi
       # Read back what GitHub stored, not the event's copy, so the verdict is on the text a squash merge will use.
       - name: description follows the template
+        if: ${{ !cancelled() && steps.strip.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
@@ -44,19 +56,10 @@ jobs:
           mapfile -t changed < <(gh pr view "$NUMBER" --json files -q '.files[] | select(.additions + .deletions > 0) | .path')
           mapfile -t unedited < <(gh pr view "$NUMBER" --json files -q '.files[] | select(.additions + .deletions == 0) | .path')
           gh pr view "$NUMBER" --json body -q .body | scripts/pr-body "${changed[@]}" --unedited "${unedited[@]}"
-  # Installers install from main, so a merge is a delivery: the version is checked before it, against the title and
-  # description GitHub stored, which the squash merge will write as the commit on main.
-  version:
-    name: version
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      # Installers install from main, so a merge is a delivery: the version is checked before it, against the title and
+      # description GitHub stored, which the squash merge will write as the commit on main.
       - name: version follows the commits since the last tag
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}

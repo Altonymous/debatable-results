@@ -805,3 +805,34 @@ def test_ci_labels_an_open_issue_without_a_milestone_and_clears_it_once_one_is_s
     assert "--add-label needs-milestone" in workflow and "--remove-label needs-milestone" in workflow
     assert "MILESTONE: ${{ github.event.issue.milestone.title }}" in workflow
     assert "--add-label needs-template" in workflow
+
+
+@pytest.mark.parametrize(
+    ("workflow", "job", "commands"),
+    [
+        (
+            "checks.yml",
+            "checks",
+            [
+                "ruff check .",
+                "ruff format --check .",
+                "pytest",
+                "harness/run",
+                "scripts/skill-structure",
+                "scripts/requirement-scope",
+                "scripts/install-unit",
+                "scripts/private-scan",
+                "scripts/private-scan --stdin",
+                "scripts/pr-rules",
+            ],
+        ),
+        ("pr-meta.yml", "pr-meta", ["scripts/pr-label", "scripts/pr-body --strip", 'scripts/pr-body "', "scripts/version-check"]),
+    ],
+)
+def test_ci_runs_each_check_as_a_step_that_still_runs_and_fails_after_another_failed(workflow, job, commands):
+    text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+    assert re.findall(r"(?m)^  ([\w-]+):\s*$", text.split("\njobs:\n", 1)[1]) == [job]
+    checks = [step for step in text.split("\n      - ")[1:] if step.startswith("name: ")]
+    assert checks and all("if: ${{ !cancelled() && steps." in step for step in checks)
+    for command in commands:
+        assert any(command in step for step in checks), command

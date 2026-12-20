@@ -38,6 +38,7 @@ def workflows(tmp_path):
         encoding="utf-8",
     )
     (folder / "release.yml").write_text("on:\n  push:\njobs:\n  release:\n    name: release\n    env:\n      A: ${{ secrets.REPO_SETTINGS_TOKEN }}\n", encoding="utf-8")
+    (folder / "text-scan.yml").write_text("on:\n  pull_request:\n    types: [opened, edited]\njobs:\n  scan:\n    name: scan\n", encoding="utf-8")
     return tmp_path
 
 
@@ -45,8 +46,19 @@ def test_secrets_used_lists_every_secret_but_the_one_github_supplies(workflows):
     assert move_common.secrets_used(workflows) == ["PRIVATE_TERMS", "REPO_SETTINGS_TOKEN"]
 
 
-def test_the_required_checks_are_the_jobs_of_workflows_that_run_on_a_pull_request(workflows):
+def test_the_required_checks_are_the_jobs_of_workflows_that_run_on_each_pull_request_push(workflows):
     assert move_common.pull_request_checks(workflows) == ["lint", "tests"]
+
+
+def test_a_workflow_that_runs_on_each_pull_request_push_counts_when_its_types_say_synchronize(workflows):
+    (workflows / ".github" / "workflows" / "meta.yml").write_text(
+        "on:\n  pull_request:\n    types: [opened, synchronize]\njobs:\n  meta:\n    name: meta\n", encoding="utf-8"
+    )
+    assert move_common.pull_request_checks(workflows) == ["lint", "tests", "meta"]
+
+
+def test_this_repository_requires_its_two_single_job_workflows():
+    assert move_common.pull_request_checks(ROOT) == ["checks", "pr-meta"]
 
 
 def test_a_renamed_repository_is_not_taken_for_the_one_that_has_its_old_name(monkeypatch):

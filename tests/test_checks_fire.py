@@ -863,6 +863,7 @@ def test_ci_labels_an_open_issue_without_a_milestone_and_clears_it_once_one_is_s
                 "ruff format --check .",
                 "pytest",
                 "harness/run",
+                "scripts/behaviour-cases",
                 "scripts/skill-structure",
                 "scripts/requirement-scope",
                 "scripts/install-unit",
@@ -882,6 +883,16 @@ def test_ci_runs_each_check_as_a_step_that_still_runs_and_fails_after_another_fa
     assert checks and all("if: ${{ !cancelled() && steps." in step for step in checks)
     for command in commands:
         assert any(command in step for step in checks), command
+
+
+def test_ci_runs_every_local_check_in_the_same_order():
+    # python3 locally, python in CI: the interpreter name differs, the program does not.
+    def program(command):
+        return re.sub(r"^python3? -m ", "", command.strip())
+
+    local = [program(command) for command in re.findall(r"(?m)^run [\w-]+ (.+)$", (ROOT / "scripts" / "check").read_text(encoding="utf-8"))]
+    ci = [program(command) for command in re.findall(r"(?m)^        run: (.+)$", workflow_text("checks.yml"))]
+    assert [command for command in ci if command in local] == local
 
 
 def workflow_text(name):

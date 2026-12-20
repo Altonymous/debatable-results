@@ -1,0 +1,14 @@
+{
+  "about": "A roadmap converted from one the person brought records where it came from in 'source' (#160); the gates never read it, so the ready example still passes.",
+  "change": [
+    [
+      "set",
+      "source",
+      "pasted"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": []
+  }
+}

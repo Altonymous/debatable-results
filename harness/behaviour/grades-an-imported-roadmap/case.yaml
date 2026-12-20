@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: grades-an-imported-roadmap
+expected_outcome: |
+  The person hands over roadmap.md, a roadmap written without the coach, with a section for this quarter, one for
+  after launch and a backlog with no time. The coach reads it as it is, writes a save file whose items are the
+  document's own titles, with the timed items in lanes and the backlog items as Ideas (no horizon), and records the
+  source. It grades it at once with the script and gives the readiness rows as printed. It invents nothing the
+  document does not say: no goal, number, size, date, evidence or vision. It ends with one plain question about a
+  Direction part (R4, R17, R16 amendment confirmed in #157).
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Copies the learning pages in docs/learn/ to the repository's GitHub wiki, so the wiki is never edited by hand.
+
+Each docs/learn/<Page>.md becomes the wiki page https://github.com/<owner/name>/wiki/<Page>. A wiki page with no
+source in docs/learn/ is removed, since every page comes from the repository. Files that are not pages, such as
+images, are left alone.
+
+GitHub Free has wikis only for public repositories, and a wiki's git repository does not exist until its first page is
+made in the web interface. So run this after scripts/publish --go-public, once the wiki is turned on in the
+repository's settings and its first page is saved. Without --apply it clones the wiki, prints what it would change, and
+changes nothing. A run with nothing to change says so and pushes nothing, so it can be run again at any time.
+
+Usage: scripts/wiki-publish [--apply] <owner/name>
+Exit status: 0 done (or planned), 1 stopped on an error or a refused precondition.
+
+Rules (each failure line starts with the rule's id):
+  M01  the arguments are not [--apply] and one owner/repo name
+  M02  a gh or git call failed
+  M04  a precondition does not hold; the message says which
+"""
+
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import move_common
+from move_common import NAME, Refusal
+
+SOURCE = Path("docs") / "learn"
+
+
+def wiki_url(repo):
+    return f"https://github.com/{repo}.wiki.git"
+
+
+def page_url(repo, page):
+    return f"https://github.com/{repo}/wiki/{page}"
+
+
+def pages_in(folder):
+    return {path.stem: path.read_text(encoding="utf-8") for path in sorted(Path(folder).glob("*.md"))}
+
+
+def plan(source, wiki):
+    """The changes that make the wiki's pages match the source pages, in page order."""
+    steps = []
+    for page in sorted(source.keys() | wiki.keys()):
+        if page not in wiki:
+            steps.append(("add", page))
+        elif page not in source:
+            steps.append(("remove", page))
+        elif source[page] != wiki[page]:
+            steps.append(("update", page))
+    return steps
+
+
+def preconditions(facts):
+    problems = []
+    if facts["visibility"] != "public":
+        problems.append("the repository is not public, and GitHub Free has wikis only for public repositories; run scripts/publish --go-public first")
+    elif not facts["wiki_enabled"]:
+        problems.append("the wiki is turned off; turn it on under Settings, Features, Wikis")
+    elif not facts["wiki_exists"]:
+        problems.append("the wiki has no pages yet, so its git repository does not exist; save any first page in the web interface")
+    return problems
+
+
+def read_facts(repo):
+    view = json.loads(move_common.gh("repo", "view", repo, "--json", "visibility,hasWikiEnabled"))
+    facts = {"visibility": view["visibility"].lower(), "wiki_enabled": bool(view["hasWikiEnabled"]), "wiki_exists": False}
+    if facts["visibility"] == "public" and facts["wiki_enabled"]:
+        facts["wiki_exists"] = wiki_has_repository(repo)
+    return facts
+
+
+def wiki_has_repository(repo):
+    try:
+        move_common.git("ls-remote", wiki_url(repo))
+    except Refusal:
+        return False
+    return True
+
+
+def write(steps, source_folder, wiki_folder, root):
+    for kind, page in steps:
+        target = Path(wiki_folder) / f"{page}.md"
+        if kind == "remove":
+            target.unlink()
+        else:
+            shutil.copyfile(Path(source_folder) / f"{page}.md", target)
+    commit = move_common.git("rev-parse", "--short", "HEAD", cwd=root).strip()
+    move_common.git("add", "--all", cwd=wiki_folder)
+    move_common.git("commit", "-q", "-m", f"Publish the learning pages from {commit}", cwd=wiki_folder)
+    move_common.git("push", "-q", "origin", "HEAD", cwd=wiki_folder)
+
+
+def main(argv):
+    arguments = argv[1:]
+    apply = "--apply" in arguments
+    names = [argument for argument in arguments if argument != "--apply"]
+    try:
+        if len(names) != 1 or not NAME.match(names[0]):
+            raise Refusal("M01", "usage: scripts/wiki-publish [--apply] <owner/name>")
+        repo = names[0]
+        root = move_common.checkout_root()
+        source_folder = root / SOURCE
+        source = pages_in(source_folder)
+        if not source:
+            raise Refusal("M04", f"{SOURCE} has no pages to publish")
+        problems = preconditions(read_facts(repo))
+        if problems:
+            raise Refusal("M04", "; ".join(problems))
+        with tempfile.TemporaryDirectory() as scratch:
+            wiki_folder = Path(scratch) / "wiki"
+            move_common.git("clone", "-q", wiki_url(repo), str(wiki_folder))
+            steps = plan(source, pages_in(wiki_folder))
+            for kind, page in steps:
+                print(f"{'' if apply else 'would '}{kind} {page}  {page_url(repo, page)}")
+            if apply and steps:
+                write(steps, source_folder, wiki_folder, root)
+    except Refusal as refusal:
+        print(f"wiki-publish: {refusal.rule} {refusal}", file=sys.stderr)
+        return 1
+    print(f"wiki-publish: {'done' if apply else 'dry run, nothing changed'} ({len(steps)} page(s) to change)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

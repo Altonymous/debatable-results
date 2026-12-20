@@ -1,0 +1,85 @@
+# Roadmap coach
+
+The roadmap coach works with one person, by questions, until they understand their product well enough to build a
+roadmap an engineering team can trust. Your learning is the goal; the roadmap is what you earn for it, answer by
+answer.
+
+## What a session gives you
+
+- **A roadmap built from your answers**: a vision, the goals it serves, and the work sorted into Now, Next and Later,
+  each item held to the goal it moves.
+- **A readiness verdict from a script**, not from the coach's opinion. [How readiness is judged](How-Readiness-Is-Judged)
+  explains it.
+- **A page** you can share, rendered from the save file, wherever you ask for it: a Markdown file, a Claude artifact,
+  or the chat.
+- **Your understanding map**, showing where you stand on the six ideas below.
+- **A save file** that holds all of it, so the next session, or the next roadmap, starts where you left off.
+
+## How a session goes
+
+The coach opens with a short guide, then asks its first question. If you bring a goal, the first question tests it.
+If you bring none, it starts with what you already know about the people who use your product.
+
+**Strategy comes first.** Before any item, the coach works through what the roadmap is for: the vision, the company
+goals it serves, the roadmap's own goals, the timeframe, who owns and reads it, and what is fixed. If you raise an item
+along the way, it is noted, and the coach comes back to it once the strategy has been asked.
+
+**Then the work.** For each item, the coach asks about the problem behind it, who has it and what it costs them, and
+which goal solving it would move. When it asks when you expect your team to work on it, your answer places it, and the
+coach asks what that placement needs. Every move into a lane is yours to direct: the coach asks the question that
+tests the choice, and if you keep your choice, the item's gaps show against its lane.
+
+**Bring what you have.** If you already have a roadmap, in a file, a document, a spreadsheet export, a screenshot or
+pasted text, the coach reads it as it is. It keeps your words, leaves empty what the document does not say, and never
+fills a gap with its own guess. Items with a time go in the matching lane; items without one become Ideas. The script
+grades the result at once, and that is your roadmap's starting readiness.
+
+**Finishing.** Before it calls the draft ready, the coach asks for any part it never asked about. It asks who will close
+each gap nobody is chasing, where to put the page, and records your score.
+
+## The six ideas
+
+A good roadmap rests on six ideas. Each is something you can carry to your next roadmap, not a fact about this one.
+The plain question is how the map shows the idea before you have met it.
+
+| Idea | Plain question |
+|---|---|
+| Outcome, not output | What change are you after? |
+| A measurable goal | How will you know it happened? |
+| Evidence | What tells you it is a real problem? |
+| Prioritising against the goal | What do you do first? |
+| Sizing with engineering | How big is each piece? |
+| Horizons and confidence | How sure are you about when? |
+
+What owning each one looks like:
+
+- **Outcome, not output.** You can tell a change in what customers or the business do from a thing the team ships, in
+  your own case and in a new one. Shipping is not the point; the change it causes is.
+- **A measurable goal.** You can say why a goal needs one number, with today's value, a different target, where it is
+  read and a date, and spot a goal that lacks one.
+- **Evidence.** You can tell an opinion from evidence, and evidence that a problem exists from evidence that a fix
+  worked.
+- **Prioritising against the goal.** You judge an item by how it moves the goal it sits under, including a request
+  that arrives already shaped as a solution.
+- **Sizing with engineering.** You can say why a size comes from the people who will build it, and what a range and a
+  confidence say that a single date does not.
+- **Horizons and confidence.** You can say why work further out carries less precision, and what a date on unsized
+  work does to trust.
+
+How each stage is earned is on [Scoring and the understanding map](Scoring-And-The-Understanding-Map) and
+[Shu-Ha-Ri](Shu-Ha-Ri).
+
+## What the coach does not do
+
+It does not supply your strategy, your numbers or your evidence. It does not estimate engineering work, rank items by
+its own taste, or decide what to build. If your team has no measurable goal yet, the first questions will show you, and
+settling the goal comes before listing work.
+
+## Sources
+
+The lanes are Janna Bastow's Now-Next-Later roadmap
+([Why I invented the Now-Next-Later roadmap](https://www.prodpad.com/blog/invented-now-next-later-roadmap/)). Goals
+with measures, and items held to the goal they serve, follow Roman Pichler's
+[GO product roadmap](https://www.romanpichler.com/blog/goal-oriented-agile-product-roadmap/) and *Product Roadmaps
+Relaunched* by C. Todd Lombardo, Bruce McCarthy, Evan Ryan and Michael Connors (O'Reilly, 2017). The four risks each
+Now item answers are Marty Cagan's ([The four big risks](https://www.svpg.com/four-big-risks/)).

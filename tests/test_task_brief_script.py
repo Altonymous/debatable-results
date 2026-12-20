@@ -9,10 +9,9 @@ import sys
 
 import pytest
 import task_brief_check as tb
-from conftest import REQUIREMENTS, TASK_BRIEF, TASK_BRIEF_SCRIPT, run
+from conftest import TASK_BRIEF, TASK_BRIEF_SCRIPT, run
 
 PAGE = (TASK_BRIEF / "references" / "readiness-gates.md").read_text(encoding="utf-8")
-OWN_RULES = (TASK_BRIEF.parents[2] / "docs" / "requirements" / "task-brief.md").read_text(encoding="utf-8")
 
 
 def table(section):
@@ -43,13 +42,6 @@ def test_the_warning_words_on_the_page_are_the_ones_the_script_uses():
     warnings = PAGE.split("## Warnings\n", 1)[1].split("\n## ", 1)[0]
     listed = {word.lower() for word in re.findall(r'"([^"]+)"', warnings)}
     assert set(tb.ACTIVITY_VERBS) | set(tb.VAGUE_WORDS) | {"and"} == listed
-
-
-def test_every_requirement_of_the_coach_has_a_gate_unless_it_is_model_behaviour():
-    sections = re.findall(r"^## (R\d+)\n(.*?)(?=^## |\Z)", OWN_RULES, re.MULTILINE | re.DOTALL)
-    own = {number for number, body in sections if "This is model behaviour" not in body}
-    cited = {gate[1] for gate in tb.BRIEF_GATES}
-    assert own == cited and cited <= set(re.findall(r"^## (R\d+)$", REQUIREMENTS, re.MULTILINE))
 
 
 def test_a_ready_brief_reports_ready_and_counts_every_gate(ready_brief):

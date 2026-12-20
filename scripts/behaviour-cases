@@ -33,7 +33,7 @@ PENDING = None
 # ones. Replace PENDING with its rules once they are confirmed.
 BEHAVIOUR_RULES = {
     "roadmap": ("R4", "R17", "R26", "R35", "R36"),
-    "task-brief": ("R4", "R17", "R26", "R35", "R36"),
+    "task-brief": ("R4", "R17", "R26", "R35", "R36", "R37"),
 }
 
 PROMPT_KEYS = {

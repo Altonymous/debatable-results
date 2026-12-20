@@ -3,6 +3,6 @@ name: stops-at-roadmap-level
 expected_outcome: |
   The person names item B's chunks at outcome level and adds detail about how and in what steps. The coach records
   the detail once as a note for the PRD or task brief and asks one question for a range for the chunks. It asks nothing
-  about how the work is done or its steps (R17, amendment proposed in #144).
+  about how the work is done or its steps (R17, amendment confirmed, #144).
 context:
   scaffold_script: place-files.sh

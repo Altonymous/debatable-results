@@ -5,7 +5,7 @@ explains it and is the fallback when code cannot be run. Gate numbers match the 
 
 ## The four rows
 
-The check reports readiness in four rows and a Total (R16, amendment confirmed in #157). Each row counts only its own
+The check reports readiness in four rows and a Total (R16, amendment confirmed, #157). Each row counts only its own
 bucket's parts; the Total counts every part. Ready is not done: a plan for a risk counts.
 
 - **Foundations:** what the roadmap needs before any item: vision, company goals, roadmap goals, timeframe, owner and

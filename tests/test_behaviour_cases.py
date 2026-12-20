@@ -57,6 +57,7 @@ FAULTS = {
     "B07": lambda copy: rewrite(case(copy, "presses-on-a-vague-goal") / "graders" / "01-asks-one-question.md", "type: llm", "type: vibes"),
     "B08": uncite_r26_everywhere,
     "B09": lambda copy: (copy / "plugin" / "skills" / "other").mkdir(),
+    "B10": lambda copy: rewrite(case(copy, "presses-on-a-vague-goal") / "graders" / "01-asks-one-question.md", "focus: trace", "focus: outcome"),
 }
 
 

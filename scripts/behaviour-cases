@@ -19,6 +19,7 @@ Rules (each failure line starts with the rule's id):
        rather than which tool was used
   B08  every behaviour rule of a coach has a case tagged with that coach and that rule
   B09  every coach in plugin/skills is listed in BEHAVIOUR_RULES, with its rules or as PENDING
+  B10  each grader's focus, when set, is one the evaluator accepts, since any other stops the whole case loading
 """
 
 import os
@@ -53,6 +54,7 @@ PROMPT_KEYS = {
 }
 REQUIRED_PROMPT_KEYS = ("max_turns", "timeout_seconds", "allowed_tools")
 GRADER_TYPES = {"regex", "file_exists", "llm", "tool_used", "tool_order", "baseline"}
+GRADER_FOCUSES = {"trace", "last_message", "files", "mock_calls"}
 REQUIREMENT = re.compile(r"R\d+")
 
 
@@ -149,6 +151,9 @@ def check_case(case, coaches, requirements, fail):
         if kind not in GRADER_TYPES:
             fail("B07", f"{name}: grader {grader.name} has type {kind!r}, which the evaluator does not know")
         types.append(kind)
+        focus = parsed_grader[0].get("focus") if parsed_grader else None
+        if focus is not None and focus not in GRADER_FOCUSES:
+            fail("B10", f"{name}: grader {grader.name} has focus {focus!r}; the evaluator accepts only {', '.join(sorted(GRADER_FOCUSES))}")
     if not graders:
         fail("B07", f"{name}: graders/ holds no grader")
     elif all(kind == "tool_used" for kind in types):

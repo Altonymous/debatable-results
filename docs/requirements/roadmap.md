@@ -95,8 +95,8 @@ draws a warning.
 The roadmap has an owner and a review date.
 
 - Status: confirmed (owner, 2026-12-19)
-- Amendment, proposed (#140): the review is a date or a cadence in the person's words, such as "monthly, shared with
-  the team", and the gate passes on either.
+- Amendment, confirmed (owner, 2026-12-20, #140): the review is a date or a cadence in the person's words, such as
+  "monthly, shared with the team", and the gate passes on either.
 
 ## R14
 

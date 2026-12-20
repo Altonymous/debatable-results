@@ -232,8 +232,41 @@
     },
     "focus": "",
     "notes": [],
-    "stopped_at": "",
-    "baseline": null,
-    "scores": []
+    "stopped_at": "Stopped before asking what tells them item C's problem is real.",
+    "baseline": {
+      "date": "2026-12-13",
+      "readiness_pct": 91,
+      "map_pct": 17
+    },
+    "scores": [
+      {
+        "date": "2026-12-13",
+        "readiness_pct": 91,
+        "map_pct": 17,
+        "with_coach": true
+      }
+    ],
+    "learner_id": "370d34e54b3744d8ee6a004ba8669ed6",
+    "sending": "not asked",
+    "summaries": [
+      {
+        "schema": 1,
+        "id": "0266372540724b0a",
+        "coach": "roadmap",
+        "learner_id": "370d34e54b3744d8ee6a004ba8669ed6",
+        "date": "2026-12-13",
+        "readiness_pct": 91,
+        "map_pct": 17,
+        "stages": {
+          "not_yet": 4,
+          "Shu": 1,
+          "Ha": 1,
+          "Ri": 0
+        },
+        "baseline_readiness_pct": 91,
+        "baseline_map_pct": 17,
+        "with_coach": true
+      }
+    ]
   }
 }

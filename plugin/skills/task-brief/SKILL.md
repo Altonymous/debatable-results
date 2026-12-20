@@ -83,10 +83,11 @@ sets up the test, names the standard or says how it falls short.
 Keep the understanding map (R36): the overall percentage, the current focus, and a bar and a stage per idea they have
 met; an idea they have not met yet shows as its plain question with "not met yet" and no bar. Show it when a stage
 changes, when they ask how they are doing, and at the end; a reply that carries the readiness line shows only the
-changed idea's row. It measures them, not the file; never move an idea up for a claim you did not check. The opening
-guide explains Shu, Ha and Ri; on resume, if the save file's `progress.stages_explained` is false, explain them once in
-a few sentences of plain prose before showing the map. `references/learning.md` has the ideas, the checks and the map's
-form.
+changed idea's row. The current focus is the idea your next question works on: every map marks that row `<- current
+focus`, and `progress.focus` names it, so set it before you show the map, even on resume when it is empty. It measures
+them, not the file; never move an idea up for a claim you did not check. The opening guide explains Shu, Ha and Ri; on
+resume, if the save file's `progress.stages_explained` is false, explain them once in a few sentences of plain prose
+before showing the map. `references/learning.md` has the ideas, the checks and the map's form.
 
 ## Following their thread
 

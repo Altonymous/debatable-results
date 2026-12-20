@@ -82,14 +82,14 @@ leaves the unit and the buffer empty until the person gives them.
 
 ## The page
 
-An HTML page of the roadmap is built by filling `assets/roadmap-template.html` from this file; its slots name the
-fields above. Every value on it comes from the save file or from the script's `check --json` output: nothing is
-invented, and a value not known yet shows as "—". The readiness figures are the script's rows, Direction, Now, Next and
-Later, and its Total, which is the average of the rows that have parts. Ideas are the items with no `horizon`.
-Each Next item's "to learn" box is the open question that blocks it.
+An HTML page of the roadmap is printed by the script (`render --html`), from `assets/roadmap-template.html`; nobody
+fills it by hand. Every value on it comes from this file or from the script's own check: nothing is invented, and a
+value not known yet shows as "—". The readiness figures are the script's rows, Direction, Now, Next and Later, and its
+Total, which is the average of the rows that have parts. Ideas are the items with no `horizon`. Each Next item's "to
+learn" box is the open question that blocks it. The draft mark shows until the roadmap is ready, then is gone.
 
 No gate name or number appears on the page. A card shows one part per gate of its horizon: the goal line, then one
-chip each, in this order. A chip is a gap when its gate is in the item's `failed` list, so "N of M ready" (the item's
+chip each, in this order (the script's `CHIPS`). A chip is a gap when its gate is in the item's `failed` list, so "N of M ready" (the item's
 `passed` and `total`) always counts the parts the card shows.
 
 | Part on the card | Gate | Now | Next | Later |

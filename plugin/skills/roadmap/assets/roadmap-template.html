@@ -3,54 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Roadmap title]</title>
-<!--
-INSTRUCTIONS FOR THE COACH (read before filling; delete nothing but the bracketed slots)
-
-What this is
-- The layout for the roadmap page. Every value comes from roadmap.save.json or the person's own words.
-  Never invent, infer or suggest a value to fill a slot.
-- Plain terms: every word on the page is the person's or plain English. Never print a check's name or number.
-- Field names in backticks are the save file's. If the save file names a field differently, use its name.
-- Every [bracketed text] is a slot: it says what belongs there and where it comes from. Replace the whole
-  bracket, brackets included. A slot with no value yet shows "—", never prose about what is missing.
-
-Repeating and adapting
-- Blocks between "REPEAT name" and "END name" comments are copied once per entry; delete the example block
-  if there are no entries, and show the section's "empty" line instead.
-- A card shows only the fields and chips for its horizon (see each column's comment). Fields beyond the
-  horizon's needs are left out, not shown as gaps.
-- Chips: one per readiness part the horizon needs, in the order each lane's comment lists; the goal line is the
-  one part that is not a chip. class "chip ok" when the script passes that part for the item, "chip gap" when it
-  fails it (it is in the item's `failed` list in `check --json`). references/roadmap-file.md ("The page") says
-  which part each chip is. Never work out a pass yourself.
-- Ready line: "N of M ready", where N and M are the item's `passed` and `total` in `check --json`. M is the goal
-  line plus the chips, so the card always shows the parts it counts. Never count the chips for it, and never use
-  a fixed M.
-- An item with no `horizon` is an Idea (see IDEAS): it is not on the board, and has no chips and no score.
-- Labels: roadmap goals are R1, R2… and company goals C1, C2…, numbered in the order the save file lists them.
-  They are the only labels the page adds; everything else is the person's words.
-- Label colour: roadmap goal N gets class "hue-N" (1 to 9) on its label and on every card label that points to
-  it. Beyond 9, leave the class off and the label stays neutral. Company goal N gets class "co-N" (1 to 9) on its label and on every Serves label that points to it; beyond 9, leave it off.
-
-What is missing
-- A missing part shows only as a hollow chip on its card. It appears in Open questions only if the person
-  was asked and could not answer yet; a part nobody asked is the coach's next question, not an open question.
-
-When to update (owner, #141 and the trial)
-- After every change recorded in the save file (an answer, an item moved or added, a question opened or closed),
-  on request, and at the end of the session. A page that lags the conversation misleads. Always keep the draft mark.
-
-Not on this page (owner, 2026-12-20)
-- The page is the roadmap, made to be shared. The person's understanding map and the learning links are
-  personal: the map stays in the conversation, and the opening guide (R38) gives the learning links.
-
-Grounded in
-- Now / Next / Later (Janna Bastow, ProdPad): horizons promise different things.
-- GO product roadmap (Roman Pichler): a goal and a metric per release.
-- Theme-based outcome roadmap, "Product Roadmaps Relaunched" (Lombardo, McCarthy, Ryan, Connors):
-  problems over features, not-doing list, disclaimer.
-- The four product risks (Marty Cagan): value, usability, feasibility, viability.
+<title>{{title}}</title>
+<!-- TEMPLATE NOTE, removed from the printed page.
+Filled by scripts/roadmap_check.py render --html, never by hand. A name in double braces is a value the script
+fills, escaped. A block between "REPEAT name" and "END name" comments is copied once per entry the script gives it,
+and left out when it gives none, so an optional part is a block with one entry or none. Every value comes from the
+save file or the script's own check. The style block is the approved style guide's, copied unchanged.
+Grounded in Now / Next / Later (Janna Bastow), the GO product roadmap (Roman Pichler), "Product Roadmaps
+Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Marty Cagan).
 -->
 <style>
   /* Tokens: light is the default; dark follows the reader's setting unless data-theme pins one.
@@ -563,276 +523,165 @@ Grounded in
 </head>
 <body>
 
-<!-- HEADER (masthead): the frame, the terms this roadmap works within: title, details, capacity, constraints and
-     overall readiness. The direction panel follows it on the page: vision, then company goals, then roadmap goals,
-     read top-down. No item, size, risk or item question belongs in either.
-     The masthead keeps its deep teal ground in light and dark: it is the one bold element on the page. -->
 <header class="masthead">
   <div class="mast-top">
-    <h1><span class="slot">[Roadmap title: `title`]</span> <span class="draft">Draft: subject to change</span></h1>
+    <h1>{{title}}<!-- REPEAT draft --> <span class="draft">Draft: subject to change</span><!-- END draft --></h1>
     <dl class="meta">
-      <div><dt>Owner</dt><dd class="slot">[`owner`: a named person or role]</dd></div>
-      <div><dt>Audience</dt><dd class="slot">[`audience`: who reads this roadmap, in the person's words]</dd></div>
-      <div><dt>Timeframe</dt><dd class="slot">[`timeframe.start` to `timeframe.end`: the period the roadmap covers, e.g. "January to June 2027"]</dd></div>
-      <div><dt>Review</dt><dd class="slot">[`review_date`, or `review_cadence` in the person's words, e.g. "monthly, shared with the team"]</dd></div>
+      <!-- REPEAT detail --><div><dt>{{label}}</dt><dd><!-- REPEAT known -->{{value}}<!-- END known --><!-- REPEAT unknown --><span class="chip gap">none recorded</span><!-- END unknown --></dd></div>
+      <!-- END detail -->
     </dl>
-    <!-- GAP MARKER: a frame part with no value keeps its label, and its value is replaced by
-         <dd><span class="chip gap">none recorded</span></dd>. Which parts are missing comes from the script. -->
     <dl class="meta frame">
-      <div><dt>Capacity</dt><dd><span class="slot">[`capacity.available` `capacity.unit`]</span><span class="held slot">[`capacity.buffer_pct`% held for surprises]</span></dd></div>
-      <div><dt>Updated</dt><dd class="slot">[today's date]</dd></div>
-      <div><dt>Constraints</dt><dd><ul class="constraints">
-        <!-- REPEAT constraint -->
-        <li class="slot">[`constraints[]`: a fixed date, budget or other limit, in the person's words]</li>
-        <!-- END constraint -->
-      </ul></dd></div>
+      <div><dt>Capacity</dt><dd><!-- REPEAT capacity -->{{available}}<!-- REPEAT held --><span class="held">{{buffer}}% held for surprises</span><!-- END held --><!-- END capacity --><!-- REPEAT no-capacity --><span class="chip gap">none recorded</span><!-- END no-capacity --></dd></div>
+      <div><dt>Updated</dt><dd>{{updated}}</dd></div>
+      <div><dt>Constraints</dt><dd><ul class="constraints"><!-- REPEAT constraint --><li>{{constraint}}</li><!-- END constraint --><!-- REPEAT no-constraint --><li><span class="chip gap">none recorded</span></li><!-- END no-constraint --></ul></dd></div>
     </dl>
-    <!-- READINESS (#148, #157): the script's Total, never worked out by the coach. It answers "is everything on
-         this roadmap ready?" at a glance. The Total is the average of the rows that have parts (Direction, and each
-         lane with an item in it), so it has no figure until an item is in a lane: until then show "—" and an empty
-         bar. The Direction panel has its figure below; Now, Next and Later carry theirs in their
-         lane headers. Any figure at 100% is followed by a green check (span.done, "✓"),
-         with no words after it. Bars take the same width as their figure. -->
     <div class="overall" aria-label="Roadmap readiness">
-      <span class="label">Readiness</span><span class="ov-fig slot">[the script's Total %, or — until an item is in a lane][ ✓ when 100%]</span>
-      <div class="bar"><span style="width:0%"></span></div>
+      <span class="label">Readiness</span><span class="ov-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span>
+      <div class="bar"><span style="width:{{pct}}%"></span></div>
     </div>
   </div>
 </header>
 
-<section class="direction-panel" aria-labelledby="panel-name">
-  <!-- DIRECTION PANEL: the why, read top-down: vision, then the company goals it serves, then this roadmap's goals.
-       Its name is the h2's text and nothing else. The figure is the script's Direction row, the first readiness row it
-       prints, never worked out by the coach; the bar takes the same width. At 100% the figure is followed by span.done "✓", with no
-       words. No note explains the panel here; the learning pages do. -->
-  <div class="direction-head"><h2 id="panel-name">Direction</h2><span class="direction-fig slot">[the script's Direction %][ ✓ when 100%]</span></div>
-  <div class="bar direction-bar"><span style="width:0%"></span></div>
+<!-- REPEAT direction --><section class="direction-panel" aria-labelledby="panel-name">
+  <div class="direction-head"><h2 id="panel-name">Direction</h2><span class="direction-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
+  <div class="bar direction-bar"><span style="width:{{pct}}%"></span></div>
   <section class="dir-step" aria-label="Vision">
-    <!-- VISION: what the product is, for whom, and why, as the person said it. One statement, not three fields. -->
     <h3 class="step-head">Vision</h3>
-    <p class="vision slot">[`vision`: what the product is, for whom, and why, in the person's words]</p>
+    <p class="vision">{{vision}}</p>
   </section>
   <section class="company dir-step" aria-label="Company goals">
-    <!-- COMPANY GOALS: inherited from the company, recorded as given, each with where it came from. Label them
-         C1, C2… in the order the save file lists them. None recorded: show the empty line, never a goal of your own. -->
     <h3 class="step-head">Company goals</h3>
     <ul class="company-goals">
-      <!-- REPEAT company-goal -->
-      <li><span class="tag co co-[its order]">[C + its order]</span><span><span class="slot">[`company_goals[].statement`, as given]</span><span class="src slot">[`company_goals[].source`: who set it, or where it is written]</span></span></li>
-      <!-- END company-goal -->
-      <!-- empty: <li class="muted">None recorded yet.</li> -->
+      <!-- REPEAT company-goal --><li><span class="tag co {{co}}">{{label}}</span><span><span>{{statement}}</span><span class="src">{{source}}</span></span></li>
+      <!-- END company-goal --><!-- REPEAT no-company-goal --><li class="muted">None recorded yet.</li><!-- END no-company-goal -->
     </ul>
   </section>
   <section class="goal-block dir-step" aria-label="Roadmap goals">
-    <!-- ROADMAP GOALS: one or more. Label them R1, R2… in the order the save file lists them; a card's goal label
-         uses the same one. Each goal is one block: the statement in the person's words, today → target, then one
-         labelled field per line. Goals stack one per row; one goal shows large. -->
-    <!-- The dotted trail between today and target is the plugin icon's path; it is fixed decoration and never
-         changes with the figures. -->
     <h3 class="step-head">Roadmap goals</h3>
     <div class="goals">
-      <!-- REPEAT roadmap-goal -->
-      <div class="goal-item">
-        <div class="goal-head"><span class="tag hue-[its order]">[R + its order]</span><div class="goal-text"><p class="goal-statement slot">[`goals[].statement`: the outcome, in the person's words]</p><div class="goal-serves"><span class="label">Serves</span>
-            <!-- Serves: one span.srv per company goal id in `goals[].serves`, side by side on one line: its C label, then its words. None named: "—". -->
-            <!-- REPEAT served-company-goal -->
-            <span class="srv"><span class="tag co co-[that goal's order]">[C label]</span><span class="slot">[that company goal's words]</span></span>
-            <!-- END served-company-goal -->
+      <!-- REPEAT goal --><div class="goal-item">
+        <div class="goal-head"><span class="tag {{hue}}">{{label}}</span><div class="goal-text"><p class="goal-statement">{{statement}}</p><div class="goal-serves"><span class="label">Serves</span>
+            <!-- REPEAT served --><span class="srv"><span class="tag co {{co}}">{{label}}</span><span>{{words}}</span></span><!-- END served --><!-- REPEAT serves-none --><span>—</span><!-- END serves-none -->
           </div></div></div>
         <div class="metric">
-          <span class="from"><span class="fig slot">[`goals[].metric.baseline`]</span><span class="cap">today</span></span>
+          <span class="from"><span class="fig">{{baseline}}</span><span class="cap">today</span></span>
           <svg class="trail" viewBox="0 0 200 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle cx="4" cy="12" r="3"/><circle cx="28" cy="12" r="3"/><circle cx="52" cy="12" r="3"/><circle cx="76" cy="12" r="3"/><circle cx="100" cy="12" r="3"/><circle cx="124" cy="12" r="3"/><circle cx="148" cy="12" r="3"/><circle cx="172" cy="12" r="3"/><circle cx="196" cy="12" r="3"/></svg>
-          <span class="to"><span class="fig slot">[`goals[].metric.target`]</span><span class="cap slot">[`goals[].metric.unit`], target</span></span>
+          <span class="to"><span class="fig">{{target}}</span><span class="cap">{{unit}}, target</span></span>
         </div>
         <dl class="goal">
-          <dt>Measure</dt><dd class="slot">[`goals[].metric.name`]</dd>
-          <dt>By</dt><dd class="slot">[`goals[].deadline`]</dd>
-          <dt>Tracked in</dt><dd class="slot">[`goals[].metric.measured_by`]</dd>
+          <dt>Measure</dt><dd>{{measure}}</dd>
+          <dt>By</dt><dd>{{deadline}}</dd>
+          <dt>Tracked in</dt><dd>{{tracked_in}}</dd>
         </dl>
       </div>
-      <!-- END roadmap-goal -->
-      <!-- empty: <p class="muted">No roadmap goal recorded yet.</p> -->
+      <!-- END goal --><!-- REPEAT no-goal --><p class="muted">No roadmap goal recorded yet.</p><!-- END no-goal -->
     </div>
   </section>
-</section>
+</section><!-- END direction -->
 
 <h2 class="vh">Roadmap</h2>
 <div class="board">
 
-  <!-- LANE HEADER (each lane): the lane's readiness figure is the script's row for that lane, never worked out by
-       the coach, with its bar set to the same width. A lane with no items shows "—" and an empty
-       bar. At 100% the figure is followed by span.done "✓", with no words. -->
-
-  <!-- GOAL LINE (every card): "Serves", the roadmap goal's label (span.tag, R1…) and the goal's short words.
-       This line is the card's Goal link part, so the chips row leaves "Goal link" out. It starts with a gap chip
-       "Goal link" exactly when the script fails that part (no goal named, a goal a Now or Next item names that the
-       roadmap does not have, or a link with no `moves_goal`). Then one line per link in the item's `goals`
-       (each `{goal, moves_goal}`), from `goal`, the id of a roadmap goal:
-       - a recorded roadmap goal: its label and short words (`goals[].statement`);
-       - a goal the roadmap does not have: the goal in the person's words and "not on this roadmap yet". A Later
-         item may name one and still pass; that gap counts in Direction, not on the card;
-       - nothing named: the gap chip alone. -->
-
-  <!-- NOW: committed work. Parts: Goal link (the goal line), then chips Problem, Approach, Chunks, Size (sized by
-       the people building it), Success metric, Evidence (with its confidence), Risks, Owner, Dates, Order, Questions owned,
-       Answers in time. "Questions owned" is ok when every open question blocking the item has an owner and a due
-       date; "Answers in time" when each is due before the work needs it. Capacity counts for the lane, not on a card.
-       Fields: Problem, Moves goal, Approach (the solution idea, then its chunks of work at outcome level, never
-       tasks), Success, Tracked in, Size, Optimistic, Pessimistic, Owner. Ready line: the script's "N of M ready", then
-       " · next question: [the coach's next question, in plain words]" or " · waits for [ids in depends_on]".
-       Order cards by depends_on, then by date. -->
-  <div class="col now">
-    <div class="lane-head"><h3><span>Now</span></h3><span class="lane-fig slot">[Now %][ ✓ when 100%]</span></div>
-    <div class="bar lane-bar"><span style="width:0%"></span></div>
-    <!-- REPEAT now-item -->
-    <div class="card">
-      <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
-      <div class="serves"><span class="muted">Serves</span>
-        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
-        <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
-        <!-- END served-roadmap-goal -->
+  <!-- REPEAT now --><div class="col now">
+    <div class="lane-head"><h3><span>Now</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
+    <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
+    <!-- REPEAT item --><div class="card">
+      <div class="title"><span class="id">{{id}}</span><span>{{title}}</span></div>
+      <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal link</span><!-- END goal-gap -->
+        <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
       </div>
       <dl>
-        <dt>Problem</dt><dd class="slot">[`problem`: who has it and what it costs them, one sentence]</dd>
-        <dt>Moves goal</dt><dd class="slot">[`goals[].moves_goal`: how solving it moves that goal's measure, one sentence; one per link, after its label]</dd>
-        <dt>Approach</dt><dd><span class="slot">[`solution`: the solution idea, one sentence]</span>
-          <ul class="chunks">
-            <!-- REPEAT chunk: an outcome a person could check, in the person's words; never a task or an hour count -->
-            <li class="slot">[`chunks[]`]</li>
-            <!-- END chunk -->
-          </ul></dd>
-        <dt>Success</dt><dd class="slot">[`metric.name`: `metric.baseline` → `metric.target` `metric.unit`]</dd>
-        <dt>Tracked in</dt><dd class="slot">[`metric.measured_by`]</dd>
-        <dt>Size</dt><dd class="slot">[`size.low`–`size.high` `size.unit`, sized by `size.sized_by`]</dd>
-        <!-- Two rows from timeline.earliest and timeline.latest. A hard date replaces both rows with
-             "Fixed: `timeline.date` because `timeline.reason`". -->
-        <dt>Optimistic</dt><dd class="slot">[`timeline.earliest`: the soonest it could land if things go well]</dd>
-        <dt>Pessimistic</dt><dd class="slot">[`timeline.latest`: the latest it should land if things go badly (`timeline.confidence_pct`% sure)]</dd>
-        <dt>Owner</dt><dd class="slot">[`owner`]</dd>
+        <dt>Problem</dt><dd>{{problem}}</dd>
+        <!-- REPEAT moves --><dt>Moves goal</dt><dd>{{moves}}</dd><!-- END moves -->
+        <dt>Approach</dt><dd><span>{{solution}}</span>
+          <ul class="chunks"><!-- REPEAT chunk --><li>{{chunk}}</li><!-- END chunk --></ul></dd>
+        <dt>Success</dt><dd>{{success}}</dd>
+        <dt>Tracked in</dt><dd>{{tracked_in}}</dd>
+        <dt>Size</dt><dd>{{size}}</dd>
+        <!-- REPEAT range --><dt>Optimistic</dt><dd>{{earliest}}</dd>
+        <dt>Pessimistic</dt><dd>{{latest}}</dd><!-- END range -->
+        <!-- REPEAT fixed --><dt>Fixed</dt><dd>{{date}} because {{reason}}</dd><!-- END fixed -->
+        <dt>Owner</dt><dd>{{owner}}</dd>
       </dl>
-      <div class="chips">
-        <span class="chip gap">Problem</span><span class="chip gap">Approach</span><span class="chip gap">Chunks</span>
-        <span class="chip gap">Size</span><span class="chip gap">Success metric</span><span class="chip gap">Evidence</span>
-        <span class="chip gap">Risks</span><span class="chip gap">Owner</span><span class="chip gap">Dates</span>
-        <span class="chip gap">Order</span><span class="chip gap">Questions owned</span><span class="chip gap">Answers in time</span>
-      </div>
-      <div class="ready slot">[N of M ready, from the script · next question: … | waits for …]</div>
+      <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
+      <div class="ready">{{passed}} of {{total}} ready<!-- REPEAT waits --> · waits for {{ids}}<!-- END waits --></div>
     </div>
-    <!-- END now-item -->
-    <!-- empty: <div class="muted">Nothing committed yet.</div> -->
-  </div>
+    <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing committed yet.</div><!-- END no-item -->
+  </div><!-- END now -->
 
-  <!-- NEXT: shaped, not committed. Parts: Goal link (the goal line), then chips Problem, Approach, Size (rough is
-       enough), Quarter, Early signal (with its confidence), To learn, Order, Questions owned,
-       Answers in time.
-       Fields: Problem, Approach (an idea, or two to choose between; no chunks), Early signal with its confidence
-       ("Nothing yet" is allowed), Size, When (the quarter; a conditional item says its condition after it).
-       The dashed box is what it must learn to reach Now: the open question that blocks this item (an entry in
-       `open_questions` whose `blocks` lists this id), with its owner and due date. More than one: the earliest due.
-       None: "—" in each slot and the To learn chip is a gap; never write an unknown of your own.
-       Ready line: the script's "N of M ready". No engineering estimate, success measure, owner or dates here. -->
-  <div class="col next">
-    <div class="lane-head"><h3><span>Next</span></h3><span class="lane-fig slot">[Next %][ ✓ when 100%]</span></div>
-    <div class="bar lane-bar"><span style="width:0%"></span></div>
-    <!-- REPEAT next-item -->
-    <div class="card">
-      <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
-      <div class="serves"><span class="muted">Serves</span>
-        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
-        <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
-        <!-- END served-roadmap-goal -->
+  <!-- REPEAT next --><div class="col next">
+    <div class="lane-head"><h3><span>Next</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
+    <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
+    <!-- REPEAT item --><div class="card">
+      <div class="title"><span class="id">{{id}}</span><span>{{title}}</span></div>
+      <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal link</span><!-- END goal-gap -->
+        <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
       </div>
       <dl>
-        <dt>Problem</dt><dd class="slot">[`problem`]</dd>
-        <dt>Approach</dt><dd class="slot">[`solution`: the idea, or the two being weighed]</dd>
-        <dt>Early signal</dt><dd class="slot">[`early_signal`, or "Nothing yet"; then " · confidence `confidence`" when one is given]</dd>
-        <dt>Size</dt><dd class="slot">[`size.label`, or `size.low`–`size.high` `size.unit`]</dd>
-        <dt>When</dt><dd class="slot">[`timeline.quarter`, then any condition in the person's words]</dd>
+        <dt>Problem</dt><dd>{{problem}}</dd>
+        <dt>Approach</dt><dd>{{solution}}</dd>
+        <dt>Early signal</dt><dd>{{early_signal}}</dd>
+        <dt>Size</dt><dd>{{size}}</dd>
+        <dt>When</dt><dd>{{quarter}}</dd>
       </dl>
-      <!-- Show "—" in the slots not yet answered; never leave the box out. -->
       <div class="learn">
         <div class="label">To learn before it is committed</div>
-        <span class="slot">[`open_questions[].question` that blocks this item, in the person's words]</span>
-        <span class="who slot">[its `owner`] finds out by [its `due`]</span>
+        <span>{{question}}</span>
+        <span class="who">{{owner}} finds out by {{due}}</span>
       </div>
-      <div class="chips">
-        <span class="chip gap">Problem</span><span class="chip gap">Approach</span><span class="chip gap">Size</span><span class="chip gap">Quarter</span>
-        <span class="chip gap">Early signal</span><span class="chip gap">To learn</span><span class="chip gap">Order</span>
-        <span class="chip gap">Questions owned</span><span class="chip gap">Answers in time</span>
-      </div>
-      <div class="ready slot">[N of M ready, from the script]</div>
+      <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
+      <div class="ready">{{passed}} of {{total}} ready<!-- REPEAT waits --> · waits for {{ids}}<!-- END waits --></div>
     </div>
-    <!-- END next-item -->
-    <!-- empty: <div class="muted">Nothing shaped yet.</div> -->
-  </div>
+    <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing shaped yet.</div><!-- END no-item -->
+  </div><!-- END next -->
 
-  <!-- LATER: worth remembering. Parts: Goal link (the goal line), then chips Problem, No date (it carries no date,
-       quarter or size), Questions owned. Fields: Problem, then "Moves to Next if" only when the person named what would move
-       it; leave the row out otherwise. Ready line: the script's "N of M ready". -->
-  <div class="col later">
-    <div class="lane-head"><h3><span>Later</span></h3><span class="lane-fig slot">[Later %][ ✓ when 100%]</span></div>
-    <div class="bar lane-bar"><span style="width:0%"></span></div>
-    <!-- REPEAT later-item -->
-    <div class="card">
-      <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
-      <div class="serves"><span class="muted">Serves</span>
-        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
-        <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
-        <!-- END served-roadmap-goal -->
+  <!-- REPEAT later --><div class="col later">
+    <div class="lane-head"><h3><span>Later</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
+    <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
+    <!-- REPEAT item --><div class="card">
+      <div class="title"><span class="id">{{id}}</span><span>{{title}}</span></div>
+      <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal link</span><!-- END goal-gap -->
+        <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
       </div>
       <dl>
-        <dt>Problem</dt><dd class="slot">[`problem`: who has it and what it costs them]</dd>
-        <dt>Moves to Next if</dt><dd class="slot">[`trigger`, in the person's words]</dd>
+        <dt>Problem</dt><dd>{{problem}}</dd>
+        <!-- REPEAT trigger --><dt>Moves to Next if</dt><dd>{{trigger}}</dd><!-- END trigger -->
       </dl>
-      <div class="chips"><span class="chip gap">Problem</span><span class="chip gap">No date</span><span class="chip gap">Questions owned</span></div>
-      <div class="ready slot">[N of M ready, from the script]</div>
+      <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
+      <div class="ready">{{passed}} of {{total}} ready</div>
     </div>
-    <!-- END later-item -->
-    <!-- empty: <div class="muted">Nothing parked yet.</div> -->
-  </div>
+    <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing parked yet.</div><!-- END no-item -->
+  </div><!-- END later -->
 </div>
 
-<!-- IDEAS: every item with no `horizon` (`ideas` in `check --json`), by its `title`. Not a lane: no bar, no
-     chips, no score, no id. An idea moves into a lane only when the person places it; then it leaves this list. -->
 <section class="ideas">
   <h2>Ideas</h2>
   <p class="note">Raised along the way and not on the roadmap yet.</p>
   <ul class="ideas-list">
-    <!-- REPEAT idea -->
-    <li class="slot">[`title` of an item with no `horizon`, in the person's words]</li>
-    <!-- END idea -->
-    <!-- empty: <li class="muted">None yet.</li> -->
+    <!-- REPEAT idea --><li>{{idea}}</li><!-- END idea --><!-- REPEAT no-idea --><li class="muted">None yet.</li><!-- END no-idea -->
   </ul>
 </section>
 
 <div class="lower">
 <section class="notdoing">
-<!-- NOT DOING: what the person decided against, so nobody asks again. From `not_doing`. -->
 <h2>Not doing</h2>
 <table>
   <tr><th style="width:30%">Item</th><th>Why not</th></tr>
-  <!-- REPEAT not-doing -->
-  <tr><td class="slot">[`not_doing[].item`]</td><td class="slot">[`not_doing[].reason`, in the person's words]</td></tr>
-  <!-- END not-doing -->
-  <!-- empty: <tr><td colspan="2" class="muted">Nothing ruled out yet.</td></tr> -->
+  <!-- REPEAT not-doing --><tr><td>{{item}}</td><td>{{reason}}</td></tr>
+  <!-- END not-doing --><!-- REPEAT no-not-doing --><tr><td colspan="2" class="muted">Nothing ruled out yet.</td></tr><!-- END no-not-doing -->
 </table>
 </section>
 
 <section class="questions">
-<!-- OPEN QUESTIONS: only questions the person was asked and could not answer yet (`open_questions`).
-     One row each, plain words, the item id once in its own column, not repeated in the question.
-     Who and By show "—" until given. Group by item: roadmap-level first, then by id. -->
 <h2>Open questions</h2>
 <table>
   <tr><th style="width:8%">For</th><th>Question</th><th style="width:14%">Who</th><th style="width:12%">By</th></tr>
-  <!-- REPEAT open-question -->
-  <tr><td class="slot">[`blocks`: "Roadmap" when it lists `roadmap`, else the item ids]</td><td class="slot">[`question`]</td><td class="slot">[`owner`]</td><td class="slot">[`due`]</td></tr>
-  <!-- END open-question -->
-  <!-- empty: <tr><td colspan="4" class="muted">None open.</td></tr> -->
+  <!-- REPEAT question --><tr><td>{{for}}</td><td>{{question}}</td><td>{{owner}}</td><td>{{due}}</td></tr>
+  <!-- END question --><!-- REPEAT no-question --><tr><td colspan="4" class="muted">None open.</td></tr><!-- END no-question -->
 </table>
 </section>
 </div>
 
-<footer>Draft roadmap: dates and sizes are estimates, not promises. Layout after Now/Next/Later (Janna Bastow), the GO product roadmap (Roman Pichler) and <i>Product Roadmaps Relaunched</i> (Lombardo, McCarthy, Ryan, Connors).</footer>
+<footer>Roadmap: dates and sizes are estimates, not promises. Layout after Now/Next/Later (Janna Bastow), the GO product roadmap (Roman Pichler) and <i>Product Roadmaps Relaunched</i> (Lombardo, McCarthy, Ryan, Connors).</footer>
 </body>
 </html>

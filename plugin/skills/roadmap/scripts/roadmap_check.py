@@ -985,7 +985,7 @@ def imported_text(source_text):
         elif heading and len(heading.group(1)) == 2:
             section, item, goal = heading.group(2).strip().lower(), None, None
             if section.startswith("goal"):
-                goal = {"id": OLD_GOAL_ID, "statement": "", "metric": {}, "deadline": ""}
+                goal = {"id": f"goal-{len(roadmap['goals']) + 1}", "statement": "", "metric": {}, "deadline": ""}
                 roadmap["goals"].append(goal)
         elif heading:
             item = new_item(heading.group(2), lane_of(section)) if section != "vision" and not section.startswith("goal") else item

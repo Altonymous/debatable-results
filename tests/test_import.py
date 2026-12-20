@@ -138,6 +138,13 @@ def test_a_save_file_keeps_its_progress_and_its_source(tmp_path, ready):
     assert again["progress"] == first["progress"] and again["source"] == first["source"]
 
 
+def test_each_goal_section_gets_its_own_id(tmp_path):
+    two_goals = "# Plan\n\n## Goal: retention\n\nFewer shoppers leave.\n\n## Goal: revenue\n\nBigger baskets.\n"
+    document, _path, saved = imported(tmp_path, "roadmap.md", two_goals)
+    assert [(goal["id"], goal["statement"]) for goal in document["goals"]] == [("goal-1", "Fewer shoppers leave."), ("goal-2", "Bigger baskets.")]
+    graded(saved)
+
+
 def test_a_file_that_is_neither_is_exit_2(tmp_path):
     status, _out, err = run(sys.executable, ROADMAP_SCRIPT, "import", tmp_path / "missing.md")
     assert status == 2 and "cannot read" in err

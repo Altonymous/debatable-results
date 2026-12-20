@@ -49,7 +49,9 @@ Explain directly when the idea is genuinely new to the person and they cannot de
 what a leading indicator is, or when `SKILL.md` rule 6 applies. Explain the idea in general terms in three or four
 sentences of plain prose, with no list of criteria or steps, then ask a question that has them apply it to their own
 case. An explanation never chooses their goal, metric, numbers, evidence or estimates, and it never names a metric they
-could adopt. The question that follows does the teaching; the explanation only makes it answerable.
+could adopt. An analogy from a field unrelated to theirs is allowed, such as seeds that sprout before the harvest,
+and it lands better when it comes from an area they know: ask about one first when that helps (#103). The question
+that follows does the teaching; the explanation only makes it answerable.
 
 ## Checking that they learned
 

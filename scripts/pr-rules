@@ -5,7 +5,10 @@ set -euo pipefail
 base="${1:?base ref}"
 limit=400
 changed="$(git diff --numstat "$base"...HEAD | awk '$1 != "-" {a+=$1; d+=$2} END {print a+d+0}')"
-if [ "$changed" -gt "$limit" ] && ! git log --format=%B "$base"..HEAD | grep -qi '^Large-change-reason:'; then
+# Read the whole log before matching: piped into grep -q, git log dies of SIGPIPE after the first match and pipefail
+# turns that into "no reason found".
+messages="$(git log --format=%B "$base"..HEAD)"
+if [ "$changed" -gt "$limit" ] && ! grep -qi '^Large-change-reason:' <<< "$messages"; then
   echo "pr-rules: size: $changed changed lines is over the limit of $limit. Split it, or add a 'Large-change-reason:' line to a commit message." >&2
   exit 1
 fi

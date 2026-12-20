@@ -4,7 +4,7 @@
 Claude Code, where the plugin's hook runs. A claude.ai member who wants a score in Grafana pushes it themselves (R45,
 step 5).
 
-The owner's steps for #11 and #138, with #128's check first. Every step that runs on this machine is a script that prints what
+The owner's steps for #11, #129 and #138, with #128's check first. Every step that runs on this machine is a script that prints what
 it would do and changes nothing until it is run again with `--apply`. Steps in a web page (Grafana Cloud, claude.ai
 settings) are by hand, since no script here signs in to them.
 
@@ -139,7 +139,25 @@ The other route, **Add > Sync from GitHub** with this repository's `owner/repo`,
 repository, and that page says the repository must be private or internal (#171). Try it once while the repository is
 private and once after it is public.
 
-## 6. The code-execution domain allowlist (by hand, not needed tonight)
+## 6. Resume from a claude.ai Project's knowledge (#129, by hand)
+
+R46 says a coach in a claude.ai Project finds a save file kept in the Project's knowledge, so "resume" needs no
+attachment. Nobody has checked that the file reaches the code-execution sandbox, where the coach's script opens it.
+No script can run this test: it happens in claude.ai's web pages, which nothing here signs in to. Do it as a member,
+in the organisation where step 5 installed the plugin.
+
+1. Create a Project in claude.ai, start a chat in it, and ask for a roadmap. Answer a few questions until the coach
+   has scored once and offered the save file. Download it.
+2. Open the Project's knowledge panel and add the downloaded save file (`<name>.save.json`).
+3. Start a **new** chat in the same Project. Attach nothing. Say "resume".
+4. Watch what the coach does:
+   - **Pass:** it names where you stopped (the ideas at their stages, your last readiness), and when it checks the
+     roadmap its script reads the file without an error.
+   - **Fail:** it asks you to attach the file, says it cannot find one, or its script reports the file missing or
+     unreadable.
+5. If it passed, ask it to check whether the roadmap is ready, so the script runs on the file from knowledge again.
+
+## 7. The code-execution domain allowlist (by hand, not needed tonight)
 
 #138 notes that a Team or Enterprise owner can let claude.ai's code-execution sandbox reach Grafana:
 **Organization settings > Capabilities > Code execution and file creation**, choose **Package managers and specific
@@ -149,7 +167,7 @@ list takes wildcards is not documented.
 That alone sends nothing: a skill in claude.ai cannot hold the token, so sending from claude.ai needs its own design
 (#138). Leave the allowlist unchanged until that design exists; R45's push in step 5 is the launch route.
 
-## 7. What to record
+## 8. What to record
 
 On **#128**: the HTTP status `scripts/grafana-smoke --apply` printed, and the Loki query that found the record (or
 that it was not found). If it was 415, say so: the follow-up chooses between protobuf and a collector.
@@ -163,6 +181,10 @@ On **#11**:
 - adding the marketplace by the repository's address in Claude Code (`scripts/plugin-setup --apply`): whether the
   plugin installed and a session loaded the coach;
 - the Claude Code version (`claude --version`) and the date.
+
+On **#129**: pass or fail, and for a fail the coach's exact words or the script's error; whether the Project's
+knowledge had other files in it; and whether the coach said where it found the file. Then R46 is marked verified, or
+changed to "attach the save file each time" by a pull request.
 
 On **#171**: whether Sync from GitHub worked while the repository was private, and again after it is public, and
 which route `docs/org-install.md` should then name first.

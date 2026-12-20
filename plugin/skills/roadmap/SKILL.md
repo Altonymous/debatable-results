@@ -168,6 +168,15 @@ the save file (R40): in Claude Code, that it stays in this folder; in a claude.a
 the Project's knowledge with this one; in any other chat, to download it and attach it next time. In a claude.ai chat,
 also write the save file at each stage change, since the chat can end at any moment.
 
+The score can go to the person's own destination (R43). The destination set in this plugin's settings is
+`${user_config.otlp_endpoint}`. If that is a URL, the plugin sends each new score summary itself when you write the
+save file, once `progress.sending` is `yes`; you never see or ask for its headers or token. The first time, show the
+summary exactly as the `summary` command prints it and the destination's host, and ask whether to send it (R44). Their
+answer goes in `progress.sending` as `yes` or `no`; after `no`, send nothing until they ask. If no URL shows there, in a
+claude.ai chat, or when a write is followed by a note that the summary was not sent, show the summary as a JSON block
+and say in one line that they can push it to their own destination themselves (R45). `references/checking.md` says
+how.
+
 ## Things the person can say at any time
 
 - "just tell me": rule 6, for the current point only.

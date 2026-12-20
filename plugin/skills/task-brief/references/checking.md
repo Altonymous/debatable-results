@@ -62,6 +62,23 @@ read from it. For a brief the person wrote without you, score it against their b
 
 Exit status 2 means a file could not be read or the `progress` section is malformed; fix the file.
 
+## Showing and sending the summary
+
+    python3 <skill>/scripts/task_brief_check.py summary brief.save.json
+
+prints the latest score summary as JSON, exactly as it would be sent: the coach, a random id for the person that names
+no one, the date, readiness, the map's percentage and its count of ideas at each stage, the baseline, and whether the
+document was built with the coach. It holds nothing of the brief itself (R42). Show it in a code block, as printed.
+
+Sending is the plugin's job, not yours: its hook sends new summaries when the save file is written and
+`progress.sending` is `yes`. When sending cannot work (R45), add
+
+    python3 <skill>/scripts/task_brief_check.py summary brief.save.json --otlp
+
+and give its output in a code block with one line: POST it to their destination's URL with `/v1/logs` added, with
+`Content-Type: application/json` and their own auth header in place of `<auth header>`. Never ask for the header or
+the token, and never write one into any file.
+
 ## Rendering the page
 
     python3 <skill>/scripts/task_brief_check.py render brief.save.json

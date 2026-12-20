@@ -62,3 +62,6 @@ exits 2 when it is malformed.
 | `notes` | What is worth keeping that the brief has no field for, in the person's words |
 | `stopped_at` | Where the session stopped, in a sentence, so a resumed session starts there |
 | `baseline`, `scores` | Written by the `score` command only (R41); never edit them by hand |
+| `learner_id` | A random id for the person, written by the template; it names no one (R42) |
+| `sending` | `not asked`, `yes` or `no`: whether the person agreed to send their score summaries (R44) |
+| `summaries` | One score summary per scored session, written by the `score` command only (R42) |

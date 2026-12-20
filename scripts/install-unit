@@ -12,8 +12,8 @@ Rules (each failure line starts with the rule's id):
   U01  .claude-plugin/marketplace.json is valid JSON with a name, an owner name and a list of plugins
   U02  each plugin entry has a name and a relative source that starts with ./, has no .., and holds a plugin manifest
   U03  the plugin manifest's name equals the entry's name, and it has a description and a version like 1.2.3
-  U04  the plugin folder holds only the manifest, its hooks file, plugin-level scripts and skill files of the allowed
-       kinds; nothing else ships
+  U04  the plugin folder holds only the manifest, its icon, its hooks file, plugin-level scripts and skill files of
+       the allowed kinds; nothing else ships
   U05  nothing in the plugin folder is a link
 The last line printed is a digest of the plugin folders' paths and contents; it changes only when they do.
 """
@@ -26,6 +26,7 @@ from pathlib import Path
 
 ALLOWED = (
     r"\.claude-plugin/plugin\.json",
+    r"\.claude-plugin/icon\.png",
     r"hooks/hooks\.json",
     r"scripts/[\w-]+\.py",
     r"skills/[a-z0-9-]+/SKILL\.md",

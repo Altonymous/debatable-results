@@ -105,6 +105,11 @@ change has no line.
 - Amendment, confirmed (owner, 2026-12-20, #157), readiness per row: the roadmap coach's readiness has one row
   per bucket, Direction, Now, Next and Later, each counting only its own bucket's parts, and a Total that stays the
   overall. Every figure comes from the script. A row at 100% shows a check mark with no words.
+- Amendment, confirmed (owner, 2026-12-20, #157,
+  https://github.com/Altonymous/debatable-results/issues/157#issuecomment-7894294573, owner: "Yes, replace it"), stages
+  record only what was shown: explaining an idea in their own words is Shu, applying it to a new item when asked is Ha,
+  raising it unprompted is Ri, and the stage never changes how the coach asks. The reason behind each of the roadmap's
+  four rows is an idea on its map, met when the person's own item first needs it.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 

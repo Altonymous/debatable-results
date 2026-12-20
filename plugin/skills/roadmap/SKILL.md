@@ -82,6 +82,9 @@ An answer that went into the file is not yet learned, and a short session still 
 not only when an item is done, make some questions checks: their own words, defending a good answer under pushback, a
 surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. Each idea climbs
 from not yet through Shu and Ha to Ri (R36), one stage per passed check of the right kind; only Ri comes unprompted.
+A stage records what they have shown: own words is Shu, applying the idea to a new item when asked is Ha, raising it
+unprompted is Ri. It never changes how you ask. The reasons behind the roadmap's four rows are ideas too, met when their
+own item first needs one.
 Each check is one question, by the same rules as every other.
 
 When something they bring puts an idea they have met to work, such as a new request on resume, that is a check: let them

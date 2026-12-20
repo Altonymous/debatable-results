@@ -46,7 +46,7 @@ class NotARoadmap(Exception):
 
 # The understanding map's ideas, keyed in the order references/learning.md lists them (R36).
 COACH = "roadmap"
-IDEAS = ("outcome", "goal", "evidence", "prioritising", "sizing", "horizons")
+IDEAS = ("outcome", "goal", "evidence", "prioritising", "sizing", "horizons", "direction", "now", "next", "later")
 
 
 def text(value):
@@ -947,7 +947,7 @@ TEMPLATE = {
 # The document plus one top-level "progress" key; the gates never read it. claude.ai copies only a skill's own folder
 # and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
 
-SAVE_VERSION = 1
+SAVE_VERSION = 2
 SUMMARY_SCHEMA = 2
 SENDING = ("not asked", "yes", "no")
 STAGES = ("not met yet", "not yet", "Shu", "Ha", "Ri")
@@ -999,6 +999,14 @@ def _is_day(value):
     return True
 
 
+def upgrade_progress(progress, ideas):
+    """Version 1 named only the ideas a coach had then; an idea added since starts not met (#160)."""
+    if progress.get("save_version") == 1 and isinstance(progress.get("ideas"), dict):
+        for idea in ideas:
+            progress["ideas"].setdefault(idea, "not met yet")
+        progress["save_version"] = SAVE_VERSION
+
+
 def read_progress(document, ideas):
     """The document's progress, checked; None when it has none (a document saved before R39)."""
     if "progress" not in document:
@@ -1006,6 +1014,7 @@ def read_progress(document, ideas):
     progress = document["progress"]
     if not isinstance(progress, dict):
         raise NotASaveFile("progress is not an object")
+    upgrade_progress(progress, ideas)
     if progress.get("save_version") != SAVE_VERSION:
         raise NotASaveFile(f"progress.save_version must be {SAVE_VERSION}")
     for flag in ("guide_given", "stages_explained"):

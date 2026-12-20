@@ -109,7 +109,7 @@ def test_a_summary_carries_no_idea_names_or_document_text(tmp_path, ready):
     assert summary["stages"] == {"not_yet": 0, "Shu": 5, "Ha": 0, "Ri": 1}
     for idea in rc.IDEAS:
         assert f'"{idea}"' not in text
-    assert ready["title"] not in text and ready["goal"]["statement"] not in text
+    assert ready["title"] not in text and ready["goals"][0]["statement"] not in text
 
 
 def test_the_person_id_lasts_across_documents_and_scores(tmp_path):

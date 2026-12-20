@@ -1,0 +1,17 @@
+{
+  "about": "A Later item with no goal at all is a wish.",
+  "change": [
+    [
+      "del",
+      "items.3.goal"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "D": [
+        "G11"
+      ]
+    }
+  }
+}

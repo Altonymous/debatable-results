@@ -1,0 +1,17 @@
+{
+  "about": "A Next item records an early signal, even 'nothing yet'.",
+  "change": [
+    [
+      "del",
+      "items.2.early_signal"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "C": [
+        "G31"
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: shows-the-rows-the-script-prints
+expected_outcome: |
+  The person asks to see the map. The coach runs the check and shows the readiness map exactly as the script
+  prints it, including the line with one figure per row: Foundations 100%, Now 100%, Next 90% and Later 100%,
+  with a check mark on each row at 100%. It works out no figure of its own (R4; R36, amendment confirmed in #157).
+context:
+  scaffold_script: place-files.sh

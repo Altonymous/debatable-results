@@ -10,6 +10,10 @@ An item is judged on its problem.
 - Status: confirmed as a criterion (owner's setup guidance, 2026-12-19)
 - Pass condition, proposed: the problem statement has at least six words, and the item says how solving it moves the
   goal metric. Required at every horizon.
+- Amendment, confirmed (owner, 2026-12-20, #157), the goal link: an item names one recorded roadmap goal and
+  says how solving the problem moves that goal; a goal that is not recorded fails ("not the goal"). A Later item may
+  instead name a goal the roadmap does not have yet, which becomes a Foundations open question (R11); a Later item
+  with no goal at all is a wish and fails.
 
 ## R6
 
@@ -26,6 +30,8 @@ An item is judged on its evidence.
 - Status: confirmed as a criterion (owner's setup guidance, 2026-12-19)
 - Pass condition, proposed: a Now item has at least one piece of evidence and a stated confidence of low, medium or
   high.
+- Amendment, confirmed (owner, 2026-12-20, #157), Next: a Next item has an early signal and a stated
+  confidence. "Nothing yet" is an allowed signal, and it becomes the first thing the item must learn (R16).
 
 ## R8
 
@@ -34,6 +40,9 @@ An item is judged on four risks: value, usability, feasibility and viability.
 - Status: confirmed as a criterion (owner's setup guidance, 2026-12-19)
 - Pass condition, proposed: for a Now item each risk is marked addressed or accepted, with a note saying how.
   Feasibility must be addressed; it cannot be merely accepted.
+- Amendment, confirmed (owner, 2026-12-20, #157): each of the four risks says how it is handled. A plan with a
+  date and a fallback counts; ignoring a risk does not. Feasibility needs at least a plan: addressed or planned, never
+  merely accepted.
 
 ## R9
 
@@ -42,6 +51,8 @@ An item is judged on its engineering size.
 - Status: confirmed as a criterion (owner's setup guidance, 2026-12-19)
 - Pass condition, proposed: a Next item has a rough size. A Now item has a low and a high estimate with a unit, and the
   estimate came from engineering.
+- Amendment, confirmed (owner, 2026-12-20, #157): a Next item's rough size is S, M or L, or a wide range. A
+  Now item's size range comes from the people building it. A Later item carries no size.
 
 ## R10
 
@@ -50,12 +61,25 @@ An item is judged on its time horizon.
 - Status: confirmed as a criterion (owner's setup guidance, 2026-12-19)
 - Pass condition, proposed: a Later item carries no date or quarter. A Next item targets a quarter. A Now item has a
   date range with a confidence of 50 to 99 percent, or a hard date with the reason it is fixed.
+- Amendment, confirmed (owner, 2026-12-20, #157): a Later item carries no date, quarter or size. A Now item
+  has optimistic and pessimistic dates, or a fixed date with its reason.
 
 ## R11
 
 The roadmap has one measurable goal: a metric with a baseline, a different target, how it is measured, and a deadline.
 
 - Status: confirmed (owner, 2026-12-19)
+- Amendment, confirmed (owner, 2026-12-20, #157), Foundations, replacing the one goal: what the roadmap needs
+  before any item. These parts are the Foundations readiness row.
+  - Vision: what the product is, for whom, and why; the test each item is held to.
+  - Company goals it serves: inherited, recorded as given with their source. None is the first open question, never
+    invented.
+  - Roadmap goals: one or more, each with a measure, a baseline, a different target, where it is read and a deadline,
+    and each naming the company goal it serves.
+  - Timeframe: the period the roadmap covers; the goals' deadlines cover it.
+  - Owner and audience: the audience sets how much detail it needs.
+  - Hard constraints: capacity, fixed dates, budget; known facts, not estimates.
+  - Not here: items, sizes, dependencies, risks, item open questions.
 
 ## R12
 
@@ -63,6 +87,8 @@ The upper estimates of all Now items fit within capacity less a buffer for unpla
 draws a warning.
 
 - Status: confirmed (owner, 2026-12-19)
+- Amendment, confirmed (owner, 2026-12-20, #157): the fit is part of the Now row: all Now ranges within
+  capacity minus the buffer. Capacity itself is a Foundations hard constraint (R11).
 
 ## R13
 
@@ -83,6 +109,8 @@ The roadmap says what is not being done and why.
 Dependencies between items exist on the roadmap, do not loop, and never point to a later horizon.
 
 - Status: confirmed (owner, 2026-12-19)
+- Amendment, confirmed (owner, 2026-12-20, #157): order is part of each item's own row. Nothing in Now waits
+  on Next or Later; a Next item waits only on Now or other Next items.
 
 ## R16
 
@@ -90,6 +118,27 @@ Each horizon has its own bar. Beyond the six criteria, a Next or Now item has a 
 named owner. The check also reports the most committed horizon an item is ready for.
 
 - Status: confirmed (owner, 2026-12-19)
+- Amendment, confirmed (owner, 2026-12-20, #157), the buckets: the four readiness rows are Foundations (R11),
+  Now, Next and Later, and ready is not done: a plan for a risk counts. Each row's figure counts only its own bucket's
+  parts; the Total stays the overall.
+  - Now, ready to commit: the problem, who has it and what it costs them; the goal link (R5); an approach, a solution
+    hypothesis plus the chunks of work at outcome level (#144), no tasks; its own success measure, with a baseline, a
+    target and where it is read, an early signal for the goal; evidence and confidence (low, medium or high); four
+    risks, each with how it is handled (R8); a size range from the people building it, and optimistic and pessimistic
+    dates, or a fixed date with its reason; one named owner; it fits: all Now ranges within capacity minus the buffer,
+    and nothing in Now waits on Next or Later; its open questions have an owner and are due before the work needs
+    them, and they count against this item. Not here: PRD detail, task breakdown, hours, design.
+  - Next, worth shaping: the problem, who has it and what it costs them; the goal link to a recorded goal, where a goal
+    that ends before the item ships means the goal or the timeframe is incomplete; an approach idea, a hypothesis or
+    two to choose between, no chunks yet; an early signal and confidence, where "nothing yet" is allowed and becomes
+    the first thing to learn; a rough size, S, M or L, or a wide range; a target quarter; what it must learn to reach
+    Now: the biggest unknown or risk, who finds out and by when, which are its open questions and count against Next;
+    order: it waits only on Now or other Next items. Not here: an engineering estimate, its own success measure, a
+    full risk review, an owner, dates.
+  - Later, worth remembering: a problem, not a feature, who has it and what it costs them; the goal link to a recorded
+    goal, or a goal the roadmap does not have yet, which becomes a Foundations open question, while no goal at all is
+    a wish; no date, quarter or size; optionally, the trigger that would move it to Next. Not here: approach,
+    evidence, sizes, owners, risks.
 
 ## R25
 
@@ -102,3 +151,5 @@ it, and a gap that no open question covers is reported.
 - Pass condition, proposed: a question is due on or before a Now item's earliest or hard date, the first day of a Next
   item's quarter, or the goal's deadline when it blocks the roadmap. A gap with no open question draws a warning, not a
   second failure, because the gate that found the gap already blocks.
+- Amendment, confirmed (owner, 2026-12-20, #157): an item's open questions count against that item's row; only
+  a question that blocks the roadmap as a whole counts against Foundations.

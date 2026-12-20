@@ -1,5 +1,5 @@
 {
-  "about": "A Now item with no evidence is refused by G18 alone.",
+  "about": "A Now item with no evidence is refused by G18 alone, and with no early signal it is not ready for Next either.",
   "change": [
     [
       "set",
@@ -15,7 +15,7 @@
       ]
     },
     "ready_for": {
-      "B": "next"
+      "B": "later"
     }
   }
 }

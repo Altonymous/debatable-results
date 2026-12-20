@@ -1,0 +1,13 @@
+{
+  "about": "'Nothing yet' is an early signal; it becomes the first thing to learn.",
+  "change": [
+    [
+      "set",
+      "items.2.early_signal",
+      "Nothing yet"
+    ]
+  ],
+  "expect": {
+    "exit": 0
+  }
+}

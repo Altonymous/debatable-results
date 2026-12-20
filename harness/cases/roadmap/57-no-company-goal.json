@@ -1,0 +1,27 @@
+{
+  "about": "No company goal recorded is the first open question, never invented; G23 refuses it, and no goal can name one it serves (G24).",
+  "change": [
+    [
+      "set",
+      "company_goals",
+      []
+    ],
+    [
+      "set",
+      "goals.0.serves",
+      ""
+    ],
+    [
+      "set",
+      "goals.1.serves",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G23",
+      "G24"
+    ]
+  }
+}

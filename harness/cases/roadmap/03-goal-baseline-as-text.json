@@ -3,7 +3,7 @@
   "change": [
     [
       "set",
-      "goal.metric.baseline",
+      "goals.0.metric.baseline",
       "41%"
     ]
   ],

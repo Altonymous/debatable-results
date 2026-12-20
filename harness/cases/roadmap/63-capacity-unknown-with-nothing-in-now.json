@@ -1,0 +1,40 @@
+{
+  "about": "Capacity is a Foundations hard constraint even before anything is in Now.",
+  "change": [
+    [
+      "set",
+      "items",
+      [
+        {
+          "id": "D",
+          "title": "Activation for accounts created by an administrator",
+          "horizon": "later",
+          "problem": "Accounts created in bulk by an administrator activate far less often than self-signed-up accounts.",
+          "moves_goal": "Administrators of bulk-created accounts open the most first-week tickets; helping them activate cuts those tickets.",
+          "timeline": {
+            "type": "none"
+          },
+          "depends_on": [],
+          "goal": "support",
+          "trigger": "Bulk-created accounts pass a quarter of new accounts."
+        }
+      ]
+    ],
+    [
+      "set",
+      "open_questions",
+      []
+    ],
+    [
+      "set",
+      "capacity.buffer_pct",
+      null
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G27"
+    ]
+  }
+}

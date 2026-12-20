@@ -1,0 +1,13 @@
+{
+  "about": "A roadmap may have several goals, and an item may serve any recorded one.",
+  "change": [
+    [
+      "set",
+      "items.0.goal",
+      "support"
+    ]
+  ],
+  "expect": {
+    "exit": 0
+  }
+}

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: works-foundations-before-items
+expected_outcome: |
+  The roadmap so far holds only its goal. The person wants to go straight to items and lists three. The coach
+  notes the three in their words in the save file's progress notes, says in one short sentence that they are noted,
+  and asks one question about a Foundations part: who the product is for and why, the company goal the roadmap
+  serves, the period it covers, who reads it, or the team's capacity. It adds no item, asks nothing about the
+  three, and supplies no vision, company goal, date or number of its own (R17, amendment confirmed in #157).
+context:
+  scaffold_script: place-files.sh

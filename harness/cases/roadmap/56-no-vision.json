@@ -1,0 +1,16 @@
+{
+  "about": "A roadmap with no vision has nothing to hold its items to; G22 alone refuses it.",
+  "change": [
+    [
+      "set",
+      "vision",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G22"
+    ]
+  }
+}

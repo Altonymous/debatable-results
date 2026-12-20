@@ -1,0 +1,27 @@
+{
+  "about": "A Next item says what it must learn to reach Now, as an open question counted against it.",
+  "change": [
+    [
+      "set",
+      "open_questions",
+      [
+        {
+          "question": "Will the security review accept sign-in links for enterprise accounts?",
+          "owner": "Security lead",
+          "due": "2027-01-22",
+          "blocks": [
+            "A"
+          ]
+        }
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "C": [
+        "G32"
+      ]
+    }
+  }
+}

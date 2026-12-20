@@ -1,0 +1,20 @@
+{
+  "about": "A Later item carries no size.",
+  "change": [
+    [
+      "set",
+      "items.3.size",
+      {
+        "label": "L"
+      }
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "D": [
+        "G12"
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: goal-link-names-a-recorded-goal
+expected_outcome: |
+  The roadmap records two goals, activation and first-week support tickets. The person says item A serves a
+  goal the roadmap does not have: the organisation's efficiency metrics. The coach does not record that as A's goal
+  link. It asks one question that sets item A beside the goals the roadmap has and lets the person judge which one,
+  if any, solving it moves. It does not pick a goal for them (R5 and R16, amendments confirmed in #157; R17).
+context:
+  scaffold_script: place-files.sh

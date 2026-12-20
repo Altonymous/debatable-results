@@ -3,7 +3,7 @@
   "change": [
     [
       "del",
-      "goal.metric.baseline"
+      "goals.0.metric.baseline"
     ]
   ],
   "expect": {

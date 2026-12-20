@@ -1,5 +1,5 @@
 {
-  "about": "An open question with no date can sit with its owner for ever.",
+  "about": "An open question with no date can sit with its owner for ever; it counts against the item it blocks.",
   "change": [
     [
       "del",
@@ -8,8 +8,10 @@
   ],
   "expect": {
     "exit": 1,
-    "roadmap": [
-      "G06"
-    ]
+    "items": {
+      "A": [
+        "G34"
+      ]
+    }
   }
 }

@@ -1,0 +1,70 @@
+{
+  "title": "Sign-in and activation, first half of 2027",
+  "vision": "",
+  "company_goals": [],
+  "goals": [
+    {
+      "id": "activation",
+      "statement": "More new accounts reach their first successful sign-in and first project within a week.",
+      "metric": {
+        "name": "Seven-day activation rate",
+        "baseline": 41,
+        "target": 48,
+        "unit": "%",
+        "measured_by": "Weekly cohort report from product analytics"
+      },
+      "deadline": "2027-06-30",
+      "serves": ""
+    }
+  ],
+  "timeframe": {
+    "start": "",
+    "end": ""
+  },
+  "owner": "",
+  "audience": "",
+  "review_date": "",
+  "review_cadence": "",
+  "capacity": {
+    "available": null,
+    "unit": "",
+    "buffer_pct": null
+  },
+  "constraints": [],
+  "items": [],
+  "not_doing": [
+    {
+      "item": "",
+      "reason": ""
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "",
+      "owner": "",
+      "due": "",
+      "blocks": []
+    }
+  ],
+  "progress": {
+    "save_version": 1,
+    "guide_given": true,
+    "stages_explained": false,
+    "ideas": {
+      "outcome": "not met yet",
+      "goal": "not met yet",
+      "evidence": "not met yet",
+      "prioritising": "not met yet",
+      "sizing": "not met yet",
+      "horizons": "not met yet"
+    },
+    "focus": "",
+    "notes": [],
+    "stopped_at": "",
+    "baseline": null,
+    "scores": [],
+    "learner_id": "00000000000000000000000000000000",
+    "sending": "not asked",
+    "summaries": []
+  }
+}

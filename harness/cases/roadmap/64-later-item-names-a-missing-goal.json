@@ -1,0 +1,19 @@
+{
+  "about": "A Later item naming a goal the roadmap does not have yet passes its own row and raises a Foundations question (G28).",
+  "change": [
+    [
+      "set",
+      "items.3.goal",
+      "retention"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "roadmap": [
+      "G28"
+    ],
+    "ready_for": {
+      "D": "later"
+    }
+  }
+}

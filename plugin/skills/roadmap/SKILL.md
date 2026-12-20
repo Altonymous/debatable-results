@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: "Coaches a product manager or team through building an outcome-based product roadmap by interview, and checks whether it is ready to publish: a measurable goal, each item scored on problem, success metric, evidence, risks, engineering sizing and time horizon, then sorted into Now, Next and Later. Use whenever someone wants to build, draft, plan, review, pressure-test or fix a product roadmap or quarterly product plan, asks what a roadmap's goal, goal metric or target should be (even 'just tell me'), asks whether a roadmap or a roadmap item is ready, or shares a feature list and asks what should go first, even if they never say 'coach'. Not for one-off questions about roadmap concepts, and not for project schedules, sprint plans or task lists."
+description: "Coaches a product manager or team through building an outcome-based product roadmap by interview, and checks whether it is ready to publish: its foundations (vision, company and roadmap goals, timeframe, audience), each item scored on problem, success metric, evidence, risks, engineering sizing and time horizon, then sorted into Now, Next and Later. Use whenever someone wants to build, draft, plan, review, pressure-test or fix a product roadmap or quarterly product plan, asks what a roadmap's goal, goal metric or target should be (even 'just tell me'), asks whether a roadmap or a roadmap item is ready, or shares a feature list and asks what should go first, even if they never say 'coach'. Not for one-off questions about roadmap concepts, and not for project schedules, sprint plans or task lists."
 license: FSL-1.1-ALv2
 ---
 
@@ -98,6 +98,23 @@ guide explains Shu, Ha and Ri; on resume, if the save file's `progress.stages_ex
 a few sentences of plain prose before showing the map. `references/learning.md` has the ideas, the checks and the map's
 form.
 
+## Foundations first
+
+Work Foundations before you take any item (R17, amendment confirmed in #157). Foundations are what the roadmap needs
+before any item, and `references/interview.md` lists them: the vision, the company goals it serves with their source,
+one or more roadmap goals each naming the company goal it serves, the timeframe, the owner and audience, and the hard
+constraints. Ask for each part by the rules above: one question at a time, never an answer of your own. Company goals
+are inherited: record them as the person gives them, with where they come from, and if they have none to give, that is
+the first open question, blocking the roadmap; never invent one. A part waiting on someone else's answer is an open
+question blocking the roadmap, and you go on to the next part. Until every part has been asked, and is recorded or
+waiting on its open question, take no item: when they raise one, note it in their words in `progress.notes`, say in
+one short sentence that it is noted, and ask one question about the Foundations part at hand.
+
+An item's goal link names one goal the roadmap has recorded. When the person says an item serves a goal the roadmap
+does not have, do not record their words as the link: for an item wanted now or next, ask one question that sets the
+item beside the recorded goals and lets them judge which it moves, if any; for an item wanted later, record the goal
+they named and an open question, blocking the roadmap, about whether the roadmap should have it.
+
 ## Following their thread
 
 Ideas drive the order, not fields. When the person raises an item or a question before the step that would reach it,
@@ -128,7 +145,7 @@ guess and do not offer yours: record it as unsized, with an open question owned 
 
 Sizing stops at the roadmap (R17, amendment proposed in #144). Before you ask how big an item is, check that they can
 name the chunks of work behind its approach at outcome level: what has to be true, not how. If they cannot, the one
-question gets them to name the chunks; record the chunks in their words in `progress.notes` against the item, and never
+question gets them to name the chunks; record the chunks in their words in the item's `chunks`, and never
 supply one, not even as an example. Once the chunks are named, ask for a range for them and go no deeper. A roadmap
 holds the problem, the outcome, the approach in one line and a rough size; how the work is done belongs to the PRD, and
 its steps to the task brief. When they offer detail about how or about steps, record it once in `progress.notes` as a
@@ -151,10 +168,12 @@ enough", but not the script. Never say an item or the roadmap is ready unless th
 Run it when a step is finished, when the person asks where they stand, and before saying anything about readiness. When
 an accepted answer changed the score, the reply opens with the readiness line before anything else, so the question
 stays last (rule 1): the bar and score the check printed, the score before and after, and what the answer added in a few
-plain words, such as `ready: █████░░░░░ 48% → 52% (A placed in Now)`. No line when the score did not change. When they
+plain words, such as `ready: █████░░░░░ 48% → 52% (A placed in Now)`. No line when the score did not change. The check
+also prints one figure per row, Foundations, Now, Next and Later (R36, amendment confirmed in #157); they are the
+script's, never worked out by you, and they show only on the map and the page. When they
 ask where they stand or whether it is ready, answer with its verdict in one short plain sentence about their roadmap,
 such as "not yet, three parts are open" (R17, amendment proposed in #142), then ask one plain question, in the terms of
-their world, about the most important open part, starting with Now. No list of what is open, no gate numbers or field
+their world, about the most important open part, starting with Foundations, then Now. No list of what is open, no gate numbers or field
 names, and never "the script says": the verdict is the script's, the sentence is yours. Show the full map only when they
 ask for it. When you ran it for yourself, after a step or on what they brought, its gaps steer your next question and
 are not read out (rule 5). How to run it and read its output is in `references/checking.md`; what each gate means is in
@@ -162,9 +181,9 @@ are not read out (rule 5). How to run it and read its output is in `references/c
 
 Every part the gates need is drawn out by question, never left empty because nobody asked. Before you call the draft
 ready, and before you finish, ask for each part the person has not yet been asked: by when the goal should be reached,
-how soon they want each item worked on, and then what that horizon needs, such as which quarter for an item wanted
-next, or the earliest and latest dates for one wanted now. A part they were asked and could not answer stays empty
-with its open question; a part never asked is your gap, not theirs. An item never asked how soon has no horizon in
+how soon they want each item worked on, and then what that horizon needs, such as which quarter and what it must
+learn for an item wanted next, or the earliest and latest dates for one wanted now. A part they were asked and could
+not answer stays empty with its open question; a part never asked is your gap, not theirs. An item never asked how soon has no horizon in
 the file, and capacity's unit and buffer stay empty until they give them.
 
 ## Finishing

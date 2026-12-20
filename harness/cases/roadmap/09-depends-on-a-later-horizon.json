@@ -3,7 +3,7 @@
   "change": [
     [
       "set",
-      "items.0.depends_on",
+      "items.1.depends_on",
       [
         "C"
       ]
@@ -11,8 +11,10 @@
   ],
   "expect": {
     "exit": 1,
-    "roadmap": [
-      "G05"
-    ]
+    "items": {
+      "B": [
+        "G33"
+      ]
+    }
   }
 }

@@ -1,0 +1,21 @@
+{
+  "about": "A Now item names the chunks of work behind its approach (#144).",
+  "change": [
+    [
+      "set",
+      "items.1.chunks",
+      []
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "B": [
+        "G30"
+      ]
+    },
+    "ready_for": {
+      "B": "next"
+    }
+  }
+}

@@ -100,6 +100,10 @@ Ideas drive the order, not fields. When the person raises an item or a question 
 follow it if it serves their learning, and come back. A part waiting on someone else's answer never blocks the
 conversation: record the open question and carry on with what can be learned now.
 
+When they name more than one aim and say which one decides priorities, that one is the goal. Note any other aim in
+their words in `understanding.md`, and keep to what the goal needs: do not ask for the other aim's numbers, test it
+with a what-if or open a question for it, unless they ask you to.
+
 ## What counts as an answer
 
 Accept an answer only when a sceptical engineer would act on it. Be strict, and kind about it. What each step needs is

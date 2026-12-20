@@ -24,6 +24,8 @@ A what-if tests an idea against a plausible case built from what the person has 
 their goal. "You ship the import and no agency uses it: did you reach the goal?" puts the outcome idea to work on
 their own item. The person reasons about the case; the coach never says what the case shows.
 
+- Test against the goal the person said decides priorities, never another aim they named beside it (`SKILL.md`,
+  "Following their thread").
 - Build the case from the person's own words. Where it needs a size of change, say it in words ("it moves by a hair",
   "it doubles") rather than a figure. If a figure is unavoidable, make it one that is plainly for argument and could
   not pass for their baseline, target, size or date, and never write it into the roadmap file (R17).

@@ -4,39 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your home</title>
-<!--
-INSTRUCTIONS FOR THE COACH (read before filling; delete nothing but the bracketed slots)
-
-What this is
-- The person's home page, one for every coach: their documents, their understanding per coach, and where each
-  document's session stopped. It is personal: publish it private, and share it only if they ask.
-- It is built from the home index, home.index.json, beside the save files (in claude.ai, a Project file), and from
-  the save files it lists. The index holds the home page's artifact id and the list of documents; nothing else.
-  Check it with the plugin's scripts/home_index.py (`check home.index.json`; `template` prints an empty one) after
-  every change, and fix what it reports before building the page.
-- Every value comes from the index, a listed save file, or that coach's script (`check --json`). Never invent,
-  infer or suggest a value. A slot with no value yet shows "—", never prose about what is missing.
-- Plain terms: never print a check's name or number, and never a field name.
-- Every [bracketed text] is a slot: replace the whole bracket, brackets included. Blocks between "REPEAT name" and
-  "END name" are copied once per entry; with no entries, delete the example block and show the "empty" line.
-
-The index (home.index.json)
-- { "index_version": 1, "home_artifact_id": "", "documents": [ { "coach", "title", "save_file", "page",
-  "updated" } ] }. `coach` is roadmap, task-brief or prd; `save_file` is the save file's name beside the index;
-  `page` is the document page's address or path, or "" when it has none; `updated` is the day the coach last
-  changed the save file, YYYY-MM-DD. `home_artifact_id` is "" until this page is first published; after that,
-  republish the same artifact instead of making a new one.
-- When a session starts a document, add its entry; whenever it writes the save file, set `updated`; when it
-  publishes the document's page, set `page`.
-
-When to update
-- At the end of every session with any coach, and on request.
-
-Learning links (wiki pages from the project's docs/learn/)
-- Coach page: roadmap https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach, task-brief
-  https://github.com/Altonymous/debatable-results/wiki/Task-Brief-Coach. A coach with no learning page yet (prd)
-  shows "—" in place of each link.
-- Each idea links to its coach page's "The six ideas" section (#the-six-ideas).
+<!-- TEMPLATE NOTE, removed from the printed page.
+Filled by the plugin's scripts/home_index.py render, never by hand. A name in double braces is a value the script
+fills, escaped. A block between "REPEAT name" and "END name" comments is copied once per entry the script gives it,
+and left out when it gives none. Every value comes from the home index, a save file it lists, or that coach's
+check. The layout is a placeholder until the home page design is approved; the style block is the approved style
+guide's, copied unchanged.
 -->
 <style>
   /* Tokens: light is the default; dark follows the reader's setting unless data-theme pins one.
@@ -298,72 +271,48 @@ Learning links (wiki pages from the project's docs/learn/)
   <div class="mast-top">
     <h1>Your home <span class="draft">Private to you</span></h1>
     <dl class="meta">
-      <div><dt>Documents</dt><dd class="slot">[the number of entries in the index's `documents`]</dd></div>
-      <div><dt>Updated</dt><dd class="slot">[today's date]</dd></div>
+      <div><dt>Documents</dt><dd>{{count}}</dd></div>
+      <div><dt>Updated</dt><dd>{{updated}}</dd></div>
     </dl>
   </div>
 </header>
 
-<!-- DOCUMENTS: one card per entry in the index's `documents`, most recently `updated` first.
-     Kind: "Roadmap", "Task brief" or "PRD", from `coach`. Page: a link to `page`, with the text "Open the page";
-     "—" when `page` is "".
-     Readiness rows: the coach's script's rows for that save file (`check --json`), never worked out by the coach.
-     - roadmap: one row each for Direction, Now, Next and Later from `sections` (passed / total as a %), then a
-       bold row "Total" from `score.pct`, which shows "—" until an item is in a lane.
-     - task-brief: one row "Ready to hand over", `score.passed` of `score.total`.
-     - prd: its script's rows, once that coach exists.
-     A row at 100% is followed by span.done "✓", with no words. Each bar's width is its row's figure. -->
 <h2>Your documents</h2>
 <div class="docs">
-  <!-- REPEAT document -->
-  <div class="card">
-    <div class="title"><span class="id slot">[Roadmap | Task brief | PRD]</span><span class="slot">[`title`]</span></div>
+  <!-- REPEAT document --><div class="card">
+    <div class="title"><span class="id">{{kind}}</span>{{title}}</div>
     <dl>
-      <dt>Page</dt><dd><a class="slot" href="[`page`]">Open the page</a></dd>
-      <dt>Updated</dt><dd class="slot">[`updated`]</dd>
+      <dt>Page</dt><dd><!-- REPEAT page --><a href="{{href}}">Open the page</a><!-- END page --><!-- REPEAT no-page -->—<!-- END no-page --></dd>
+      <dt>Updated</dt><dd>{{updated}}</dd>
     </dl>
     <table class="rows">
-      <!-- REPEAT readiness-row -->
-      <tr><th scope="row" class="slot">[the row's name]</th><td class="fig slot">[the row's figure][ ✓ when 100%]</td><td class="track"><div class="bar"><span style="width:0%"></span></div></td></tr>
-      <!-- END readiness-row -->
+      <!-- REPEAT row --><tr><th scope="row">{{name}}</th><td class="fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></td><td class="track"><div class="bar"><span style="width:{{pct}}%"></span></div></td></tr>
+      <!-- END row -->
     </table>
   </div>
-  <!-- END document -->
-  <!-- empty: <p class="muted">No documents yet.</p> -->
+  <!-- END document --><!-- REPEAT no-documents --><p class="muted">No documents yet.</p><!-- END no-documents -->
 </div>
 
-<!-- WHERE YOU STOPPED: one row per document, in the same order, from its save file's `progress.stopped_at`, in the
-     coach's words; "—" when empty. -->
 <h2>Where you stopped</h2>
 <p class="note muted">To carry on, open a session with the document's save file and say "resume".</p>
 <table>
   <tr><th style="width:30%">Document</th><th>Where the last session stopped</th></tr>
-  <!-- REPEAT stopped -->
-  <tr><td class="slot">[`title`]</td><td class="slot">[`progress.stopped_at`]</td></tr>
-  <!-- END stopped -->
-  <!-- empty: <tr><td colspan="2" class="muted">No sessions yet.</td></tr> -->
+  <!-- REPEAT stopped --><tr><td>{{title}}</td><td>{{stopped}}</td></tr>
+  <!-- END stopped --><!-- REPEAT no-documents --><tr><td colspan="2" class="muted">No sessions yet.</td></tr><!-- END no-documents -->
 </table>
 
-<!-- UNDERSTANDING: one block per coach that has a document in the index, in the order roadmap, task-brief, prd.
-     Stages come from the `progress.ideas` of that coach's most recently `updated` save file, since progress carries
-     over from one document to the next. One row per idea, in the order and with the names of the coach's
-     references/learning.md ("The ideas"); its stage is "Not met yet", "Not yet", "Shu", "Ha" or "Ri", as recorded.
-     The learning links are in the instructions at the top. -->
 <h2>What you understand</h2>
 <p class="note muted">How each stage is earned: <a href="https://github.com/Altonymous/debatable-results/wiki/Shu-Ha-Ri">Shu-Ha-Ri</a> and <a href="https://github.com/Altonymous/debatable-results/wiki/Scoring-And-The-Understanding-Map">Scoring and the understanding map</a>.</p>
 <div class="coaches">
-  <!-- REPEAT coach -->
-  <section class="coach" aria-label="[Roadmap coach | Task-brief coach | PRD coach]">
-    <h3><span class="slot">[Roadmap coach | Task-brief coach | PRD coach]</span> <a class="more slot" href="[the coach page]">About this coach</a></h3>
+  <!-- REPEAT coach --><section class="coach" aria-label="{{coach}}">
+    <h3><span>{{coach}}</span> <a class="more" href="{{page}}">About this coach</a></h3>
     <table>
       <tr><th>Idea</th><th style="width:18%">Stage</th><th style="width:22%">Learn</th></tr>
-      <!-- REPEAT idea -->
-      <tr><td class="slot">[the idea's name]</td><td class="slot">[its stage]</td><td><a class="slot" href="[the coach page]#the-six-ideas">Read about it</a></td></tr>
+      <!-- REPEAT idea --><tr><td>{{idea}}</td><td>{{stage}}</td><td><a href="{{page}}#the-ideas">Read about it</a></td></tr>
       <!-- END idea -->
     </table>
   </section>
-  <!-- END coach -->
-  <!-- empty: <p class="muted">Nothing yet: start a session with any coach.</p> -->
+  <!-- END coach --><!-- REPEAT no-documents --><p class="muted">Nothing yet: start a session with any coach.</p><!-- END no-documents -->
 </div>
 
 <footer>Your home page: private to you. It lists your documents and what you have learned with each coach.</footer>

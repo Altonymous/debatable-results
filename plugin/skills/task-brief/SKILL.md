@@ -145,11 +145,8 @@ write `brief.md` beside the save file. The page is the script's rendered output,
 `references/checking.md` says how. Never say the page was saved unless it was written or published in this
 conversation. Keep the save file with the page.
 
-An HTML page, such as an artifact or an `.html` file, is built instead by filling `assets/brief-template.html` from the
-save file and the script's figures, as the instructions at its top say. Put on it only what the save file holds or the
-script printed, and show "—" for what is not known yet. At the end of the session, also update the person's home page
-from `assets/home-template.html` and the home index beside the save file, which the plugin-level script
-`../../scripts/home_index.py` checks.
+An HTML page is printed by the script's `render --html` from `assets/brief-template.html`, and the person's home page
+by the plugin's home index script from `assets/home-template.html`; publish either unchanged (`references/checking.md`).
 
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.

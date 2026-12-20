@@ -1,26 +1,16 @@
 """The home index (plugin/scripts/home_index.py): which indexes hold, which rule each broken one fails, and its exit status."""
 
 import copy
-import importlib.util
 import json
 import re
 import sys
 
 import pytest
-from conftest import ROOT, run
+from conftest import HOME_INDEX_SCRIPT, load_home_index, run
 
-SCRIPT = ROOT / "plugin" / "scripts" / "home_index.py"
+SCRIPT = HOME_INDEX_SCRIPT
 
-
-def load():
-    sys.dont_write_bytecode = True
-    spec = importlib.util.spec_from_file_location("home_index", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-hi = load()
+hi = load_home_index()
 
 GOOD = {
     "index_version": 1,
@@ -28,7 +18,6 @@ GOOD = {
     "documents": [
         {"coach": "roadmap", "title": "Sign-in, first half of 2027", "save_file": "roadmap.save.json", "page": "https://claude.ai/artifact/abc", "updated": "2026-12-20"},
         {"coach": "task-brief", "title": "Sign in from an email link", "save_file": "brief-sign-in-link.save.json", "page": "brief.md", "updated": "2026-12-19"},
-        {"coach": "prd", "title": "Invitations", "save_file": "prd.save.json", "page": "", "updated": "2026-12-01"},
     ],
 }
 
@@ -62,6 +51,7 @@ def test_a_full_index_and_the_template_hold():
         (lambda i: i["documents"][0].update(stage="Shu"), "I04"),
         (lambda i: i["documents"].append("roadmap.save.json"), "I04"),
         (lambda i: i["documents"][0].update(coach="sprint"), "I05"),
+        (lambda i: i["documents"][0].update(coach="prd"), "I05"),
         (lambda i: i["documents"][0].update(title="  "), "I06"),
         (lambda i: i["documents"][0].update(save_file="roadmap.json"), "I07"),
         (lambda i: i["documents"][0].update(save_file="drafts/roadmap.save.json"), "I07"),
@@ -87,7 +77,7 @@ def test_the_exit_status_says_holds_broken_or_unreadable(tmp_path):
     path = tmp_path / "home.index.json"
     path.write_text(json.dumps(GOOD), encoding="utf-8")
     status, out, _ = run(sys.executable, SCRIPT, "check", path)
-    assert status == 0 and "3 document(s)" in out
+    assert status == 0 and "2 document(s)" in out
     path.write_text(json.dumps(broken(lambda i: i.update(index_version=2))), encoding="utf-8")
     status, out, _ = run(sys.executable, SCRIPT, "check", path)
     assert status == 1 and out.startswith("home-index: I02")
@@ -102,9 +92,3 @@ def test_the_exit_status_says_holds_broken_or_unreadable(tmp_path):
 def test_the_template_command_prints_an_index_that_holds():
     status, out, _ = run(sys.executable, SCRIPT, "template")
     assert status == 0 and hi.problems(json.loads(out)) == []
-
-
-def test_the_home_template_states_the_same_index_format():
-    template = (ROOT / "plugin" / "skills" / "task-brief" / "assets" / "home-template.html").read_text(encoding="utf-8")
-    for key in (*hi.TOP_KEYS, *hi.DOCUMENT_KEYS, *hi.COACHES):
-        assert f'"{key}"' in template or key in template, key

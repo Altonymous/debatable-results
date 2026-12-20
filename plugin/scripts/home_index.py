@@ -9,16 +9,20 @@ Every coach writes the same index, so it lives at the plugin level beside the sc
 
 Usage:
     home_index.py check home.index.json
+    home_index.py render home.index.json [--date YYYY-MM-DD]
     home_index.py template
 
-Exit status: 0 the index holds, 1 a rule is broken, 2 the file cannot be read as a JSON object.
+render prints the home page as one static HTML page, filled from the coach skills' assets/home-template.html with
+the index, each save file it lists (beside the index) and each coach's own check; the coach never writes into it.
+
+Exit status: 0 the index holds (or the page was printed), 1 a rule is broken, 2 a file cannot be read.
 
 Rules (each failure line starts with the rule's id):
   I01  the index is an object with exactly the keys index_version, home_artifact_id and documents
   I02  index_version is 1
   I03  home_artifact_id is "" until the home page is first published, then the artifact's id
   I04  documents is a list of objects, each with exactly the keys coach, title, save_file, page and updated
-  I05  coach names a coach: roadmap, task-brief or prd
+  I05  coach names a coach: roadmap or task-brief
   I06  title is the document's title, not empty
   I07  save_file is a file name beside the index, ending in .save.json, and no two documents share one
   I08  page is "" while the document has no page, an https:// address, or a relative path that stays beside the index
@@ -27,13 +31,26 @@ Rules (each failure line starts with the rule's id):
 Standard library only.
 """
 
+import html
+import importlib.util
 import json
 import re
 import sys
 from datetime import date
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # importing a coach's script must not leave a cache inside the plugin
+
+SKILLS = Path(__file__).resolve().parent.parent / "skills"
+PAGE_TEMPLATE = SKILLS / "task-brief" / "assets" / "home-template.html"
+WIKI = "https://github.com/Altonymous/debatable-results/wiki/"
+COACH_PAGES = {"roadmap": ("Roadmap", "Roadmap coach", "Roadmap-Coach"), "task-brief": ("Task brief", "Task-brief coach", "Task-Brief-Coach")}
+SCRIPTS = {"roadmap": "roadmap_check", "task-brief": "task_brief_check"}
+NOTE = re.compile(r"<!-- TEMPLATE NOTE.*?-->\n", re.DOTALL)
+PART = re.compile(r"<!-- REPEAT ([\w-]+) -->(.*?)<!-- END \1 -->|\{\{(\w+)\}\}", re.DOTALL)
 
 INDEX_VERSION = 1
-COACHES = ("roadmap", "task-brief", "prd")
+COACHES = ("roadmap", "task-brief")
 TOP_KEYS = ("index_version", "home_artifact_id", "documents")
 DOCUMENT_KEYS = ("coach", "title", "save_file", "page", "updated")
 ARTIFACT_ID = re.compile(r"[A-Za-z0-9_-]{1,100}")
@@ -99,6 +116,112 @@ def problems(index):
     return found
 
 
+class CannotRender(Exception):
+    """A file the home page needs cannot be read, so no page is printed."""
+
+
+def fill(page, values):
+    """Copies each REPEAT block once per entry values[name] lists, and puts each {{name}} value in, escaped.
+
+    One pass, so text from a save file is never read again as a part of the template."""
+
+    def part(match):
+        if match.group(3):
+            return html.escape(str(values[match.group(3)]))
+        return "".join(fill(match.group(2), {**values, **entry}) for entry in values[match.group(1)])
+
+    return PART.sub(part, page)
+
+
+def coach_script(coach):
+    name = SCRIPTS[coach]
+    spec = importlib.util.spec_from_file_location(name, SKILLS / coach / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def idea_names(coach):
+    """The ideas' names, in order, from the coach's references/learning.md ("The ideas"), which its IDEAS keys follow."""
+    section = (SKILLS / coach / "references" / "learning.md").read_text(encoding="utf-8").split("## The ideas", 1)[1].split("\n## ", 1)[0]
+    return [line.split("|")[1].strip() for line in section.splitlines() if line.startswith("| ") and not line.startswith("| Idea")]
+
+
+def row(name, passed, total):
+    if not total:
+        return {"name": name, "figure": "\u2014", "pct": 0, "done": []}
+    pct = round(100 * passed / total)
+    return {"name": name, "figure": f"{pct}%", "pct": pct, "done": [{}] if passed == total else []}
+
+
+def readiness_rows(coach, result):
+    """The coach's own figures from its check: the roadmap's rows and Total, or the brief's gates."""
+    if coach == "task-brief":
+        score = result["score"]
+        return [{**row("Ready to hand over", score["passed"], score["total"]), "figure": f"{score['passed']} of {score['total']}"}]
+    rows = [row(name.title(), part["passed"], part["total"]) for name, part in result["sections"].items()]
+    pct = result["score"]["pct"]
+    total = (
+        {"name": "Total", "figure": "\u2014", "pct": 0, "done": []}
+        if pct is None
+        else {"name": "Total", "figure": f"{pct}%", "pct": pct, "done": [{}] if pct == 100 else []}
+    )
+    return [*rows, total]
+
+
+def page_values(index, folder, today):
+    """Every value on the home page, from the index, the save files it lists and each coach's check."""
+    documents = sorted(index["documents"], key=lambda document: document["updated"], reverse=True)
+    scripts, saves, cards = {}, {}, []
+    for document in documents:
+        coach = document["coach"]
+        module = scripts.setdefault(coach, coach_script(coach))
+        path = folder / document["save_file"]
+        try:
+            saves[document["save_file"]] = save = module.load(str(path))
+            result = module.check(save)
+        except Exception as error:  # each coach raises its own "not a document" and "not a save file" errors
+            raise CannotRender(f"{document['save_file']}: {error}") from error
+        page = document["page"]
+        cards.append(
+            {
+                "kind": COACH_PAGES[coach][0],
+                "title": document["title"],
+                "page": [{"href": page}] if page else [],
+                "no-page": [] if page else [{}],
+                "updated": document["updated"],
+                "row": readiness_rows(coach, result),
+            }
+        )
+    coaches = []
+    for coach in COACHES:
+        own = [document for document in documents if document["coach"] == coach]
+        if not own:
+            continue
+        progress = saves[own[0]["save_file"]].get("progress")
+        stages = progress.get("ideas", {}) if isinstance(progress, dict) else {}
+        link = WIKI + COACH_PAGES[coach][2]
+        ideas = [{"idea": name, "stage": str(stages.get(key, "not met yet")).capitalize()} for name, key in zip(idea_names(coach), scripts[coach].IDEAS, strict=True)]
+        coaches.append({"coach": COACH_PAGES[coach][1], "page": link, "idea": ideas})
+    stopped = []
+    for document in documents:
+        progress = saves[document["save_file"]].get("progress")
+        where = progress.get("stopped_at", "") if isinstance(progress, dict) else ""
+        stopped.append({"title": document["title"], "stopped": where.strip() if isinstance(where, str) and where.strip() else "\u2014"})
+    return {
+        "count": len(documents),
+        "updated": today,
+        "document": cards,
+        "stopped": stopped,
+        "coach": coaches,
+        "no-documents": [] if documents else [{}],
+    }
+
+
+def render(index, folder, today):
+    return fill(NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8")), page_values(index, folder, today))
+
+
 def template():
     return {"index_version": INDEX_VERSION, "home_artifact_id": "", "documents": []}
 
@@ -108,7 +231,13 @@ def main(argv=None):
     if argv == ["template"]:
         print(json.dumps(template(), indent=2))
         return 0
-    if len(argv) != 2 or argv[0] != "check":
+    today = date.today().isoformat()
+    if argv[:1] == ["render"] and len(argv) == 4 and argv[2] == "--date":
+        if not is_day(argv[3]):
+            print("home-index: --date needs a date like 2027-01-31", file=sys.stderr)
+            return 2
+        argv, today = argv[:2], argv[3]
+    if len(argv) != 2 or argv[0] not in ("check", "render"):
         print(__doc__.split("Usage:", 1)[1].split("Exit status", 1)[0].rstrip(), file=sys.stderr)
         return 2
     try:
@@ -122,9 +251,16 @@ def main(argv=None):
         return 2
     found = problems(index)
     for rule, message in found:
-        print(f"home-index: {rule} {message}")
+        print(f"home-index: {rule} {message}", file=sys.stderr if argv[0] == "render" else sys.stdout)
     if found:
         return 1
+    if argv[0] == "render":
+        try:
+            sys.stdout.write(render(index, Path(argv[1]).resolve().parent, today))
+        except CannotRender as error:
+            print(f"home-index: cannot read {error}", file=sys.stderr)
+            return 2
+        return 0
     print(f"home-index: holds, {len(index['documents'])} document(s)")
     return 0
 

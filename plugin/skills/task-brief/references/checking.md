@@ -83,8 +83,25 @@ the token, and never write one into any file.
 
     python3 <skill>/scripts/task_brief_check.py render brief.save.json
 
-Put its output, unchanged, where the person chose. An HTML page is the exception: it is filled from
-`assets/brief-template.html` with the figures from `check --json` (see "The page" in `references/brief-file.md`).
-Every other destination gets the same rendered text: do not retype, reword or reformat it, and keep the draft mark a page with failing gates carries. With no file tools there is no file
+For an HTML page, such as an artifact or an `.html` file, add `--html`; the script fills
+`assets/brief-template.html` from the save file (see "The page" in `references/brief-file.md`):
+
+    python3 <skill>/scripts/task_brief_check.py render brief.save.json --html
+
+Put its output, unchanged, where the person chose. Every destination gets the script's own output: do not retype,
+reword or reformat it, and keep the draft mark a page with failing gates carries. With no file tools there is no file
 to write, and with no artifact tool there is no artifact. Keep the save file beside the Markdown file, or give it to
 the person in the chat when the page went to an artifact or the chat, so the session can be resumed.
+
+## The home page
+
+The person's home page lists their documents from every coach. It is printed from the home index, `home.index.json`,
+beside the save files; the format is at the top of the plugin-level script, two folders above this skill. Add the
+brief's entry when the session starts it, set `updated` whenever you write the save file and `page` when you publish
+the brief's page, then check the index and print the page, from `assets/home-template.html`:
+
+    python3 <skill>/../../scripts/home_index.py check home.index.json
+    python3 <skill>/../../scripts/home_index.py render home.index.json
+
+Publish its output unchanged and private. `home_artifact_id` is "" until the first publish; after that, republish the
+same artifact.

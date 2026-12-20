@@ -3,38 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Brief title]</title>
-<!--
-INSTRUCTIONS FOR THE COACH (read before filling; delete nothing but the bracketed slots)
-
-What this is
-- The layout for the task-brief page: what an agent starts from, and nothing else. Every value comes from
-  brief.save.json or from the script's `check --json` output. Never invent, infer or suggest a value to fill a slot.
-- Plain terms: every word on the page is the person's or plain English. Never print a check's name or number.
-- Field names in backticks are the save file's (references/brief-file.md).
-- Every [bracketed text] is a slot: it says what belongs there and where it comes from. Replace the whole
-  bracket, brackets included. A slot with no value yet shows "—", never prose about what is missing.
-
-Repeating
-- Blocks between "REPEAT name" and "END name" comments are copied once per entry; delete the example block
-  if there are no entries, and show the section's "empty" line instead.
-
-Readiness
-- The figure is the script's: `score.passed` of `score.total` from `check --json`. Never count it yourself.
-- Chips: one per readiness part, in the order below. class "chip ok" when the script passes that part, "chip gap"
-  when it fails it (it is in `brief.failed`). references/brief-file.md ("The page") says which part each chip is.
-- The draft mark stays until the script says the brief is ready (`ready` is true); then delete it.
-
-What is missing
-- A missing part shows only as a hollow chip and "—" in its place. Open questions lists only questions the person
-  was asked and could not answer yet; a part nobody asked is the coach's next question, not an open question.
-
-When to update
-- After every change recorded in the save file, on request, and at the end of the session.
-
-Not on this page
-- The page is the brief, made to be handed over. The person's understanding map and the learning links are
-  personal: the map stays in the conversation, and the home page and the opening guide give the links.
+<title>{{title}}</title>
+<!-- TEMPLATE NOTE, removed from the printed page.
+Filled by scripts/task_brief_check.py render --html, never by hand. A name in double braces is a value the script
+fills, escaped. A block between "REPEAT name" and "END name" comments is copied once per entry the script gives it,
+and left out when it gives none, so an optional part is a block with one entry or none. Every value comes from the
+save file or check --json. The style block is the approved style guide's, copied unchanged.
 -->
 <style>
   /* Tokens: light is the default; dark follows the reader's setting unless data-theme pins one.
@@ -297,121 +271,75 @@ Not on this page
 </head>
 <body>
 
-<!-- HEADER (masthead): the title, who accepts the work, what it serves, and its readiness. -->
 <header class="masthead">
   <div class="mast-top">
-    <h1><span class="slot">[Brief title: `title`]</span> <span class="draft">Draft: not ready to hand over</span></h1>
+    <h1>{{title}}<!-- REPEAT draft --> <span class="draft">Draft: not ready to hand over</span><!-- END draft --></h1>
     <dl class="meta">
-      <div><dt>Accepted by</dt><dd class="slot">[`owner`: the person who answers the agent's questions and says it is done]</dd></div>
-      <div><dt>Serves</dt><dd class="slot">[`serves`: the issue, roadmap item or requirement, or "—"]</dd></div>
-      <div><dt>Updated</dt><dd class="slot">[today's date]</dd></div>
+      <div><dt>Accepted by</dt><dd>{{owner}}</dd></div>
+      <div><dt>Serves</dt><dd>{{serves}}</dd></div>
+      <div><dt>Updated</dt><dd>{{updated}}</dd></div>
     </dl>
-    <!-- READINESS: the script's figure, never worked out by the coach: N is `score.passed` and M is `score.total`
-         from `check --json`. When every part passes, the figure is followed by span.done "✓", with no words.
-         The bar's width is N / M. -->
     <div class="overall" aria-label="Brief readiness">
-      <span class="label">Ready to hand over</span><span class="ov-fig slot">[N] of [M][ ✓]</span>
-      <div class="bar"><span style="width:0%"></span></div>
+      <span class="label">Ready to hand over</span><span class="ov-fig">{{passed}} of {{total}}<!-- REPEAT ready --><span class="done" aria-label="ready">✓</span><!-- END ready --></span>
+      <div class="bar"><span style="width:{{pct}}%"></span></div>
     </div>
   </div>
 </header>
 
-<!-- PARTS: one chip per readiness part, in this order. -->
 <section class="box parts" aria-label="Readiness parts">
-  <div class="chips">
-    <span class="chip gap">Outcome</span><span class="chip gap">Scope</span><span class="chip gap">Start here</span>
-    <span class="chip gap">Checks complete</span><span class="chip gap">A check the agent runs</span><span class="chip gap">Done when</span>
-    <span class="chip gap">One task</span><span class="chip gap">Questions owned</span><span class="chip gap">Nothing blocking</span>
-    <span class="chip gap">Accepted by</span>
-  </div>
+  <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
 </section>
 
-<!-- OUTCOME: what will be true when the work is done, as a result, then why it is wanted. Both in the person's
-     words, one statement each. -->
 <section class="box outcome" aria-label="Outcome">
   <div class="label">Outcome</div>
-  <p class="goal-statement slot">[`outcome`: what will be true when the work is done]</p>
+  <p class="goal-statement">{{outcome}}</p>
   <div class="label">Why</div>
-  <p class="slot">[`reason`: what goes wrong today, or what it makes possible]</p>
+  <p>{{reason}}</p>
 </section>
 
-<!-- SCOPE: where the work may change things, what it must leave alone, and the rules it keeps. Constraints may be
-     the single entry "none", which the person said on purpose: show it as "None". -->
 <h2>Scope</h2>
 <div class="scope">
   <section class="box" aria-label="In scope">
     <div class="label">In scope</div>
-    <ul>
-      <!-- REPEAT in-scope -->
-      <li class="slot">[`scope.in[]`: a path, module or area the work may change]</li>
-      <!-- END in-scope -->
-      <!-- empty: <li class="muted">—</li> -->
-    </ul>
+    <ul><!-- REPEAT in-scope --><li>{{entry}}</li><!-- END in-scope --></ul>
   </section>
   <section class="box" aria-label="Out of scope">
     <div class="label">Out of scope</div>
-    <ul>
-      <!-- REPEAT out-of-scope -->
-      <li class="slot">[`scope.out[]`: what the work must leave alone]</li>
-      <!-- END out-of-scope -->
-      <!-- empty: <li class="muted">—</li> -->
-    </ul>
+    <ul><!-- REPEAT out-of-scope --><li>{{entry}}</li><!-- END out-of-scope --></ul>
   </section>
   <section class="box" aria-label="Constraints">
     <div class="label">Constraints</div>
-    <ul>
-      <!-- REPEAT constraint -->
-      <li class="slot">[`scope.constraints[]`: a rule the work must respect]</li>
-      <!-- END constraint -->
-      <!-- empty: <li class="muted">—</li> -->
-    </ul>
+    <ul><!-- REPEAT constraint --><li>{{entry}}</li><!-- END constraint --></ul>
   </section>
 </div>
 
-<!-- START HERE: what a fresh agent reads or runs first, each with why it matters. From `context`. A source that is a
-     path or a command goes in <code>. -->
 <h2>Start here</h2>
 <table>
   <tr><th style="width:35%">Read or run</th><th>Why</th></tr>
-  <!-- REPEAT context -->
-  <tr><td><code class="slot">[`context[].source`]</code></td><td class="slot">[`context[].why`]</td></tr>
-  <!-- END context -->
-  <!-- empty: <tr><td colspan="2" class="muted">—</td></tr> -->
+  <!-- REPEAT context --><tr><td><code>{{source}}</code></td><td>{{why}}</td></tr>
+  <!-- END context --><!-- REPEAT no-context --><tr><td colspan="2" class="muted">—</td></tr><!-- END no-context -->
 </table>
 
-<!-- CHECKS: from `checks`, by `id`. A command check: Kind "Command", the command in <code>, its `expect`, and
-     "The agent" under Who. A manual check: Kind "By hand", its `step`, its `observe`, and its `by`.
-     When `no_command_reason` is set, show the line under the table; leave it out otherwise. -->
 <h2>Checks</h2>
 <table>
   <tr><th style="width:6%">Check</th><th style="width:10%">Kind</th><th>Run or do</th><th>Success looks like</th><th style="width:14%">Who</th></tr>
-  <!-- REPEAT check -->
-  <tr><td class="slot">[`checks[].id`]</td><td class="slot">[Command | By hand, from `checks[].kind`]</td><td class="slot">[`checks[].command` | `checks[].step`]</td><td class="slot">[`checks[].expect` | `checks[].observe`]</td><td class="slot">[The agent | `checks[].by`]</td></tr>
-  <!-- END check -->
-  <!-- empty: <tr><td colspan="5" class="muted">—</td></tr> -->
+  <!-- REPEAT check --><tr><td>{{id}}</td><td>{{kind}}</td><td>{{run}}</td><td>{{expect}}</td><td>{{by}}</td></tr>
+  <!-- END check --><!-- REPEAT no-check --><tr><td colspan="5" class="muted">—</td></tr><!-- END no-check -->
 </table>
-<p class="note muted slot">[No check can be a command the agent runs, because `no_command_reason`]</p>
+<!-- REPEAT no-command --><p class="note muted">No check can be a command the agent runs, because {{reason}}</p><!-- END no-command -->
 
-<!-- DONE WHEN: from `done`, one row per result someone can observe, with the ids of the checks that show it. -->
 <h2>Done when</h2>
 <table>
   <tr><th>Result</th><th style="width:16%">Shown by</th></tr>
-  <!-- REPEAT done -->
-  <tr><td class="slot">[`done[].criterion`]</td><td class="slot">[`done[].checked_by`, joined with ", "]</td></tr>
-  <!-- END done -->
-  <!-- empty: <tr><td colspan="2" class="muted">—</td></tr> -->
+  <!-- REPEAT done --><tr><td>{{criterion}}</td><td>{{checked_by}}</td></tr>
+  <!-- END done --><!-- REPEAT no-done --><tr><td colspan="2" class="muted">—</td></tr><!-- END no-done -->
 </table>
 
-<!-- OPEN QUESTIONS: only questions the person was asked and could not answer yet (`open_questions`). Blocking
-     questions first. "Blocks the work" is Yes or No from `blocking`; "Until then" is the `assumption`, or "—" for a
-     blocking question. Who and By show "—" until given. -->
 <h2>Open questions</h2>
 <table>
   <tr><th>Question</th><th style="width:14%">Who</th><th style="width:11%">By</th><th style="width:9%">Blocks the work</th><th style="width:30%">Until then, assume</th></tr>
-  <!-- REPEAT open-question -->
-  <tr><td class="slot">[`open_questions[].question`]</td><td class="slot">[`open_questions[].owner`]</td><td class="slot">[`open_questions[].due`]</td><td class="slot">[Yes | No, from `open_questions[].blocking`]</td><td class="slot">[`open_questions[].assumption`]</td></tr>
-  <!-- END open-question -->
-  <!-- empty: <tr><td colspan="5" class="muted">None open.</td></tr> -->
+  <!-- REPEAT question --><tr><td>{{question}}</td><td>{{owner}}</td><td>{{due}}</td><td>{{blocking}}</td><td>{{assumption}}</td></tr>
+  <!-- END question --><!-- REPEAT no-question --><tr><td colspan="5" class="muted">None open.</td></tr><!-- END no-question -->
 </table>
 
 <footer>Task brief: an agent starts from this page and nothing else. Each result names the checks that show it.</footer>

@@ -1,0 +1,19 @@
+{
+  "about": "A brief that fails a gate keeps its draft mark on the page; the HTML page from render --html follows the same verdict.",
+  "change": [
+    [
+      "set",
+      "outcome",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G01"
+    ],
+    "render": [
+      "> **Draft, not ready to hand over.** The gaps are listed at the end."
+    ]
+  }
+}

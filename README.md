@@ -85,6 +85,21 @@ merged pull requests, grouped by the label their title gets.
 
 `CLAUDE.md` holds only what the code and the checks cannot show. Open work and known gaps are GitHub issues.
 
+## Licence
+
+The Functional Source License 1.1 with the Apache 2.0 future licence (`FSL-1.1-ALv2`); the full terms are in
+[`LICENSE`](LICENSE).
+
+- **Allowed:** using it, changing it and sharing it, for yourself or at work, including inside a company for its own
+  work, and in services you provide to someone who uses it under these terms.
+- **Not allowed:** selling it, or offering it or anything built on it to others as a commercial product or service
+  that competes with it.
+- **After two years:** each release also becomes available under the Apache License 2.0 on the second anniversary of
+  its release, with no restriction on competing use.
+
+Anyone who shares a copy, changed or not, passes these terms on with it and keeps the copyright notices. The sources
+credited below are ideas, not copied text, so no other licence applies to anything here.
+
 ## Acknowledgement
 
 The interview style, one question at a time with strict acceptance, follows the Socratic tutor skill published by Jane

@@ -9,6 +9,7 @@
       "name": "debatable-results",
       "displayName": "Debatable Results",
       "source": "./plugin",
+      "license": "FSL-1.1-ALv2",
       "description": "Coaches by Socratic interview into documents agents and people can act on, with a script that decides when each is ready. Coaches: product roadmaps and task briefs."
     }
   ]

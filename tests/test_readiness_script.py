@@ -355,7 +355,7 @@ def test_an_empty_lane_is_left_out_of_the_total(ready):
     assert f"| **Total** | {result['score']['pct']}% |" in rc.render(ready)
 
 
-def perfect_foundations_and(ready, items):
+def perfect_direction_and(ready, items):
     ready["items"] = items
     ready["open_questions"] = []
     return ready
@@ -363,7 +363,7 @@ def perfect_foundations_and(ready, items):
 
 def assert_no_total(roadmap, tmp_path):
     result = rc.check(roadmap)
-    assert result["score"]["pct"] is None and rc.pct(result["sections"]["foundations"]) == 100
+    assert result["score"]["pct"] is None and rc.pct(result["sections"]["direction"]) == 100
     assert rc.report(result).split("\n")[1].endswith(" —") and "Direction 100% ✓" in rc.section_line(result)
     assert "| **Total** | — |" in rc.render(roadmap) and f"| Direction | 100% {rc.DONE} |" in rc.render(roadmap)
     path = tmp_path / "roadmap.json"
@@ -372,27 +372,27 @@ def assert_no_total(roadmap, tmp_path):
     assert status == 1 and json.loads(out)["score"]["pct"] is None
 
 
-def test_with_no_items_there_is_no_total_however_good_the_foundations(ready, tmp_path):
+def test_with_no_items_there_is_no_total_however_good_the_direction(ready, tmp_path):
     """Owner, 2026-12-20: "Should Readiness show no figure until at least one item is in any lane ...?" "Yes"."""
-    assert_no_total(perfect_foundations_and(ready, []), tmp_path)
+    assert_no_total(perfect_direction_and(ready, []), tmp_path)
 
 
 def test_an_idea_alone_gives_no_total(ready, tmp_path):
     idea = {**ready["items"][3], "horizon": ""}
-    assert_no_total(perfect_foundations_and(ready, [idea]), tmp_path)
+    assert_no_total(perfect_direction_and(ready, [idea]), tmp_path)
 
 
 @pytest.mark.parametrize("lane", rc.HORIZONS)
 def test_one_item_in_any_lane_gives_a_total(ready, lane):
     item = next(item for item in ready["items"] if item["horizon"] == lane)
-    result = rc.check(perfect_foundations_and(ready, [item]))
+    result = rc.check(perfect_direction_and(ready, [item]))
     assert isinstance(result["score"]["pct"], int)
 
 
 def test_the_score_command_records_no_figure_while_nothing_is_in_a_lane(ready, tmp_path):
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
     path = tmp_path / "roadmap.save.json"
-    path.write_text(json.dumps({**perfect_foundations_and(ready, []), "progress": json.loads(out)["progress"]}), encoding="utf-8")
+    path.write_text(json.dumps({**perfect_direction_and(ready, []), "progress": json.loads(out)["progress"]}), encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-21")
     assert status == 0 and "readiness —" in out
     progress = json.loads(path.read_text(encoding="utf-8"))["progress"]

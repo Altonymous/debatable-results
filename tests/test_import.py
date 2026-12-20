@@ -39,6 +39,10 @@ More returning shoppers finish checkout.
 
 - **Moves the goal by:** not stated
 
+### Guest checkout
+
+- **Moves the goal by:** First-time shoppers who come back skip the sign-up form.
+
 ## Someday
 
 - Pay by bank transfer
@@ -77,7 +81,9 @@ def test_a_markdown_roadmap_keeps_its_words_and_its_lanes(tmp_path):
     assert goal["statement"] == "More returning shoppers finish checkout."
     assert goal["metric"] == {"name": "Checkout completion for returning shoppers", "baseline": "61%", "target": ""}
     lanes = {item["title"]: item["horizon"] for item in document["items"]}
-    assert lanes == {"Saved cards": "now", "Address autocomplete": "next", "Gift cards": "later", "Pay by bank transfer": ""}
+    assert lanes == {"Saved cards": "now", "Address autocomplete": "next", "Gift cards": "later", "Guest checkout": "later", "Pay by bank transfer": ""}
+    guest = next(item for item in document["items"] if item["title"] == "Guest checkout")
+    assert guest["goals"] == [{"goal": "", "moves_goal": "First-time shoppers who come back skip the sign-up form."}]
     saved_cards = document["items"][0]
     assert saved_cards == {
         "id": "A",

@@ -948,7 +948,7 @@ TEMPLATE = {
 # empty to show as a gap. The coach reads what this leaves out from the source itself, by the same rule.
 
 ITEM_LABELS = {"problem": "problem", "approach": "solution", "solution": "solution", "owner": "owner", "chunks": "chunks"}
-ITEM_LABELS |= {"early signal": "early_signal", "moves to next when": "trigger", "moves the goal by": "moves_goal"}
+ITEM_LABELS |= {"early signal": "early_signal", "moves to next when": "trigger"}
 GOAL_LABELS = {"metric": "name", "measured by": "measured_by", "baseline": "baseline", "target": "target"}
 TOP_LABELS = {"owner": "owner", "audience": "audience"}
 UNSTATED = {"", "not stated", "not set", "none", "n/a", "tbd", "?"}
@@ -991,7 +991,10 @@ def imported_text(source_text):
             item = new_item(heading.group(2), lane_of(section)) if section != "vision" and not section.startswith("goal") else item
         elif labelled:
             label, value = labelled.group(1).strip().lower(), stated(labelled.group(2))
-            if item is not None and label in ITEM_LABELS and value:
+            if item is not None and label == "moves the goal by" and value:
+                # The document says how, not which goal: the link's goal stays empty for the person to name (#166).
+                item.setdefault("goals", []).append({"goal": "", "moves_goal": value})
+            elif item is not None and label in ITEM_LABELS and value:
                 item[ITEM_LABELS[label]] = [part.strip() for part in value.split(";")] if label == "chunks" else value
             elif goal is not None and label in GOAL_LABELS:
                 goal["metric"][GOAL_LABELS[label]] = value

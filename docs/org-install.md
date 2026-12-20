@@ -1,6 +1,10 @@
 # Installing in an organisation and seeing a score in Grafana
 
-The owner's steps for #138, with #128's check first. Every step that runs on this machine is a script that prints what
+**An organisation install on claude.ai sends no scores.** It gives members the coaches; scores reach Grafana only from
+Claude Code, where the plugin's hook runs. A claude.ai member who wants a score in Grafana pushes it themselves (R45,
+step 5).
+
+The owner's steps for #11 and #138, with #128's check first. Every step that runs on this machine is a script that prints what
 it would do and changes nothing until it is run again with `--apply`. Steps in a web page (Grafana Cloud, claude.ai
 settings) are by hand, since no script here signs in to them.
 
@@ -101,27 +105,39 @@ in Explore. If the coach says the summary was not sent, it shows the reason (the
 Record on #138: the route (Claude Code), the destination (Grafana Cloud OTLP gateway), what arrived, and anything
 that failed.
 
-## 5. Make the coaches available to the claude.ai organisation (by hand)
+## 5. Make the coaches available to the claude.ai organisation (#11)
 
 An Owner or Primary Owner of a Team or Enterprise organisation, with Skills enabled
-([manage plugins](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)):
+([manage plugins](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)). Upload comes
+first: it does not depend on the repository staying private.
 
-1. **Organization settings > Plugins & skills > Marketplaces > Add > Sync from GitHub**, and enter this repository's
-   `owner/repo`. The Claude GitHub App must be installed on it. That page says the repository must be private or
-   internal, so check this route again once the repository is public, and use upload instead if it stops syncing.
-2. Or **Upload a plugin**, with a zip of the `plugin/` folder (under 200 MB), made from the committed tree:
+1. Make the zip. `scripts/plugin-zip` builds it from the committed plugin folder, with the manifest at its root, and
+   refuses unless the folder has no uncommitted change and the zip holds exactly the files `scripts/install-unit` says
+   ship. The dry run lists them:
 
 ```bash
-git archive --format=zip -o plugin.zip HEAD:plugin
+scripts/plugin-zip
 ```
 
+```bash
+scripts/plugin-zip --apply
+```
+
+2. **Organization settings > Plugins & skills > Marketplaces > Add > Upload a plugin**, and choose `plugin.zip` from
+   the checkout's root (the limit is 200 MB).
 3. Set the plugin to **Available to install** or **Installed by default** for members.
-4. In claude.ai, start a chat and ask for a roadmap to see the coach load. Nothing is sent from chat; a member who
-   wants a score in their Grafana downloads the save file and pushes its latest summary from a checkout of this repository:
+4. As a member, start a chat in claude.ai and ask for a roadmap: the roadmap coach should load. Ask it to check
+   whether the roadmap is ready, so it runs its readiness script in claude.ai's code-execution sandbox.
+5. Nothing is sent from chat. A member who wants a score in their Grafana downloads the save file and pushes its
+   latest summary from a checkout of this repository:
 
 ```bash
 scripts/grafana-smoke --apply --save <downloaded>.save.json
 ```
+
+The other route, **Add > Sync from GitHub** with this repository's `owner/repo`, needs the Claude GitHub App on the
+repository, and that page says the repository must be private or internal (#171). Try it once while the repository is
+private and once after it is public.
 
 ## 6. The code-execution domain allowlist (by hand, not needed tonight)
 
@@ -132,3 +148,21 @@ list takes wildcards is not documented.
 
 That alone sends nothing: a skill in claude.ai cannot hold the token, so sending from claude.ai needs its own design
 (#138). Leave the allowlist unchanged until that design exists; R45's push in step 5 is the launch route.
+
+## 7. What to record
+
+On **#128**: the HTTP status `scripts/grafana-smoke --apply` printed, and the Loki query that found the record (or
+that it was not found). If it was 415, say so: the follow-up chooses between protobuf and a collector.
+
+On **#138**: the route (Claude Code), the destination (Grafana Cloud OTLP gateway), what arrived and when, and
+anything that failed, with the `scripts/grafana-smoke --look` output.
+
+On **#11**:
+- the upload route: whether the upload was accepted, whether a member's chat loaded the roadmap coach, and whether
+  its readiness script ran in the sandbox (or the error it showed);
+- adding the marketplace by the repository's address in Claude Code (`scripts/plugin-setup --apply`): whether the
+  plugin installed and a session loaded the coach;
+- the Claude Code version (`claude --version`) and the date.
+
+On **#171**: whether Sync from GitHub worked while the repository was private, and again after it is public, and
+which route `docs/org-install.md` should then name first.

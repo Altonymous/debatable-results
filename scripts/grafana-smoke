@@ -116,11 +116,11 @@ def look(environ, query, since_ns, destination, apply):
     if not apply:
         print(f"would look in {loki_url} with that query, as Loki user {user}")
         return None
-    token = environ.get("GRAFANA_LOKI_TOKEN") or getpass.getpass("Grafana access policy token with logs:read (hidden): ")
+    token = (environ.get("GRAFANA_LOKI_TOKEN") or getpass.getpass("Grafana access policy token with logs:read (hidden): ")).strip()
     destination.secrets += [token, basic_auth(user, token)]
     for attempt in range(LOOKS):
         try:
-            found = find_in_loki(loki_url, user, token.strip(), query, since_ns)
+            found = find_in_loki(loki_url, user, token, query, since_ns)
         except urllib.error.HTTPError as error:
             print(f"Loki answered HTTP {error.code}; check GRAFANA_LOKI_USER and that the token has logs:read", file=sys.stderr)
             return 1

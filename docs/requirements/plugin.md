@@ -72,6 +72,7 @@ check for that stage, never for an answer the coach led them to or a claim that 
 The map shows a bar and the stage for each idea, an overall percentage (stages earned out of the maximum), and the idea
 in current focus. The coach shows it when a stage changes, when asked, and at the end of the session. The first time
 it shows the map to a person, it explains in a few plain sentences what Shu, Ha and Ri mean, then goes back to a
-question; a resumed session whose map was already explained does not repeat it.
+question; a resumed session whose map was already explained does not repeat it. A failed check earns nothing and
+never lowers a stage already earned.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

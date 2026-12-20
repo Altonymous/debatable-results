@@ -55,7 +55,8 @@ stretch of four or five exchanges, at least one question is a check. Four kinds:
 
 Each check earns at most one stage, in order: a pass moves the idea up one stage only when it is the check for the
 next stage, as the map section below says. A failed check sends the idea back to questions on that point and earns
-nothing. Say briefly, after the answer, that it was a check, when that helps them see their progress; never before.
+nothing, but never lowers a stage already earned. Say briefly, after the answer, that it was a check, when that helps
+them see their progress; never before.
 
 ## The understanding map
 

@@ -360,6 +360,22 @@ def test_a_change_over_the_size_limit_is_refused_unless_a_commit_says_why(git_re
     assert status == 0
 
 
+# The reason sits in the newest commit, so it is the first thing git log prints. A matcher that stops at the first
+# match closes the pipe while git log still has megabytes to write, and git log dies of SIGPIPE.
+def test_the_size_reason_is_found_however_much_log_follows_it(git_repo, tmp_path):
+    repo, env, git = git_repo
+    message = tmp_path / "message"
+    for number in range(3):
+        message.write_text(f"feat: part {number}\n\n" + "a long commit message line\n" * 40_000, encoding="utf-8")
+        (repo / f"part{number}.txt").write_text("line\n" * 200, encoding="utf-8")
+        git("add", ".")
+        git("commit", "-q", "-F", str(message))
+    git("commit", "-q", "--allow-empty", "-m", "chore: say why\n\nLarge-change-reason: generated fixture")
+    for _attempt in range(5):
+        status, _out, err = run(ROOT / "scripts" / "pr-rules", "main", cwd=repo, env=env)
+        assert status == 0, err
+
+
 @pytest.mark.parametrize("criteria_file", ["docs/requirements/roadmap.md", "plugin/skills/any-skill/references/readiness-gates.md"])
 def test_a_criteria_change_must_state_its_decision(criteria_file):
     body = NO_DECISION_BODY + "Requirement: R5\n"

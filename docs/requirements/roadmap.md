@@ -12,8 +12,13 @@ An item is judged on its problem.
   goal metric. Required at every horizon.
 - Amendment, confirmed (owner, 2026-12-20, #157), the goal link: an item names one recorded roadmap goal and
   says how solving the problem moves that goal; a goal that is not recorded fails ("not the goal"). A Later item may
-  instead name a goal the roadmap does not have yet, which becomes a Foundations open question (R11); a Later item
+  instead name a goal the roadmap does not have yet, which becomes a Direction open question (R11); a Later item
   with no goal at all is a wish and fails.
+- Amendment, confirmed (owner, 2026-12-20), several goal links: asked "Confirm the rule: several goal links allowed,
+  each with its own 'how it moves this goal', and a link without one fails?", the owner answered "Yes, confirm". An
+  item may link one or more roadmap goals; every link names a recorded goal (a Later link may name one not recorded
+  yet, as above) and says how solving the problem moves that goal, and a link without its own "how" fails. A file
+  with a single link still reads as one link.
 
 ## R6
 
@@ -69,13 +74,19 @@ An item is judged on its time horizon.
 The roadmap has one measurable goal: a metric with a baseline, a different target, how it is measured, and a deadline.
 
 - Status: confirmed (owner, 2026-12-19)
-- Amendment, confirmed (owner, 2026-12-20, #157), Foundations, replacing the one goal: what the roadmap needs
-  before any item. These parts are the Foundations readiness row.
+- Amendment, confirmed (owner, 2026-12-20, #157), Direction, replacing the one goal: what the roadmap needs
+  before any item. These parts are the Direction readiness row.
   - Vision: what the product is, for whom, and why; the test each item is held to.
   - Company goals it serves: inherited, recorded as given with their source. None is the first open question, never
     invented.
   - Roadmap goals: one or more, each with a measure, a baseline, a different target, where it is read and a deadline,
     and each naming the company goal it serves.
+- Amendment, confirmed (owner, 2026-12-20), several company goals: asked "Should an item be able to serve several
+  roadmap goals, and a roadmap goal several company goals, as a confirmed rule?", the owner answered "I believe that
+  to be true.. does the industry disagree?"; asked then "Confirm the rule: several links allowed, each with its own
+  'how it moves this goal', and a link without one fails?", the owner answered "Yes, confirm". A roadmap goal may
+  name one or more company goals it serves, as a list of ids, and every one it names is a recorded company goal; the
+  "how" belongs to an item's goal links only (R5). A file with a single company goal still reads as one.
   - Timeframe: the period the roadmap covers; the goals' deadlines cover it.
   - Owner and audience: the audience sets how much detail it needs.
   - Hard constraints: capacity, fixed dates, budget; known facts, not estimates.
@@ -88,7 +99,7 @@ draws a warning.
 
 - Status: confirmed (owner, 2026-12-19)
 - Amendment, confirmed (owner, 2026-12-20, #157): the fit is part of the Now row: all Now ranges within
-  capacity minus the buffer. Capacity itself is a Foundations hard constraint (R11).
+  capacity minus the buffer. Capacity itself is a Direction hard constraint (R11).
 
 ## R13
 
@@ -118,12 +129,19 @@ Each horizon has its own bar. Beyond the six criteria, a Next or Now item has a 
 named owner. The check also reports the most committed horizon an item is ready for.
 
 - Status: confirmed (owner, 2026-12-19)
-- Amendment, confirmed (owner, 2026-12-20, #157), the buckets: the four readiness rows are Foundations (R11),
+- Amendment, confirmed (owner, 2026-12-20, #157), the buckets: the four readiness rows are Direction (R11),
   Now, Next and Later, and ready is not done: a plan for a risk counts. Each row's figure counts only its own bucket's
   parts; the Total stays the overall.
 - Amendment, confirmed (owner, 2026-12-20, #157), the Total: asked "Should Total be the equal average of Foundations,
   Now, Next and Later, rather than a count of all parts?", the owner answered "Yes". The Total is the equal average of
-  the rows that have parts, rounded like the rows; Foundations always counts and a lane with nothing in it is left out.
+  the rows that have parts, rounded like the rows; Direction always counts and a lane with nothing in it is left out.
+- Amendment, confirmed (owner, 2026-12-20), no Total without an item: asked "Should Readiness show no figure until at
+  least one item is in any lane, with empty lanes still allowed?", the owner answered "Yes". While no item is in any
+  lane (Ideas do not count) the Total has no figure: the check, the page and the recorded score show "—" or null,
+  never 100%. Direction still shows its own figure, and an empty lane is still allowed and left out of the average.
+- Amendment, confirmed (owner, 2026-12-20), the first bucket's name: asked "Should the bucket be named Direction?",
+  the owner answered "Yes". The bucket first named Foundations is Direction, in the check's output, its JSON and the
+  page; quotes of earlier answers keep the word they were given in.
   - Now, ready to commit: the problem, who has it and what it costs them; the goal link (R5); an approach, a solution
     hypothesis plus the chunks of work at outcome level (#144), no tasks; its own success measure, with a baseline, a
     target and where it is read, an early signal for the goal; evidence and confidence (low, medium or high); four
@@ -139,7 +157,7 @@ named owner. The check also reports the most committed horizon an item is ready 
     order: it waits only on Now or other Next items. Not here: an engineering estimate, its own success measure, a
     full risk review, an owner, dates.
   - Later, worth remembering: a problem, not a feature, who has it and what it costs them; the goal link to a recorded
-    goal, or a goal the roadmap does not have yet, which becomes a Foundations open question, while no goal at all is
+    goal, or a goal the roadmap does not have yet, which becomes a Direction open question, while no goal at all is
     a wish; no date, quarter or size; optionally, the trigger that would move it to Next. Not here: approach,
     evidence, sizes, owners, risks.
 - Amendment, confirmed (owner, 2026-12-20, #157,
@@ -160,4 +178,4 @@ it, and a gap that no open question covers is reported.
   item's quarter, or the goal's deadline when it blocks the roadmap. A gap with no open question draws a warning, not a
   second failure, because the gate that found the gap already blocks.
 - Amendment, confirmed (owner, 2026-12-20, #157): an item's open questions count against that item's row; only
-  a question that blocks the roadmap as a whole counts against Foundations.
+  a question that blocks the roadmap as a whole counts against Direction.

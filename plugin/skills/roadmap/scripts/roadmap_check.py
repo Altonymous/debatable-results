@@ -29,7 +29,7 @@ HORIZONS = ("now", "next", "later")
 RISKS = ("value", "usability", "feasibility", "viability")
 CONFIDENCE = ("low", "medium", "high")
 # The readiness rows (R16 amendment, #157). An item with no horizon is an Idea: outside the rows and the score.
-SECTIONS = ("foundations", "now", "next", "later")
+SECTIONS = ("direction", "now", "next", "later")
 OLD_GOAL_ID = "goal-1"
 
 # Thresholds. Each is listed in references/readiness-gates.md and rests on a requirement in docs/requirements/;
@@ -113,6 +113,22 @@ def goal_ids(roadmap):
     return {text(goal.get("id")) for goal in goals(roadmap)} - {""}
 
 
+def goal_links(item):
+    """An item's links as (goal id, how it moves that goal). A file saved before several links has one `goal` and
+    one `moves_goal`, read as a single link."""
+    if isinstance(item.get("goals"), list):
+        return [(text(obj(link).get("goal")), text(obj(link).get("moves_goal"))) for link in item["goals"]]
+    return [(text(item.get("goal")), text(item.get("moves_goal")))] if text(item.get("goal")) or text(item.get("moves_goal")) else []
+
+
+def served(goal):
+    """The company goal ids a roadmap goal serves; a single id, as files saved before several were allowed hold, is
+    read as one."""
+    value = goal.get("serves")
+    names = value if isinstance(value, list) else [value]
+    return [text(name) for name in names if text(name)]
+
+
 def goal_named(roadmap, name):
     return next((goal for goal in goals(roadmap) if text(goal.get("id")) == name), None)
 
@@ -153,9 +169,10 @@ def company_goals_have_sources(roadmap):
 def goals_serve_company_goals(roadmap):
     known = {text(obj(goal).get("id")) for goal in rows(roadmap.get("company_goals"))} - {""}
     for place, goal in enumerate(goals(roadmap), 1):
-        served = text(goal.get("serves"))
-        if served not in known:
-            named = f" ({served} is not a recorded company goal)" if served else ""
+        names = served(goal)
+        unknown = [name for name in names if name not in known]
+        if not names or unknown:
+            named = f" ({', '.join(unknown)} {'is' if len(unknown) == 1 else 'are'} not a recorded company goal)" if unknown else ""
             return f"Goal {text(goal.get('id')) or place} does not name the company goal it serves{named}"
     return None
 
@@ -188,9 +205,9 @@ def capacity_is_known(roadmap):
 
 def later_goals_are_recorded(roadmap):
     for item in rows(roadmap.get("items")):
-        named = text(item.get("goal"))
-        if placed(item) == "later" and named and named not in goal_ids(roadmap):
-            return f"Item {item['id']} names a goal the roadmap does not have yet ({named}); record it as a goal, or as an open question blocking the roadmap"
+        for named, _how in goal_links(item):
+            if placed(item) == "later" and named and named not in goal_ids(roadmap):
+                return f"Item {item['id']} names a goal the roadmap does not have yet ({named}); record it as a goal, or as an open question blocking the roadmap"
     return None
 
 
@@ -204,11 +221,12 @@ def quarter_end(quarter):
 
 def next_ships_before_its_goal_ends(roadmap):
     for item in rows(roadmap.get("items")):
-        goal = goal_named(roadmap, text(item.get("goal")))
         ships = quarter_end(text(obj(item.get("timeline")).get("quarter")))
-        deadline = day(obj(goal).get("deadline"))
-        if placed(item) == "next" and goal and ships and deadline and ships > deadline:
-            return f"Item {item['id']} ships by {ships.isoformat()}, after goal {goal['id']} ends ({deadline.isoformat()}); the goal or the timeframe is incomplete"
+        for named, _how in goal_links(item):
+            goal = goal_named(roadmap, named)
+            deadline = day(obj(goal).get("deadline"))
+            if placed(item) == "next" and goal and ships and deadline and ships > deadline:
+                return f"Item {item['id']} ships by {ships.isoformat()}, after goal {goal['id']} ends ({deadline.isoformat()}); the goal or the timeframe is incomplete"
     return None
 
 
@@ -259,7 +277,7 @@ def question_gaps(entry):
 
 
 def open_questions_can_be_chased(roadmap):
-    """Foundations' share of R25: every question says what it blocks, and those blocking the roadmap can be chased."""
+    """Direction's share of R25: every question says what it blocks, and those blocking the roadmap can be chased."""
     known = {item["id"] for item in rows(roadmap.get("items"))} | {"roadmap"}
     for entry in rows(roadmap.get("open_questions")):
         entry = obj(entry)
@@ -334,12 +352,19 @@ def states_the_problem(item, _roadmap):
 
 
 def traces_to_the_goal(item, roadmap):
-    named = text(item.get("goal"))
-    if not named:
+    """Every link names a goal and says how it moves it (owner, 2026-12-20); a Later link may name a goal not recorded
+    yet, which G28 raises as a Direction question."""
+    links = goal_links(item)
+    if not any(named for named, _how in links):
         return "Names no roadmap goal; an item with no goal is a wish"
-    if named not in goal_ids(roadmap) and placed(item) not in ("later", None):
-        return f"Names {named}, which is not a recorded roadmap goal"
-    return None if text(item.get("moves_goal")) else f"Does not say how solving this moves goal {named}"
+    for named, how in links:
+        if not named:
+            return "A goal link names no roadmap goal"
+        if named not in goal_ids(roadmap) and placed(item) not in ("later", None):
+            return f"Names {named}, which is not a recorded roadmap goal"
+        if not how:
+            return f"Does not say how solving this moves goal {named}"
+    return None
 
 
 def later_has_no_date(item, _roadmap):
@@ -482,24 +507,24 @@ def now_has_an_honest_timeline(item, _roadmap):
 
 
 # id, requirement, the row it counts in, what it checks, the check. G05 is retired: order is now each item's own gate
-# (G33). G04 counts in Now and applies only once something is in Now; G08 counts only in the Total, since items are no
-# Foundations part and no single bucket owns "there are none".
+# (G33). G04 counts in Now and applies only once something is in Now; G08 counts in no row, since items are no
+# Direction part and no single bucket owns "there are none"; while it fails there is no Total.
 ROADMAP_GATES = [
-    ("G01", "R11", "foundations", "Every roadmap goal names a measure with a baseline, a different target, where it is read and a deadline", goals_are_measurable),
-    ("G02", "R13", "foundations", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
-    ("G03", "R14", "foundations", "Something is listed as not being done, with the reason", says_what_is_cut),
+    ("G01", "R11", "direction", "Every roadmap goal names a measure with a baseline, a different target, where it is read and a deadline", goals_are_measurable),
+    ("G02", "R13", "direction", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
+    ("G03", "R14", "direction", "Something is listed as not being done, with the reason", says_what_is_cut),
     ("G04", "R12", "now", "Now items fit the capacity left after the buffer for unplanned work", fits_capacity),
-    ("G06", "R25", "foundations", "Every open question says what it blocks; one blocking the roadmap has an owner and a due date", open_questions_can_be_chased),
-    ("G07", "R25", "foundations", "Every open question blocking the roadmap is due by the first goal's deadline", answers_arrive_in_time),
+    ("G06", "R25", "direction", "Every open question says what it blocks; one blocking the roadmap has an owner and a due date", open_questions_can_be_chased),
+    ("G07", "R25", "direction", "Every open question blocking the roadmap is due by the first goal's deadline", answers_arrive_in_time),
     ("G08", "R25", None, "The roadmap has at least one item", has_items),
-    ("G22", "R11", "foundations", "Has a vision: what the product is, for whom, and why", has_a_vision),
-    ("G23", "R11", "foundations", "Records the company goals it serves, each with its source", company_goals_have_sources),
-    ("G24", "R11", "foundations", "Every roadmap goal names the company goal it serves", goals_serve_company_goals),
-    ("G25", "R11", "foundations", "Has a timeframe that the goals' deadlines cover", timeframe_is_covered),
-    ("G26", "R11", "foundations", "Names its audience", has_an_audience),
-    ("G27", "R11", "foundations", "Capacity is known: the amount, its unit and the buffer", capacity_is_known),
-    ("G28", "R5", "foundations", "Every goal a Later item names is a recorded goal", later_goals_are_recorded),
-    ("G29", "R16", "foundations", "No Next item ships after the goal it serves ends", next_ships_before_its_goal_ends),
+    ("G22", "R11", "direction", "Has a vision: what the product is, for whom, and why", has_a_vision),
+    ("G23", "R11", "direction", "Records the company goals it serves, each with its source", company_goals_have_sources),
+    ("G24", "R11", "direction", "Every roadmap goal names the company goal it serves", goals_serve_company_goals),
+    ("G25", "R11", "direction", "Has a timeframe that the goals' deadlines cover", timeframe_is_covered),
+    ("G26", "R11", "direction", "Names its audience", has_an_audience),
+    ("G27", "R11", "direction", "Capacity is known: the amount, its unit and the buffer", capacity_is_known),
+    ("G28", "R5", "direction", "Every goal a Later item names is a recorded goal", later_goals_are_recorded),
+    ("G29", "R16", "direction", "No Next item ships after the goal it serves ends", next_ships_before_its_goal_ends),
 ]
 # "shape" gates describe how a horizon's own record is written, such as its timeline or what a Next item must still learn;
 # they are skipped when asking what an item filed elsewhere would be ready for.
@@ -533,7 +558,7 @@ def upgraded(roadmap):
     roadmap = copy.deepcopy(roadmap)
     roadmap["goals"] = [{"id": OLD_GOAL_ID, **roadmap.pop("goal")}]
     for item in rows(roadmap.get("items")):
-        if isinstance(item, dict) and not text(item.get("goal")):
+        if isinstance(item, dict) and not text(item.get("goal")) and "goals" not in item:
             item["goal"] = OLD_GOAL_ID
     return roadmap
 
@@ -569,6 +594,8 @@ def read_structure(roadmap):
         seen.add(name)
         if item.get("horizon") not in HORIZONS + (None, ""):
             raise NotARoadmap(f"item {name} needs a 'horizon' of now, next or later, or none until the person chooses one")
+        if "goals" in item and not (isinstance(item["goals"], list) and all(isinstance(link, dict) for link in item["goals"])):
+            raise NotARoadmap(f"item {name}: 'goals' must be a list of {{goal, moves_goal}} objects")
         if not all(isinstance(other, str) for other in rows(item.get("depends_on"))):
             raise NotARoadmap(f"item {name}: 'depends_on' must list item ids")
 
@@ -621,7 +648,10 @@ def unchased(roadmap_failed, items, roadmap):
 
 def overall(sections):
     """The Total: the equal average of the rows that have parts (owner, #157), so a full lane cannot lift weak
-    Foundations. Foundations always has parts; an empty lane is left out."""
+    Direction. Direction always has parts; an empty lane is left out. With no item in any lane there is no Total
+    (owner, 2026-12-20): Direction alone would read as a ready roadmap with nothing on it."""
+    if not any(sections[lane]["total"] for lane in HORIZONS):
+        return None
     counted = [part["passed"] / part["total"] for part in sections.values() if part["total"]]
     return round(100 * sum(counted) / len(counted))
 
@@ -686,13 +716,17 @@ def pct(part):
     return round(100 * part["passed"] / part["total"]) if part["total"] else None
 
 
+def figure(value):
+    return "—" if value is None else f"{value}%"
+
+
 def readiness_rows(result):
     named = [(name.capitalize(), result["sections"][name]) for name in SECTIONS]
     return [(label, pct(part)) for label, part in named] + [("Total", result["score"]["pct"])]
 
 
 def section_line(result):
-    shown = [f"{label} {'—' if figure is None else f'{figure}%'}{' ✓' if figure == 100 else ''}" for label, figure in readiness_rows(result)[:-1]]
+    shown = [f"{label} {figure(value)}{' ✓' if value == 100 else ''}" for label, value in readiness_rows(result)[:-1]]
     return " · ".join(shown)
 
 
@@ -701,10 +735,10 @@ def report(result):
     rule = "-" * 66
     lines = [
         f"Roadmap: {result['title']}",
-        f"ready: {bar(score['pct'], 100)} {score['pct']}%",
+        f"ready: {bar(score['pct'] or 0, 100)} {figure(score['pct'])}",
         section_line(result),
         rule,
-        f"{'Foundations':<30} {'':<6}[{bar(result['roadmap']['passed'], result['roadmap']['total'])}] {result['roadmap']['passed']}/{result['roadmap']['total']}",
+        f"{'Direction':<30} {'':<6}[{bar(result['roadmap']['passed'], result['roadmap']['total'])}] {result['roadmap']['passed']}/{result['roadmap']['total']}",
     ]
     for item in result["items"]:
         label = f"{item['id']}  {item['title']}"[:30]
@@ -781,16 +815,16 @@ DONE = '<span class="done" aria-label="ready">✓</span>'
 def readiness_table(result):
     """One row per bucket, then the Total; a row at 100% carries the check mark and no words (#157)."""
     out = ["## Readiness", "", "| Part | Ready |", "|---|---|"]
-    for label, figure in readiness_rows(result):
-        shown_figure = "—" if figure is None else f"{figure}%" + (f" {DONE}" if figure == 100 else "")
+    for label, value in readiness_rows(result):
+        shown_figure = figure(value) + (f" {DONE}" if value == 100 else "")
         out.append(f"| {f'**{label}**' if label == 'Total' else label} | {shown_figure} |")
     return out
 
 
 def goal_lines(roadmap, goal):
     metric = obj(goal.get("metric"))
-    served = text(goal.get("serves"))
-    company = next((obj(entry) for entry in rows(roadmap.get("company_goals")) if text(obj(entry).get("id")) == served and served), {})
+    statements = {text(obj(entry).get("id")): text(obj(entry).get("statement")) for entry in rows(roadmap.get("company_goals"))}
+    serves = "; ".join(statements.get(name) or name for name in served(goal)) or "not set"
     return [
         "",
         f"### {shown(goal.get('id'))}. {text(goal.get('statement')) or 'Not set.'}",
@@ -800,7 +834,7 @@ def goal_lines(roadmap, goal):
         f"- **Baseline:** {amount(metric, 'baseline')}",
         f"- **Target:** {amount(metric, 'target')}",
         f"- **Deadline:** {shown(goal.get('deadline'))}",
-        f"- **Serves:** {text(company.get('statement')) or shown(served)}",
+        f"- **Serves:** {serves}",
     ]
 
 
@@ -848,15 +882,17 @@ def render(roadmap):
             continue
         out += ["", f"## {heading}"]
         for item in chosen:
-            goal = goal_named(roadmap, text(item.get("goal")))
             out += [
                 "",
                 f"### {item['id']}. {text(item.get('title'))}",
                 "",
                 f"- **Problem:** {text(item.get('problem')) or 'not stated'}",
-                f"- **Serves:** {text(obj(goal).get('statement')) or text(item.get('goal')) or 'not stated'}",
-                f"- **Moves the goal by:** {text(item.get('moves_goal')) or 'not stated'}",
             ]
+            for named, how in goal_links(item) or [("", "")]:
+                out += [
+                    f"- **Serves:** {text(obj(goal_named(roadmap, named)).get('statement')) or named or 'not stated'}",
+                    f"- **Moves the goal by:** {how or 'not stated'}",
+                ]
             if horizon == "now" and metric_gaps(item.get("metric")) is None:
                 out.append(f"- **Success:** {measure(item.get('metric'))}")
             if text(item.get("solution")):
@@ -912,7 +948,7 @@ TEMPLATE = {
 # and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
 
 SAVE_VERSION = 1
-SUMMARY_SCHEMA = 1
+SUMMARY_SCHEMA = 2
 SENDING = ("not asked", "yes", "no")
 STAGES = ("not met yet", "not yet", "Shu", "Ha", "Ri")
 POINTS = {"not met yet": 0, "not yet": 0, "Shu": 1, "Ha": 2, "Ri": 3}
@@ -944,7 +980,12 @@ def score_entry(value, where):
         raise NotASaveFile(f"{where} is not an object")
     if not isinstance(value.get("date"), str) or not _is_day(value["date"]):
         raise NotASaveFile(f"{where} needs a date like 2027-01-31")
-    for field in ("readiness_pct", "map_pct"):
+    # A readiness of null is a score with no figure yet: a roadmap with nothing in a lane (owner, 2026-12-20).
+    if "readiness_pct" in value and value["readiness_pct"] is None:
+        fields = ("map_pct",)
+    else:
+        fields = ("readiness_pct", "map_pct")
+    for field in fields:
         if not isinstance(value.get(field), int) or isinstance(value.get(field), bool) or not 0 <= value[field] <= 100:
             raise NotASaveFile(f"{where} needs {field} as a whole number from 0 to 100")
     return value
@@ -1046,7 +1087,7 @@ def otlp_body(summary, time_unix_nano):
             return {"intValue": str(item)}
         return {"stringValue": str(item)}
 
-    flat = {key: item for key, item in summary.items() if key != "stages"} | {f"stages.{key}": item for key, item in summary["stages"].items()}
+    flat = {key: item for key, item in summary.items() if key != "stages" and item is not None} | {f"stages.{key}": item for key, item in summary["stages"].items()}
     return {
         "resourceLogs": [
             {
@@ -1072,9 +1113,13 @@ def otlp_body(summary, time_unix_nano):
 
 def score_line(progress, entry):
     base = progress["baseline"]
+
+    def readiness(score):
+        return "—" if score["readiness_pct"] is None else f"{score['readiness_pct']}%"
+
     return (
-        f"baseline: readiness {base['readiness_pct']}%, understanding {base['map_pct']}% ({base['date']})\n"
-        f"now:      readiness {entry['readiness_pct']}%, understanding {entry['map_pct']}% ({entry['date']}"
+        f"baseline: readiness {readiness(base)}, understanding {base['map_pct']}% ({base['date']})\n"
+        f"now:      readiness {readiness(entry)}, understanding {entry['map_pct']}% ({entry['date']}"
         f"{'' if entry['with_coach'] else ', built without the coach'})"
     )
 

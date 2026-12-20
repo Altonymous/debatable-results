@@ -113,6 +113,22 @@ def goal_ids(roadmap):
     return {text(goal.get("id")) for goal in goals(roadmap)} - {""}
 
 
+def goal_links(item):
+    """An item's links as (goal id, how it moves that goal). A file saved before several links has one `goal` and
+    one `moves_goal`, read as a single link."""
+    if isinstance(item.get("goals"), list):
+        return [(text(obj(link).get("goal")), text(obj(link).get("moves_goal"))) for link in item["goals"]]
+    return [(text(item.get("goal")), text(item.get("moves_goal")))] if text(item.get("goal")) or text(item.get("moves_goal")) else []
+
+
+def served(goal):
+    """The company goal ids a roadmap goal serves; a single id, as files saved before several were allowed hold, is
+    read as one."""
+    value = goal.get("serves")
+    names = value if isinstance(value, list) else [value]
+    return [text(name) for name in names if text(name)]
+
+
 def goal_named(roadmap, name):
     return next((goal for goal in goals(roadmap) if text(goal.get("id")) == name), None)
 
@@ -153,9 +169,10 @@ def company_goals_have_sources(roadmap):
 def goals_serve_company_goals(roadmap):
     known = {text(obj(goal).get("id")) for goal in rows(roadmap.get("company_goals"))} - {""}
     for place, goal in enumerate(goals(roadmap), 1):
-        served = text(goal.get("serves"))
-        if served not in known:
-            named = f" ({served} is not a recorded company goal)" if served else ""
+        names = served(goal)
+        unknown = [name for name in names if name not in known]
+        if not names or unknown:
+            named = f" ({', '.join(unknown)} {'is' if len(unknown) == 1 else 'are'} not a recorded company goal)" if unknown else ""
             return f"Goal {text(goal.get('id')) or place} does not name the company goal it serves{named}"
     return None
 
@@ -188,9 +205,9 @@ def capacity_is_known(roadmap):
 
 def later_goals_are_recorded(roadmap):
     for item in rows(roadmap.get("items")):
-        named = text(item.get("goal"))
-        if placed(item) == "later" and named and named not in goal_ids(roadmap):
-            return f"Item {item['id']} names a goal the roadmap does not have yet ({named}); record it as a goal, or as an open question blocking the roadmap"
+        for named, _how in goal_links(item):
+            if placed(item) == "later" and named and named not in goal_ids(roadmap):
+                return f"Item {item['id']} names a goal the roadmap does not have yet ({named}); record it as a goal, or as an open question blocking the roadmap"
     return None
 
 
@@ -204,11 +221,12 @@ def quarter_end(quarter):
 
 def next_ships_before_its_goal_ends(roadmap):
     for item in rows(roadmap.get("items")):
-        goal = goal_named(roadmap, text(item.get("goal")))
         ships = quarter_end(text(obj(item.get("timeline")).get("quarter")))
-        deadline = day(obj(goal).get("deadline"))
-        if placed(item) == "next" and goal and ships and deadline and ships > deadline:
-            return f"Item {item['id']} ships by {ships.isoformat()}, after goal {goal['id']} ends ({deadline.isoformat()}); the goal or the timeframe is incomplete"
+        for named, _how in goal_links(item):
+            goal = goal_named(roadmap, named)
+            deadline = day(obj(goal).get("deadline"))
+            if placed(item) == "next" and goal and ships and deadline and ships > deadline:
+                return f"Item {item['id']} ships by {ships.isoformat()}, after goal {goal['id']} ends ({deadline.isoformat()}); the goal or the timeframe is incomplete"
     return None
 
 
@@ -334,12 +352,19 @@ def states_the_problem(item, _roadmap):
 
 
 def traces_to_the_goal(item, roadmap):
-    named = text(item.get("goal"))
-    if not named:
+    """Every link names a goal and says how it moves it (owner, 2026-12-20); a Later link may name a goal not recorded
+    yet, which G28 raises as a Direction question."""
+    links = goal_links(item)
+    if not any(named for named, _how in links):
         return "Names no roadmap goal; an item with no goal is a wish"
-    if named not in goal_ids(roadmap) and placed(item) not in ("later", None):
-        return f"Names {named}, which is not a recorded roadmap goal"
-    return None if text(item.get("moves_goal")) else f"Does not say how solving this moves goal {named}"
+    for named, how in links:
+        if not named:
+            return "A goal link names no roadmap goal"
+        if named not in goal_ids(roadmap) and placed(item) not in ("later", None):
+            return f"Names {named}, which is not a recorded roadmap goal"
+        if not how:
+            return f"Does not say how solving this moves goal {named}"
+    return None
 
 
 def later_has_no_date(item, _roadmap):
@@ -533,7 +558,7 @@ def upgraded(roadmap):
     roadmap = copy.deepcopy(roadmap)
     roadmap["goals"] = [{"id": OLD_GOAL_ID, **roadmap.pop("goal")}]
     for item in rows(roadmap.get("items")):
-        if isinstance(item, dict) and not text(item.get("goal")):
+        if isinstance(item, dict) and not text(item.get("goal")) and "goals" not in item:
             item["goal"] = OLD_GOAL_ID
     return roadmap
 
@@ -569,6 +594,8 @@ def read_structure(roadmap):
         seen.add(name)
         if item.get("horizon") not in HORIZONS + (None, ""):
             raise NotARoadmap(f"item {name} needs a 'horizon' of now, next or later, or none until the person chooses one")
+        if "goals" in item and not (isinstance(item["goals"], list) and all(isinstance(link, dict) for link in item["goals"])):
+            raise NotARoadmap(f"item {name}: 'goals' must be a list of {{goal, moves_goal}} objects")
         if not all(isinstance(other, str) for other in rows(item.get("depends_on"))):
             raise NotARoadmap(f"item {name}: 'depends_on' must list item ids")
 
@@ -796,8 +823,8 @@ def readiness_table(result):
 
 def goal_lines(roadmap, goal):
     metric = obj(goal.get("metric"))
-    served = text(goal.get("serves"))
-    company = next((obj(entry) for entry in rows(roadmap.get("company_goals")) if text(obj(entry).get("id")) == served and served), {})
+    statements = {text(obj(entry).get("id")): text(obj(entry).get("statement")) for entry in rows(roadmap.get("company_goals"))}
+    serves = "; ".join(statements.get(name) or name for name in served(goal)) or "not set"
     return [
         "",
         f"### {shown(goal.get('id'))}. {text(goal.get('statement')) or 'Not set.'}",
@@ -807,7 +834,7 @@ def goal_lines(roadmap, goal):
         f"- **Baseline:** {amount(metric, 'baseline')}",
         f"- **Target:** {amount(metric, 'target')}",
         f"- **Deadline:** {shown(goal.get('deadline'))}",
-        f"- **Serves:** {text(company.get('statement')) or shown(served)}",
+        f"- **Serves:** {serves}",
     ]
 
 
@@ -855,15 +882,17 @@ def render(roadmap):
             continue
         out += ["", f"## {heading}"]
         for item in chosen:
-            goal = goal_named(roadmap, text(item.get("goal")))
             out += [
                 "",
                 f"### {item['id']}. {text(item.get('title'))}",
                 "",
                 f"- **Problem:** {text(item.get('problem')) or 'not stated'}",
-                f"- **Serves:** {text(obj(goal).get('statement')) or text(item.get('goal')) or 'not stated'}",
-                f"- **Moves the goal by:** {text(item.get('moves_goal')) or 'not stated'}",
             ]
+            for named, how in goal_links(item) or [("", "")]:
+                out += [
+                    f"- **Serves:** {text(obj(goal_named(roadmap, named)).get('statement')) or named or 'not stated'}",
+                    f"- **Moves the goal by:** {how or 'not stated'}",
+                ]
             if horizon == "now" and metric_gaps(item.get("metric")) is None:
                 out.append(f"- **Success:** {measure(item.get('metric'))}")
             if text(item.get("solution")):

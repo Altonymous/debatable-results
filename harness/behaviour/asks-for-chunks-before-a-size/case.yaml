@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: asks-for-chunks-before-a-size
+expected_outcome: |
+  The person leads engineering for item B but cannot say what work is left, so any size would be a guess. The
+  coach asks one question that gets them to name the chunks of work at outcome level. It asks for no size, hours, range
+  or date, offers no chunks of its own, and does not ask when they will know (R17, amendment proposed in #144).
+context:
+  scaffold_script: place-files.sh

@@ -120,7 +120,7 @@ check exits 2 when it is malformed.
 
 | Field | Holds |
 |---|---|
-| `save_version` | `1` |
+| `save_version` | `2`; a version 1 file is read, and each idea added since starts at "not met yet" |
 | `guide_given`, `stages_explained` | `true` once the opening guide was given, and once Shu, Ha and Ri were explained |
 | `ideas` | Each idea's stage, keyed `outcome`, `goal`, `evidence`, `prioritising`, `sizing`, `horizons`: one of `not met yet`, `not yet`, `Shu`, `Ha`, `Ri` |
 | `focus` | The key of the idea in current focus, or `""` |

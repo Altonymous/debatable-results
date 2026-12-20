@@ -12,7 +12,7 @@ answer.
   explains it.
 - **A page** you can share, rendered from the save file, wherever you ask for it: a Markdown file, a Claude artifact,
   or the chat.
-- **Your understanding map**, showing where you stand on the six ideas below.
+- **Your understanding map**, showing where you stand on the ten ideas below.
 - **A save file** that holds all of it, so the next session, or the next roadmap, starts where you left off.
 
 ## How a session goes
@@ -37,9 +37,10 @@ grades the result at once, and that is your roadmap's starting readiness.
 **Finishing.** Before it calls the draft ready, the coach asks for any part it never asked about. It asks who will close
 each gap nobody is chasing, where to put the page, and records your score.
 
-## The six ideas
+## The ideas
 
-A good roadmap rests on six ideas. Each is something you can carry to your next roadmap, not a fact about this one.
+A good roadmap rests on ten ideas. Each is something you can carry to your next roadmap, not a fact about this one.
+The last four are the reasons behind the four readiness rows; you meet each when your own roadmap first needs it.
 The plain question is how the map shows the idea before you have met it.
 
 | Idea | Plain question |
@@ -50,6 +51,10 @@ The plain question is how the map shows the idea before you have met it.
 | Prioritising against the goal | What do you do first? |
 | Sizing with engineering | How big is each piece? |
 | Horizons and confidence | How sure are you about when? |
+| Direction before items | What does the roadmap need before any item? |
+| Why work starting soon is estimated | What does work starting soon need? |
+| Why the work after that asks a question | What must you learn before it starts? |
+| Why later work has no date | Why does later work carry no date? |
 
 What owning each one looks like:
 
@@ -65,6 +70,14 @@ What owning each one looks like:
   confidence say that a single date does not.
 - **Horizons and confidence.** You can say why work further out carries less precision, and what a date on unsized
   work does to trust.
+- **Direction before items.** You can say why the vision, the goals, the timeframe and the audience come before any
+  item, and spot an item the roadmap's direction cannot judge.
+- **Why work starting soon is estimated.** You can say why work your team starts soon needs the builders' estimate,
+  earliest and latest dates and an owner.
+- **Why the work after that asks a question.** You can say why work wanted after that carries the question it must
+  answer and an early signal instead of dates.
+- **Why later work has no date.** You can say why a date on work further out breaks trust, and what tells the team when
+  to look at it again.
 
 How each stage is earned is on [Scoring and the understanding map](Scoring-And-The-Understanding-Map) and
 [Shu-Ha-Ri](Shu-Ha-Ri).

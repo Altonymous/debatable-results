@@ -875,3 +875,15 @@ def test_release_runs_only_on_a_tag_or_a_push_that_touches_the_file_holding_the_
     manifest = re.search(r'^manifest="([^"]+)"$', (ROOT / "scripts" / "release-tag").read_text(encoding="utf-8"), re.M)
     assert f"    paths: [{manifest.group(1)}]\n" in workflow_text("release.yml")
     assert '    tags: ["v*"]\n' in workflow_text("release.yml")
+
+
+@pytest.mark.parametrize("name", ["checks.yml", "pr-meta.yml"])
+def test_a_draft_skips_the_required_checks_and_marking_it_ready_runs_them(name):
+    text = workflow_text(name)
+    types = re.search(r"(?m)^  pull_request:\n    types: \[([^\]]*)\]", text).group(1).split(", ")
+    assert "ready_for_review" in types and "synchronize" in types
+    assert "    if: github.event_name != 'pull_request' || !github.event.pull_request.draft\n" in text
+
+
+def test_the_text_scan_still_runs_on_a_draft():
+    assert "draft" not in workflow_text("text-scan.yml")

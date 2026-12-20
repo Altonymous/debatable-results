@@ -1,7 +1,7 @@
 name: pr-meta
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
 permissions:
   contents: read
   pull-requests: write
@@ -15,6 +15,8 @@ concurrency:
 jobs:
   pr-meta:
     name: pr-meta
+    # Skipped on a draft like checks, and for the same reason it is safe: a draft cannot merge, and ready reruns it.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

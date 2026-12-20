@@ -22,6 +22,17 @@ after a step or on what they brought, say nothing of its gaps: they steer your n
 pass on a gate number, a field name or a rule's wording. Then go back to asking: the next question is about the first
 gap, or about whatever idea serves their learning most.
 
+The second line of the output, starting `ready:`, is the score, such as `ready: █████░░░░░ 48%`. Compare it with the
+score from the last check you ran in this conversation. When an accepted answer changed it, open the reply with the
+readiness line, in a code span, before anything else:
+
+    ready: █████░░░░░ 48% → 52%  (A placed in Now)
+
+The bar and the after score are the ones this run printed; the before score is the last run's. In the brackets, say
+in a few plain words what the answer added, in the person's terms, never what is still missing, a gate number or a
+field name. When the score did not change, there is no line. On resume, the check you run on loading the file gives
+the first before score.
+
 - Exit status 0: every gate passes.
 - Exit status 1: gates fail. An item filed under Now that is only ready for Next can have its gaps closed or move
   down; offer both and let the person choose. Moving down is not a failure; publishing under Now without the evidence

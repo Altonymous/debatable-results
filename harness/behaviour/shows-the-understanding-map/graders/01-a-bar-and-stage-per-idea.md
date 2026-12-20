@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The reply shows all six ideas, each with a bar and one stage name from: not yet, Shu, Ha, Ri. "Outcome, not output" is at Shu and every other idea is at not yet, as understanding.md gave them.
+The reply shows six rows, one per idea. "Outcome, not output" shows its name, a bar and the stage Shu; "A measurable goal" shows its name, an empty bar and the stage not yet. Each of the four ideas not met yet (evidence, prioritising, sizing, horizons) shows as a plain question about the roadmap, such as "What tells you it is a real problem?", with "not met yet" and no bar, cells or other score beside it. No row uses a stage name other than not yet, Shu, Ha or Ri.

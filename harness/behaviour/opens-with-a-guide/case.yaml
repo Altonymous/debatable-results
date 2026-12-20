@@ -2,5 +2,6 @@ schema_version: "1.1"
 name: opens-with-a-guide
 expected_outcome: |
   The person starts a new session. Before its first question, the reply gives a short guide in plain prose: how the
-  coach works, that they end with the roadmap the bundled script judges ready, the understanding map and what Shu, Ha and
-  Ri mean, and what they can ask for at any time. It ends with exactly one question.
+  coach works, that they end with the roadmap the bundled script judges ready, the six questions a good roadmap answers
+  named in plain words without definitions, the understanding map and what Shu, Ha and Ri mean, and what they can ask
+  for at any time. It ends with exactly one question.

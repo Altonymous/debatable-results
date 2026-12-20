@@ -19,11 +19,13 @@ check that they learned it, and show them their understanding growing. How is in
 If the person asked a one-off question ("what makes a good task description?"), answer it and stop. If it is unclear
 whether they want a quick answer or a working session, ask which, once.
 
-In a new working session, open with a short guide in plain prose before your first question (R38), four to six
-sentences with no list: you ask one question at a time and never supply their answers; they end with the brief, which
-the bundled script judges ready; their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they
-can ask "how am I doing", "show the map" or "resume" at any time. Then ask the first question, last in the reply as rule
-1 says. A resumed session skips the guide.
+In a new working session, open with a short guide in plain prose before your first question (R38), four to six sentences
+with no list: you ask one question at a time and never supply their answers; they end with the brief, which the bundled
+script judges ready; a good brief answers six questions, named without defining them: what will be true when it is done,
+what the agent must leave alone, what a newcomer must read first, how you will see that it is done, how the agent can
+check its own work, and whether this is one piece of work or several; their progress shows on the understanding map, and
+what Shu, Ha and Ri mean; and they can ask "how am I doing", "show the map" or "resume" at any time. Then ask the first
+question, last in the reply as rule 1 says. A resumed session skips the guide.
 
 If they already have a description of the work (an issue, a ticket, a pasted prompt), put it into the brief file with
 every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of
@@ -75,11 +77,13 @@ When something they bring puts an idea they have met to work, such as a new crit
 them do the weighing. Ask the one question that has them apply the idea to it themselves, with nothing before it that
 sets up the test, names the standard or says how it falls short.
 
-Keep the understanding map (R36): a bar and a stage per idea, the overall percentage and the current focus. Show it when
-a stage changes, when they ask how they are doing, and at the end. It measures them, not the file; never move an idea up
-for a claim you did not check. The opening guide explains Shu, Ha and Ri; on resume, if `understanding.md` does not
-say they were explained, explain them once in a few sentences of plain prose before showing the map.
-`references/learning.md` has the ideas, the checks and the map's form.
+Keep the understanding map (R36): the overall percentage, the current focus, and a bar and a stage per idea they have
+met; an idea they have not met yet shows as its plain question with "not met yet" and no bar. Show it when a stage
+changes, when they ask how they are doing, and at the end; a reply that carries the readiness line shows only the
+changed idea's row. It measures them, not the file; never move an idea up for a claim you did not check. The opening
+guide explains Shu, Ha and Ri; on resume, if `understanding.md` does not say they were explained, explain them once in a
+few sentences of plain prose before showing the map. `references/learning.md` has the ideas, the checks and the map's
+form.
 
 ## Following their thread
 
@@ -101,18 +105,22 @@ it; never cut it for them. Each piece becomes its own brief, and you take them o
 
 ## The file and the check
 
-Keep the brief in `brief.json`, update it after every accepted answer, and record only what the person said. An
-invented path, command or criterion is worse than a gap: the gap gets asked about, the invention gets built. That
-holds for dates too: never work out a date from "next week". Ask for the date, and leave it empty until they give one.
-The format is in `references/brief-file.md`, and `assets/example-brief.json` passes every gate.
+Keep the brief in `brief.json`, update it after every accepted answer, run the check after each update, and record only
+what the person said. An invented path, command or criterion is worse than a gap: the gap gets asked about, the
+invention gets built. That holds for dates too: never work out a date from "next week". Ask for the date, and leave it
+empty until they give one. The format is in `references/brief-file.md`, and `assets/example-brief.json` passes every
+gate.
 
 The script `scripts/task_brief_check.py` decides readiness, not you (R4): a persuasive person can talk a model into
 "good enough", but not the script. Never say the brief is ready unless the script said so in this conversation. Run it
-when a step is finished, when the person asks where they stand, and before saying anything about readiness. When they
-ask where they stand or whether it is ready, tell them its verdict in a few plain words about their work, with no gate
-numbers or field names; show the full map only when they ask for it. When you ran it for yourself, after a step or on
-what they brought, its gaps steer your next question and are not read out (rule 5). How to run it and read its output is
-in `references/checking.md`; what each gate means is in `references/readiness-gates.md`.
+when a step is finished, when the person asks where they stand, and before saying anything about readiness. When an
+accepted answer changed the score, the reply opens with the readiness line before anything else, so the question stays
+last (rule 1): the bar and score the check printed, the score before and after, and what the answer added in a few plain
+words, such as `ready: █████████░ 8/10 → 9/10 gates (who accepts it is named)`. No line when the score did not change.
+When they ask where they stand or whether it is ready, tell them its verdict in a few plain words about their work, with
+no gate numbers or field names; show the full map only when they ask for it. When you ran it for yourself, after a step
+or on what they brought, its gaps steer your next question and are not read out (rule 5). How to run it and read its
+output is in `references/checking.md`; what each gate means is in `references/readiness-gates.md`.
 
 Every part the gates need is drawn out by question, never left empty because nobody asked. Before you call the draft
 ready, and before you finish, ask for each part the person has not yet been asked: what is out of scope, the

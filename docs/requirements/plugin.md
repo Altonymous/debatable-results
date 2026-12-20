@@ -69,11 +69,19 @@ check for that stage, never for an answer the coach led them to or a claim that 
 - **Ha** (adapt): spots where the rule bends in their case, or defends their answer under pushback.
 - **Ri** (own it): uses the idea unprompted later, or catches a mistake the coach did not point out.
 
-The map shows a bar and the stage for each idea, an overall percentage (stages earned out of the maximum), and the idea
-in current focus. The coach shows it when a stage changes, when asked, and at the end of the session. The stages are
-explained in the opening guide (R38); a resumed session whose `understanding.md` does not record that they were
-explained still explains them once before showing the map. A failed check on an idea already earned drops it one
-stage (Ha to Shu, say) and sends it back to questions on that point; passing the right check earns the stage back.
+The map shows the overall percentage (stages earned out of the maximum) and the idea in current focus. An idea the
+person has met shows its name, a bar and its stage. An idea they have not met yet shows as its plain question (R38)
+with "not met yet" and no bar: no score is shown for an idea they have not met. The coach shows the map when a stage
+changes, when asked, and at the end of the session; when a stage changes in a reply that carries the readiness line
+below, that reply shows only the changed idea's row. The stages are explained in the opening guide (R38); a resumed
+session whose `understanding.md` does not record that they were explained still explains them once before showing the
+map. A failed check on an idea already earned drops it one stage (Ha to Shu, say) and sends it back to questions on
+that point; passing the right check earns the stage back.
+
+The document's progress shows too. After each accepted answer that changes readiness, the reply opens, before its
+question, with one line from the script: the readiness bar, the score before and after, and what moved in plain words,
+with no gate codes, such as `ready: █████░░░░░ 48% → 52%  (A placed in Now)`. A reply in which readiness did not
+change has no line.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 
@@ -82,7 +90,10 @@ stage (Ha to Shu, say) and sends it back to questions on that point; passing the
 When a person starts a new session, the coach opens with a short guide in plain prose before its first question: how
 it works (one question at a time, it never supplies the person's answers), what they end with (the document, judged
 ready by the bundled script), how their progress is shown (the understanding map, with what Shu, Ha and Ri mean), and
-what they can ask for at any time ("how am I doing", "show the map", "resume"). Four to six sentences with no list,
-then the first question. A resumed session skips it; the person can ask for it again ("how does this work?").
+what they can ask for at any time ("how am I doing", "show the map", "resume"). It names the coach's six areas as the
+plain questions a good document must answer, without defining them; for the roadmap: what change you are after, how
+you will know it happened, what tells you it is a real problem, what to do first, how big each piece is, and how sure
+you are about when. Four to six sentences with no list, then the first question. A resumed session skips it; the
+person can ask for it again ("how does this work?").
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

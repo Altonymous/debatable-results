@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Sends one score summary to the owner's Grafana Cloud OTLP gateway with the plugin's own sender, and says whether it
+arrived (#128).
+
+The summary is a real one: the roadmap coach's script makes a fresh save file and scores it, or --save names a save
+file whose latest summary is sent (the way a person pushes their own, R45). The body, URL and headers come from
+plugin/scripts/send_scores.py, so what is sent is what the hook sends. Where the destination comes from is in
+scripts/grafana_common.py. No token is ever printed: header values are shown masked, and anything a server sends back
+has them removed.
+
+After a send it prints the Loki query that finds the record. With GRAFANA_LOKI_URL (the stack's Loki URL, such as
+https://logs-prod-<n>.grafana.net) and GRAFANA_LOKI_USER (its Loki user id) set, it also runs that query itself, with
+GRAFANA_LOKI_TOKEN or a hidden prompt for a token with logs:read.
+
+--look sends nothing and only looks in Loki, over the last day: for the latest summary in --save's file (one a coach
+session sent through the hook), or for any score summary at all. It needs only the GRAFANA_LOKI_ settings.
+
+Without --apply or --look it sends nothing, asks for nothing, and prints what it would send and where.
+
+Usage: scripts/grafana-smoke [--apply | --look] [--save FILE]
+Exit status: 0 sent and accepted (and found, when looked for), 1 refused, unreachable or not found, 2 could not start
+(for --look, also when the GRAFANA_LOKI_ settings are not set).
+"""
+
+import argparse
+import datetime
+import getpass
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from grafana_common import ROOT, Destination, Masked, Refusal, basic_auth, load_sender
+
+COACH_SCRIPT = ROOT / "plugin" / "skills" / "roadmap" / "scripts" / "roadmap_check.py"
+SERVICE = "coach-scores"
+LOOKS = int(os.environ.get("GRAFANA_SMOKE_LOOKS", "12"))
+LOOK_EVERY_SECONDS = float(os.environ.get("GRAFANA_SMOKE_LOOK_EVERY", "5"))
+
+MEANING = {
+    415: "Unsupported Media Type: the gateway refuses the OTLP/HTTP JSON encoding. Record this on #128; the plan is protobuf or a collector.",
+    400: "Bad Request: the gateway read the request but not the body. Its answer is above; record it on #128.",
+    401: "Unauthorized: the instance id or the token is wrong.",
+    403: "Forbidden: the token is valid but lacks the logs:write scope, or belongs to another stack.",
+    404: "Not Found: the endpoint is wrong. It is the base URL ending in /otlp; the sender adds /v1/logs.",
+    413: "Payload Too Large: unexpected for one summary; record it on #128.",
+    429: "Too Many Requests: wait a minute and run again.",
+}
+
+
+def coach(*arguments):
+    done = subprocess.run(
+        [sys.executable, str(COACH_SCRIPT), *map(str, arguments)], capture_output=True, text=True, check=False, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    )
+    if done.returncode != 0:
+        raise Refusal(f"the coach script failed: {done.stderr.strip()}")
+    return done.stdout
+
+
+def fresh_summary():
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "smoke.save.json"
+        path.write_text(coach("template"), encoding="utf-8")
+        coach("score", path, "--date", datetime.date.today().isoformat())
+        return json.loads(path.read_text(encoding="utf-8"))["progress"]["summaries"][-1]
+
+
+def saved_summary(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))["progress"]["summaries"][-1]
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+        raise Refusal(f"{path} has no score summary to send ({error})") from error
+
+
+def loki_query(summary):
+    return f'{{service_name="{SERVICE}"}} | json | id="{summary["id"]}"'
+
+
+def send(sender, url, headers, body, destination):
+    """(accepted, status line)."""
+    try:
+        status = sender.post(url, headers, body)
+    except urllib.error.HTTPError as error:
+        answer = destination.redact(error.read(500).decode("utf-8", "replace").strip())
+        meaning = MEANING.get(error.code) or ("the gateway failed; try again later." if error.code >= 500 else "unexpected; record it on #128.")
+        return False, f"HTTP {error.code}" + (f"\nanswer: {answer}" if answer else "") + f"\n{meaning}"
+    except (urllib.error.URLError, OSError) as error:
+        return False, f"no answer from {urllib.parse.urlparse(url).hostname}: {destination.redact(str(getattr(error, 'reason', error)))}"
+    return 200 <= status < 300, f"HTTP {status}: accepted. The gateway takes the OTLP/HTTP JSON encoding."
+
+
+def find_in_loki(loki_url, user, token, query, since_ns):
+    parameters = urllib.parse.urlencode({"query": query, "start": str(since_ns), "limit": "5", "direction": "backward"})
+    request = urllib.request.Request(f"{loki_url.rstrip('/')}/loki/api/v1/query_range?{parameters}", headers={"Authorization": basic_auth(user, token)})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        result = json.loads(response.read()).get("data", {}).get("result") or []
+    return sum(len(stream.get("values") or []) for stream in result)
+
+
+def look(environ, query, since_ns, destination, apply):
+    """Exit status of the Loki check, or None when it is not set up."""
+    loki_url, user = environ.get("GRAFANA_LOKI_URL", "").strip(), environ.get("GRAFANA_LOKI_USER", "").strip()
+    if not loki_url:
+        print("To look for it, open Grafana > Explore, pick the stack's Loki data source, set the time to the last hour, and run the query above.")
+        print("Or set GRAFANA_LOKI_URL and GRAFANA_LOKI_USER and run again to have this script look.")
+        return None
+    if not user:
+        print("grafana-smoke: GRAFANA_LOKI_URL is set but GRAFANA_LOKI_USER is not; set it to the Loki user id", file=sys.stderr)
+        return 1
+    if not apply:
+        print(f"would look in {loki_url} with that query, as Loki user {user}")
+        return None
+    token = environ.get("GRAFANA_LOKI_TOKEN") or getpass.getpass("Grafana access policy token with logs:read (hidden): ")
+    destination.secrets += [token, basic_auth(user, token)]
+    for attempt in range(LOOKS):
+        try:
+            found = find_in_loki(loki_url, user, token.strip(), query, since_ns)
+        except urllib.error.HTTPError as error:
+            print(f"Loki answered HTTP {error.code}; check GRAFANA_LOKI_USER and that the token has logs:read", file=sys.stderr)
+            return 1
+        except (urllib.error.URLError, OSError, ValueError) as error:
+            print(f"Loki could not be read: {destination.redact(str(getattr(error, 'reason', error)))}", file=sys.stderr)
+            return 1
+        if found:
+            print(f"found in Loki: {found} record(s). Record the status and the query on #128.")
+            return 0
+        if attempt + 1 < LOOKS:
+            time.sleep(LOOK_EVERY_SECONDS)
+    print(f"not found in Loki after {LOOKS} looks; run the query in Explore before recording a failure.", file=sys.stderr)
+    return 1
+
+
+def main(argv, environ):
+    parser = argparse.ArgumentParser(prog="scripts/grafana-smoke", description="Send one score summary to Grafana Cloud and check it arrived.")
+    parser.add_argument("--apply", action="store_true", help="send it; without this nothing is sent")
+    parser.add_argument("--look", action="store_true", help="send nothing; look in Loki for --save's latest summary, or for any summary")
+    parser.add_argument("--save", metavar="FILE", help="send the latest summary in this save file instead of a fresh one")
+    args = parser.parse_args(argv)
+    if args.look and args.apply:
+        parser.error("--look sends nothing, so it does not take --apply")
+    if args.look:
+        try:
+            query = loki_query(saved_summary(args.save)) if args.save else f'{{service_name="{SERVICE}"}}'
+        except Refusal as error:
+            print(f"grafana-smoke: {error}", file=sys.stderr)
+            return 2
+        print(f"Loki query:\n  {query}")
+        found = look(environ, query, time.time_ns() - 86_400_000_000_000, Masked(), apply=True)
+        return 2 if found is None else found
+    sender = load_sender()
+    try:
+        destination = Destination(environ)
+        url = sender.logs_url(destination.endpoint)
+        summary = saved_summary(args.save) if args.save else fresh_summary()
+        shown = destination.shown_headers(sender, getpass.getpass if args.apply else None)
+    except (Refusal, ValueError) as error:
+        print(f"grafana-smoke: {error}", file=sys.stderr)
+        return 2
+    sent_at = time.time_ns()
+    body = sender.otlp_body(summary, sent_at)
+    print(f"{'POST' if args.apply else 'would POST'} {url}")
+    for name, value in {**shown, "Content-Type": "application/json"}.items():
+        print(f"  {name}: {value}")
+    print(json.dumps(body, indent=2))
+    query = loki_query(summary)
+    if not args.apply:
+        print(f"\nLoki query that would find it:\n  {query}")
+        look(environ, query, sent_at, destination, apply=False)
+        print("\nNothing sent. Run again with --apply to send it.")
+        return 0
+    accepted, line = send(sender, url, sender.headers_from(destination.setting), body, destination)
+    print(f"\n{line}")
+    if not accepted:
+        return 1
+    print(f"\nLoki query that finds it (summary id {summary['id']}, learner id {summary['learner_id']}):\n  {query}")
+    return look(environ, query, sent_at - 3_600_000_000_000, destination, apply=True) or 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:], os.environ))

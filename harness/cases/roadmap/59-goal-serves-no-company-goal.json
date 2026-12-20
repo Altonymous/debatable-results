@@ -4,7 +4,9 @@
     [
       "set",
       "goals.1.serves",
-      "efficiency"
+      [
+        "efficiency"
+      ]
     ]
   ],
   "expect": {

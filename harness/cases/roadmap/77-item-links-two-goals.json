@@ -1,0 +1,27 @@
+{
+  "about": "An item may link several goals, each with its own way of moving it, and the page shows every link.",
+  "change": [
+    [
+      "set",
+      "items.0.goals",
+      [
+        {
+          "goal": "activation",
+          "moves_goal": "A user who cannot sign in cannot activate; halving first-sign-in failures lifts activation by about three points."
+        },
+        {
+          "goal": "support",
+          "moves_goal": "Users who sign in on the first try open fewer first-week tickets."
+        }
+      ]
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "render": [
+      "- **Serves:** More new accounts reach their first successful sign-in and first project within a week.",
+      "- **Serves:** Fewer new accounts need help from support to get started.",
+      "- **Moves the goal by:** Users who sign in on the first try open fewer first-week tickets."
+    ]
+  }
+}

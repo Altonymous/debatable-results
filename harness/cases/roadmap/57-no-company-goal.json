@@ -9,12 +9,12 @@
     [
       "set",
       "goals.0.serves",
-      ""
+      []
     ],
     [
       "set",
       "goals.1.serves",
-      ""
+      []
     ]
   ],
   "expect": {

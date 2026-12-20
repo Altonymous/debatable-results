@@ -221,6 +221,11 @@ write `roadmap.md` beside the save file. The page is the script's rendered outpu
 `references/checking.md` says how. Never say the page was saved unless it was written or published in this
 conversation. Keep the save file with the page.
 
+An HTML page, such as an artifact or an `.html` file, is built instead by filling `assets/roadmap-template.html` from
+the save file and the script's figures, as the instructions at its top say; `references/roadmap-file.md` ("The page")
+says which readiness part each chip shows. Put on it only what the save file holds or the script printed: invent
+nothing, and show "—" for what is not known yet. No gate name or number appears on the page.
+
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.
 Close with their understanding map, a short note of what was cut, which open questions wait on whom, and one line on

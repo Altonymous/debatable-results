@@ -31,7 +31,7 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
    they raise at another point in the session is captured the same way (`SKILL.md`, "Where an item goes").
 3. **Each candidate, most important first.** Who is stuck today and what it costs them, which recorded goal it moves
    and how that would show up in the goal's number, what they have seen that says the problem is real, how sure they
-   are, and how they expect to solve it. Fills `problem`, `goal`, `moves_goal`, `evidence` or `early_signal`,
+   are, and how they expect to solve it. Fills `problem`, `goals` (each link's `goal` and `moves_goal`), `evidence` or `early_signal`,
    `confidence` and `solution`.
 4. **How soon.** For every item, ask when they expect their team to work on it, in those plain terms, never by a
    lane's name, and map their answer to the lane. The lane is their choice: ask the question that tests it, and when

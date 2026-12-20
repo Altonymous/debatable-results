@@ -1,0 +1,134 @@
+# Installing in an organisation and seeing a score in Grafana
+
+The owner's steps for #138, with #128's check first. Every step that runs on this machine is a script that prints what
+it would do and changes nothing until it is run again with `--apply`. Steps in a web page (Grafana Cloud, claude.ai
+settings) are by hand, since no script here signs in to them.
+
+Where each route stands, from the platform docs:
+
+| Route | Coaches work | Scores sent by the plugin | Why |
+|---|---|---|---|
+| Claude Code (terminal, desktop, IDE) | Yes | Yes | Hooks load, and `userConfig` holds the destination ([platform support](https://claude.com/docs/plugins/platform-support)). |
+| claude.ai chat | Yes | No | Hooks are ignored in chat (same page). The person pushes the summary themselves (R45, step 5). |
+| Cowork | Yes | No | Hooks load, but Cowork does not prompt for `userConfig` values, so there is no destination (same page). |
+
+So the end-to-end test runs through Claude Code; the claude.ai install shows that the organisation's members get the
+coaches.
+
+## 1. Collect the Grafana Cloud values (by hand)
+
+In the Grafana Cloud portal, open the stack:
+
+1. **OpenTelemetry** tile, **Configure**: note the OTLP endpoint (it ends in `/otlp`) and the instance id, and
+   generate a token. It needs the `logs:write` scope ([send data with OTLP](https://grafana.com/docs/grafana-cloud/send-data/otlp/send-data-otlp/)).
+2. **Loki** tile, **Details**: note the URL and the user (the Loki instance id), and create a token with `logs:read`
+   under Cloud Access Policies ([query logs](https://grafana.com/docs/grafana-cloud/send-data/logs/authenticate-to-query-logs/)).
+   This one only lets the scripts look for the record; skip it to look in Explore instead.
+
+Put the values that are not secret in the shell. Leave the tokens out: each script asks for a token with a hidden
+prompt when it needs it, and never prints one.
+
+```bash
+export GRAFANA_OTLP_ENDPOINT=https://otlp-gateway-<zone>.grafana.net/otlp GRAFANA_INSTANCE_ID=<instance id>
+```
+
+```bash
+export GRAFANA_LOKI_URL=https://logs-prod-<n>.grafana.net GRAFANA_LOKI_USER=<loki user>
+```
+
+## 2. Does the gateway take JSON? (#128)
+
+`scripts/grafana-smoke` makes a fresh score summary with the roadmap coach's own script and sends it with the
+plugin's own sender, so the request is exactly what the hook sends. First the dry run, which shows the URL, the body
+and the headers with every value masked:
+
+```bash
+scripts/grafana-smoke
+```
+
+Then the send. It asks for the `logs:write` token, then, with the Loki settings, for the `logs:read` token, and looks
+for the record for up to a minute:
+
+```bash
+scripts/grafana-smoke --apply
+```
+
+| It prints | Meaning | Next |
+|---|---|---|
+| `HTTP 200: accepted`, then `found in Loki` | JSON works end to end | Record the status and the printed query on #128, then step 3 |
+| `HTTP 415` | The gateway refuses the JSON encoding | Record it on #128; the fallback plan is in this pull request |
+| `HTTP 401` or `403` | Wrong instance id or token, or the token lacks `logs:write` | Fix the value and run again |
+| `HTTP 404` | Wrong endpoint | Use the base URL ending in `/otlp` |
+| `not found in Loki` | Accepted, but the query did not find it | Run the printed query in Explore over the last hour before recording a failure |
+
+Grafana's own page says the gateway supports protobuf and that JSON should be used "ideally only for low-traffic
+testing" ([format considerations](https://grafana.com/docs/grafana-cloud/send-data/otlp/otlp-format-considerations/)),
+which suggests JSON is accepted; this run is what confirms it. One summary a session is low traffic.
+
+The record carries a random learner id, printed with it. It is a test record, so leave it out when counting first
+users' progress.
+
+## 3. Install the plugin in Claude Code with the destination set
+
+`scripts/plugin-setup` adds this repository as a marketplace, installs the plugin from it, and saves the destination
+through `claude plugin configure --values-stdin`, so the headers go to Claude Code's credential store and not into an
+argument, a file or the screen. Each step is skipped when already done. By default the source is this checkout's
+GitHub origin, which works while the repository is private as long as `git` can read it; `--source .`, run from the
+checkout's root, installs from this checkout instead.
+
+```bash
+scripts/plugin-setup
+```
+
+```bash
+scripts/plugin-setup --apply
+```
+
+## 4. Run a coach session and see its score arrive (#138)
+
+1. Start a new Claude Code session in any folder, so the plugin loads, and ask for a roadmap.
+2. Carry on until the coach scores the roadmap. The first time, it shows the summary and the destination's host and
+   asks whether to send it (R44): say yes. The plugin's hook sends it when the coach next writes the save file.
+3. Look for that session's summary, naming the save file the coach wrote:
+
+```bash
+scripts/grafana-smoke --look --save <folder>/<name>.save.json
+```
+
+Without `--save` it looks for any score summary in the last day. Without the Loki settings it prints the query to run
+in Explore. If the coach says the summary was not sent, it shows the reason (the same status meanings as in step 2).
+
+Record on #138: the route (Claude Code), the destination (Grafana Cloud OTLP gateway), what arrived, and anything
+that failed.
+
+## 5. Make the coaches available to the claude.ai organisation (by hand)
+
+An Owner or Primary Owner of a Team or Enterprise organisation, with Skills enabled
+([manage plugins](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)):
+
+1. **Organization settings > Plugins & skills > Marketplaces > Add > Sync from GitHub**, and enter this repository's
+   `owner/repo`. The Claude GitHub App must be installed on it. That page says the repository must be private or
+   internal, so check this route again once the repository is public, and use upload instead if it stops syncing.
+2. Or **Upload a plugin**, with a zip of the `plugin/` folder (under 200 MB), made from the committed tree:
+
+```bash
+git archive --format=zip -o plugin.zip HEAD:plugin
+```
+
+3. Set the plugin to **Available to install** or **Installed by default** for members.
+4. In claude.ai, start a chat and ask for a roadmap to see the coach load. Nothing is sent from chat; a member who
+   wants a score in their Grafana downloads the save file and pushes its latest summary from a checkout of this repository:
+
+```bash
+scripts/grafana-smoke --apply --save <downloaded>.save.json
+```
+
+## 6. The code-execution domain allowlist (by hand, not needed tonight)
+
+#138 notes that a Team or Enterprise owner can let claude.ai's code-execution sandbox reach Grafana:
+**Organization settings > Capabilities > Code execution and file creation**, choose **Package managers and specific
+domains**, and add the OTLP gateway's host, such as `otlp-gateway-<zone>.grafana.net`. Add the exact host: whether the
+list takes wildcards is not documented.
+
+That alone sends nothing: a skill in claude.ai cannot hold the token, so sending from claude.ai needs its own design
+(#138). Leave the allowlist unchanged until that design exists; R45's push in step 5 is the launch route.

@@ -15,7 +15,7 @@ is not known; the check reports the gap.
 | `source` | What the roadmap was converted from, such as a file name or "pasted in the chat", in plain text; empty when it was built with the coach |
 | `vision` | What the product is, for whom, and why, in the person's words |
 | `company_goals` | List of `{ "id", "statement", "source" }`: the company goals it serves, as given, and where they come from |
-| `goals` | List of roadmap goals, each `{ "id", "statement", "metric", "deadline", "serves" }`: `deadline` is `YYYY-MM-DD`; `serves` is the id of a company goal |
+| `goals` | List of roadmap goals, each `{ "id", "statement", "metric", "deadline", "serves" }`: `deadline` is `YYYY-MM-DD`; `serves` lists the ids of the company goals it serves |
 | `timeframe` | `start` and `end`, `YYYY-MM-DD`: the period the roadmap covers |
 | `owner` | The person who answers for it |
 | `audience` | Who reads it, in the person's words |
@@ -39,6 +39,10 @@ A file saved before several goals existed has one `goal` object instead of `goal
 list with the id `goal-1`, which every item serves; when you next save the file, write it as `goals`, and give the goal
 the company goal it serves once the person has named it.
 
+A file saved before several links existed has, on an item, one `goal` and one `moves_goal` instead of `goals`, and on
+a roadmap goal one id in `serves` instead of a list. The check reads each as a single link; when you next save the
+file, write the lists.
+
 ## An item
 
 | Field | Holds | Needed for |
@@ -47,8 +51,7 @@ the company goal it serves once the person has named it.
 | `title` | A few words | all |
 | `horizon` | `now`, `next` or `later`; empty (`""`) while it is an Idea, until the person directs it into a lane | lanes |
 | `problem` | Who has the problem and what it costs them | all |
-| `goal` | The id of the roadmap goal it serves; for Later, possibly a goal the roadmap does not have yet | all |
-| `moves_goal` | How solving it moves that goal | all |
+| `goals` | List of goal links, each `{ "goal", "moves_goal" }`: the id of a roadmap goal it serves (for Later, possibly a goal the roadmap does not have yet) and how solving it moves that goal. Every link needs both | all |
 | `solution` | The approach the team expects to take, or two to choose between | next, now |
 | `chunks` | List of the chunks of work behind the approach, at outcome level, in the person's words | now |
 | `size` | `label` (S, M, L) or `low` and `high` numbers with `unit`; `sized_by` | next (rough), now (`low`, `high`, `unit`, `sized_by: "engineering"`); never later |
@@ -76,6 +79,39 @@ What a Next item must learn to reach Now is not a field: it is an open question 
 The check adds the `high` estimate of every Now item and compares the total with `capacity.available` less the buffer.
 The units must be the same text: use the unit the person gives for capacity, and ask for sizes in it. The template
 leaves the unit and the buffer empty until the person gives them.
+
+## The page
+
+An HTML page of the roadmap is built by filling `assets/roadmap-template.html` from this file; its slots name the
+fields above. Every value on it comes from the save file or from the script's `check --json` output: nothing is
+invented, and a value not known yet shows as "—". The readiness figures are the script's rows, Direction, Now, Next and
+Later, and its Total, which is the average of the rows that have parts. Ideas are the items with no `horizon`.
+Each Next item's "to learn" box is the open question that blocks it.
+
+No gate name or number appears on the page. A card shows one part per gate of its horizon: the goal line, then one
+chip each, in this order. A chip is a gap when its gate is in the item's `failed` list, so "N of M ready" (the item's
+`passed` and `total`) always counts the parts the card shows.
+
+| Part on the card | Gate | Now | Next | Later |
+|---|---|---|---|---|
+| Goal line (a "Goal link" chip when it fails) | G11 | yes | yes | yes |
+| Problem | G10 | yes | yes | yes |
+| Approach | G13 | yes | yes | |
+| Chunks | G30 | yes | | |
+| Size | G16 | yes | | |
+| Size | G14 | | yes | |
+| Quarter | G15 | | yes | |
+| Success metric | G17 | yes | | |
+| Evidence | G18 | yes | | |
+| Early signal | G31 | | yes | |
+| To learn | G32 | | yes | |
+| Risks | G19 | yes | | |
+| Owner | G20 | yes | | |
+| Dates | G21 | yes | | |
+| No date | G12 | | | yes |
+| Order | G33 | yes | yes | |
+| Questions owned | G34 | yes | yes | yes |
+| Answers in time | G35 | yes | yes | |
 
 ## Progress
 

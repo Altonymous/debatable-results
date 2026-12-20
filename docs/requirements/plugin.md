@@ -33,6 +33,20 @@ The coach asks one question at a time, does not accept a vague answer, and never
 evidence or estimate. When the person does not know, the gap is recorded as an open question with an owner.
 
 - Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, proposed (#142), Now before Next: while a Now item fails any gate, the roadmap coach works on Now. When
+  the person raises a Next item, the coach notes it in their words in the save file, says in one short sentence that
+  it is noted, and returns to Now with one question. If the person says they want to work on Next anyway, they decide,
+  and the coach follows.
+- Amendment, proposed (#142), a plain answer to "is it ready?": the coach answers in one short plain sentence, such as
+  "not yet, three parts are open", then asks one plain question about the most important open part. It gives no list,
+  no field or gate names, and never "the script says". When the coach has drifted from the work, it says so as its own
+  choice, or not at all, and never puts it on the person.
+- Amendment, proposed (#144), chunks before size: before asking for a size, the roadmap coach checks that the person
+  can name the chunks of work behind the approach at outcome level, such as "installed in the org" or "scores reach
+  Grafana". If they cannot, it asks one question that gets them to name the chunks, records them in their words, and
+  never supplies them. Once the chunks are named, it asks for a range and goes no deeper: detail about how the work is
+  done or its steps is recorded once as a note for the PRD or the task brief, and the coach asks nothing about it. If
+  they cannot size yet, the item stays unsized with its open question, and the coach does not ask when they will know.
 
 ## R18
 

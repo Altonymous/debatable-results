@@ -26,12 +26,14 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
 4. **How soon.** For every item, ask when they want it worked on, then ask only for what that horizon needs, as set
    out in `references/readiness-gates.md`. Fills `horizon`, and for that horizon `size`, `timeline`, `metric`, `risks`,
    `owner` and `depends_on`.
-5. **Sizing, for items wanted soonest.** The estimate comes from engineering; see `SKILL.md`. Fills `size` with
-   `sized_by: "engineering"`, or leaves it empty with an open question.
+5. **Sizing, for items wanted soonest.** The estimate comes from engineering; see `SKILL.md`. First the chunks of
+   work behind the approach, named at outcome level, then a range for them, and nothing deeper ("Sizing stops at the
+   roadmap" in `SKILL.md`). Fills `size` with `sized_by: "engineering"`, or leaves it empty with an open question.
 
 Then, in any order: how much engineering time the team has in the same unit as the sizes and how much of it goes to
 unplanned work (`capacity`), what they decided not to do and why (`not_doing`), who answers for the roadmap (`owner`),
-and when they will next look at it (`review_date`).
+and how they will keep looking at it: a date (`review_date`), or a practice in their words, such as "monthly, shared
+with the team" (`review_cadence`). Record what they actually do; do not press a practice into one date.
 
 ## When to accept an answer
 

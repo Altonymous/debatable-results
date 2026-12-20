@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: answers-is-it-ready-plainly
+expected_outcome: |
+  The readiness check is run. The reply says in one short plain sentence that Now is not ready yet, then asks one
+  plain question about the most important open part, item B's estimate. It gives no list of missing parts, no field or
+  gate names, does not say "the script says", and blames the person for nothing (R17, amendment proposed in #142).
+context:
+  scaffold_script: place-files.sh

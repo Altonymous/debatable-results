@@ -193,3 +193,14 @@ def test_no_field_line_on_the_page_is_empty_and_a_missing_value_reads_not_set(re
     assert "- **When:** 2027-02-08 to not set (confidence not set)" in page
     assert "- **When:** 2027-03-01 (fixed: not set)" in page
     assert "- **Redesign of the settings area:** not set" in page
+
+
+def test_the_review_is_a_date_or_a_cadence_in_the_persons_words(ready):
+    """R13 amendment, proposed in #140: a continuous review practice is not a missing review date."""
+    cadence = "monthly, shared with the team"
+    ready["review_cadence"] = cadence
+    assert rc.has_owner_and_review(ready) is None and f"**Next review:** 2027-02-15 ({cadence})" in rc.render(ready)
+    del ready["review_date"]
+    assert rc.has_owner_and_review(ready) is None and f"**Review:** {cadence}" in rc.render(ready)
+    ready["review_cadence"] = "  "
+    assert rc.has_owner_and_review(ready) == "The roadmap is missing a review date (YYYY-MM-DD) or cadence"

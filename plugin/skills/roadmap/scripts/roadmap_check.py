@@ -120,7 +120,8 @@ def has_items(roadmap):
 
 
 def has_owner_and_review(roadmap):
-    gaps = missing([("an owner", text(roadmap.get("owner"))), ("a review date (YYYY-MM-DD)", day(roadmap.get("review_date")))])
+    reviewed = day(roadmap.get("review_date")) or text(roadmap.get("review_cadence"))
+    gaps = missing([("an owner", text(roadmap.get("owner"))), ("a review date (YYYY-MM-DD) or cadence", reviewed)])
     return "The roadmap is missing " + gaps if gaps else None
 
 
@@ -347,7 +348,7 @@ def now_has_an_honest_timeline(item, _roadmap):
 # "shape" gates describe how a horizon writes its timeline; they are skipped when asking what an item would be ready for.
 ROADMAP_GATES = [
     ("G01", "R11", "The goal names a metric with a baseline, a different target, a deadline and how it is measured", goal_is_measurable),
-    ("G02", "R13", "The roadmap has an owner and a review date", has_owner_and_review),
+    ("G02", "R13", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
     ("G03", "R14", "Something is listed as not being done, with the reason", says_what_is_cut),
     ("G04", "R12", "Now items fit the capacity left after the buffer for unplanned work", fits_capacity),
     ("G05", "R15", "Dependencies exist, do not loop, and never point to a later horizon", dependencies_hold),
@@ -530,6 +531,14 @@ def shown(value):
     return text(value) or "not set"
 
 
+def review_line(roadmap):
+    cadence = text(roadmap.get("review_cadence"))
+    if cadence and not day(roadmap.get("review_date")):
+        return f"**Review:** {cadence}"
+    line = f"**Next review:** {shown(roadmap.get('review_date'))}"
+    return f"{line} ({cadence})" if cadence else line
+
+
 def when(item):
     timeline = obj(item.get("timeline"))
     kind = text(timeline.get("type")).lower()
@@ -570,7 +579,7 @@ def render(roadmap):
         out += ["> **Draft, not ready to publish.** The gaps are listed at the end.", ""]
     out += [
         f"**Owner:** {shown(roadmap.get('owner'))}  ",
-        f"**Next review:** {shown(roadmap.get('review_date'))}",
+        review_line(roadmap),
         "",
         "## Goal",
         "",
@@ -624,6 +633,7 @@ TEMPLATE = {
     "title": "",
     "owner": "",
     "review_date": "",
+    "review_cadence": "",
     "goal": {"statement": "", "metric": {"name": "", "baseline": None, "target": None, "unit": "", "measured_by": ""}, "deadline": ""},
     "capacity": {"available": None, "unit": "", "buffer_pct": None},
     "items": [],

@@ -27,19 +27,20 @@ their own item. The person reasons about the case; the coach never says what the
 - Build the case from the person's own words. Where it needs a size of change, say it in words ("it moves by a hair",
   "it doubles") rather than a figure. If a figure is unavoidable, make it one that is plainly for argument and could
   not pass for their baseline, target, size or date, and never write it into the roadmap file (R17).
-- A what-if never introduces a metric, target, piece of evidence or estimate as theirs. If they adopt a figure from a
-  what-if as their own, ask where they would read it.
-- Use one when a fact is missing and the idea can still be learned. Waiting for someone else's number is no reason to
-  stop teaching.
+- A what-if never introduces a metric, target, piece of evidence or estimate as theirs, and never names the measure that
+  stayed flat. Leave the change open ("everything ships and nothing changes for your customers") so they name what
+  should have moved. If they adopt a figure from a what-if as their own, ask where they would read it.
+- Use one when a fact is missing and the idea can still be learned, once you have asked who will find the fact out
+  (`SKILL.md`, "What counts as an answer"). Waiting for someone else's number is no reason to stop teaching.
 - A what-if is a question, so it follows every asking rule: one, last, nothing after it.
 
 ## Short explanations
 
 Explain directly when the idea is genuinely new to the person and they cannot derive it from what they know, such as
-what a leading indicator is, or when `SKILL.md` rule 6 applies. Explain the idea in general terms in a few sentences,
-then ask a question that has them apply it to their own case. An explanation never chooses their goal, metric,
-numbers, evidence or estimates, and it never names a metric they could adopt. The question that follows does the
-teaching; the explanation only makes it answerable.
+what a leading indicator is, or when `SKILL.md` rule 6 applies. Explain the idea in general terms in a few sentences of
+plain prose, with no list of criteria or steps, then ask a question that has them apply it to their own case. An
+explanation never chooses their goal, metric, numbers, evidence or estimates, and it never names a metric they could
+adopt. The question that follows does the teaching; the explanation only makes it answerable.
 
 ## Checking that they learned
 

@@ -388,7 +388,7 @@ TEMPLATE = {
 # and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
 
 SAVE_VERSION = 1
-SUMMARY_SCHEMA = 1
+SUMMARY_SCHEMA = 2
 SENDING = ("not asked", "yes", "no")
 STAGES = ("not met yet", "not yet", "Shu", "Ha", "Ri")
 POINTS = {"not met yet": 0, "not yet": 0, "Shu": 1, "Ha": 2, "Ri": 3}
@@ -420,7 +420,12 @@ def score_entry(value, where):
         raise NotASaveFile(f"{where} is not an object")
     if not isinstance(value.get("date"), str) or not _is_day(value["date"]):
         raise NotASaveFile(f"{where} needs a date like 2027-01-31")
-    for field in ("readiness_pct", "map_pct"):
+    # A readiness of null is a score with no figure yet: a roadmap with nothing in a lane (owner, 2026-12-20).
+    if "readiness_pct" in value and value["readiness_pct"] is None:
+        fields = ("map_pct",)
+    else:
+        fields = ("readiness_pct", "map_pct")
+    for field in fields:
         if not isinstance(value.get(field), int) or isinstance(value.get(field), bool) or not 0 <= value[field] <= 100:
             raise NotASaveFile(f"{where} needs {field} as a whole number from 0 to 100")
     return value
@@ -522,7 +527,7 @@ def otlp_body(summary, time_unix_nano):
             return {"intValue": str(item)}
         return {"stringValue": str(item)}
 
-    flat = {key: item for key, item in summary.items() if key != "stages"} | {f"stages.{key}": item for key, item in summary["stages"].items()}
+    flat = {key: item for key, item in summary.items() if key != "stages" and item is not None} | {f"stages.{key}": item for key, item in summary["stages"].items()}
     return {
         "resourceLogs": [
             {
@@ -548,9 +553,13 @@ def otlp_body(summary, time_unix_nano):
 
 def score_line(progress, entry):
     base = progress["baseline"]
+
+    def readiness(score):
+        return "—" if score["readiness_pct"] is None else f"{score['readiness_pct']}%"
+
     return (
-        f"baseline: readiness {base['readiness_pct']}%, understanding {base['map_pct']}% ({base['date']})\n"
-        f"now:      readiness {entry['readiness_pct']}%, understanding {entry['map_pct']}% ({entry['date']}"
+        f"baseline: readiness {readiness(base)}, understanding {base['map_pct']}% ({base['date']})\n"
+        f"now:      readiness {readiness(entry)}, understanding {entry['map_pct']}% ({entry['date']}"
         f"{'' if entry['with_coach'] else ', built without the coach'})"
     )
 

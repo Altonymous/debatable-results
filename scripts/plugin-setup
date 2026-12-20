@@ -26,10 +26,14 @@ import sys
 from grafana_common import ROOT, Destination, Refusal, load_sender, plugin_id
 
 
+class ClaudeFailed(Exception):
+    pass
+
+
 def claude(*arguments, stdin=None):
     done = subprocess.run(["claude", *arguments], input=stdin, capture_output=True, text=True, check=False)
     if done.returncode != 0:
-        raise Refusal(f"claude {' '.join(arguments[:3])} failed: {done.stderr.strip() or done.stdout.strip()}")
+        raise ClaudeFailed(f"claude {' '.join(arguments[:3])} failed: {done.stderr.strip() or done.stdout.strip()}")
     return done.stdout
 
 
@@ -81,10 +85,9 @@ def main(argv, environ):
             if args.apply:
                 values = json.dumps({"otlp_endpoint": destination.endpoint, "otlp_headers": destination.setting})
                 claude("plugin", "configure", plugin, "--values-stdin", stdin=values)
-    except Refusal as error:
-        text = destination.redact(str(error)) if destination else str(error)
-        print(f"plugin-setup: {text}", file=sys.stderr)
-        return 1 if "failed" in text else 2
+    except (ClaudeFailed, Refusal) as error:
+        print(f"plugin-setup: {destination.redact(str(error)) if destination else error}", file=sys.stderr)
+        return 1 if isinstance(error, ClaudeFailed) else 2
     except ValueError as error:
         print(f"plugin-setup: {error}", file=sys.stderr)
         return 2

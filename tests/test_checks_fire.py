@@ -793,4 +793,6 @@ def test_a_version_raised_with_nothing_shipped_is_refused(plugin_repo):
 def test_ci_checks_the_version_on_every_pull_request_and_release_tag():
     workflows = ROOT / ".github" / "workflows"
     assert 'scripts/version-check --pull-request HEAD^1 "$title"' in (workflows / "pr-meta.yml").read_text(encoding="utf-8")
-    assert 'scripts/version-check "$GITHUB_REF_NAME"' in (workflows / "release.yml").read_text(encoding="utf-8")
+    release = (workflows / "release.yml").read_text(encoding="utf-8")
+    assert 'scripts/release-tag "$BEFORE" "$GITHUB_SHA"' in release
+    assert 'scripts/release-check "$TAG" origin/main' in release and 'scripts/version-check "$TAG"' in release

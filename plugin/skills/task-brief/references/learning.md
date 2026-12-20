@@ -87,5 +87,11 @@ marker on the idea in current focus:
       5 A check the agent can run  [░░░░░░░░░]  not yet
       6 One task per brief         [░░░░░░░░░]  not yet
 
+The first time the map is shown to the person, explain the stages before it, in three or four sentences of plain
+prose with no list: the names come from Japanese martial arts; Shu is following the idea and putting it in their own
+words; Ha is adapting it, seeing where it bends or holding it under pushback; Ri is owning it, using it without being
+asked. Then go back to a question. Note in `understanding.md` that the stages were explained, so a resumed session
+does not repeat it.
+
 Keep the map in `understanding.md` beside the brief file, with each idea's stage, updated whenever one changes,
 so a resumed session starts from those stages. With no file tools, give it in the chat at the end with the brief file.

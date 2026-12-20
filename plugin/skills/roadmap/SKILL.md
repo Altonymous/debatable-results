@@ -80,7 +80,9 @@ asked, is not that check.
 
 Keep the understanding map (R36): a bar and a stage per idea, the overall percentage and the current focus. Show it when
 a stage changes, when they ask how they are doing, and at the end. It measures them, not the file; never move an idea up
-for a claim you did not check. `references/learning.md` has the ideas, the checks and the map's form.
+for a claim you did not check. The first time you show it, explain Shu, Ha and Ri in a few sentences of plain prose,
+as rule 6 does, then go back to a question; skip this on resume if `understanding.md` says it was explained.
+`references/learning.md` has the ideas, the checks and the map's form.
 
 ## Following their thread
 

@@ -1,0 +1,13 @@
+{
+  "about": "Two roadmap goals with one id cannot be told apart by an item's link, so no verdict is given; import gives each goal section its own id for this reason (#177).",
+  "change": [
+    [
+      "set",
+      "goals.1.id",
+      "activation"
+    ]
+  ],
+  "expect": {
+    "exit": 2
+  }
+}

@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Roadmap title]</title>
+<!--
+INSTRUCTIONS FOR THE COACH (read before filling; delete nothing but the bracketed slots)
+
+What this is
+- The layout for the roadmap page. Every value comes from roadmap.save.json or the person's own words.
+  Never invent, infer or suggest a value to fill a slot.
+- Plain terms: every word on the page is the person's or plain English. Never print a check's name or number.
+- Field names in backticks are the save file's. If the save file names a field differently, use its name.
+- Every [bracketed text] is a slot: it says what belongs there and where it comes from. Replace the whole
+  bracket, brackets included. A slot with no value yet shows "—", never prose about what is missing.
+
+Repeating and adapting
+- Blocks between "REPEAT name" and "END name" comments are copied once per entry; delete the example block
+  if there are no entries, and show the section's "empty" line instead.
+- A card shows only the fields and chips for its horizon (see each column's comment). Fields beyond the
+  horizon's needs are left out, not shown as gaps.
+- Chips: one per readiness part the horizon needs, in the order each lane's comment lists; the goal line is the
+  one part that is not a chip. class "chip ok" when the script passes that part for the item, "chip gap" when it
+  fails it (it is in the item's `failed` list in `check --json`). references/roadmap-file.md ("The page") says
+  which part each chip is. Never work out a pass yourself.
+- Ready line: "N of M ready", where N and M are the item's `passed` and `total` in `check --json`. M is the goal
+  line plus the chips, so the card always shows the parts it counts. Never count the chips for it, and never use
+  a fixed M.
+- An item with no `horizon` is an Idea (see IDEAS): it is not on the board, and has no chips and no score.
+- Labels: roadmap goals are R1, R2… and company goals C1, C2…, numbered in the order the save file lists them.
+  They are the only labels the page adds; everything else is the person's words.
+- Label colour: roadmap goal N gets class "hue-N" (1 to 9) on its label and on every card label that points to
+  it. Beyond 9, leave the class off and the label stays neutral. Company goal N gets class "co-N" (1 to 9) on its label and on every Serves label that points to it; beyond 9, leave it off.
+
+What is missing
+- A missing part shows only as a hollow chip on its card. It appears in Open questions only if the person
+  was asked and could not answer yet; a part nobody asked is the coach's next question, not an open question.
+
+When to update (owner, #141 and the trial)
+- After every change recorded in the save file (an answer, an item moved or added, a question opened or closed),
+  on request, and at the end of the session. A page that lags the conversation misleads. Always keep the draft mark.
+
+Not on this page (owner, 2026-12-20)
+- The page is the roadmap, made to be shared. The person's understanding map and the learning links are
+  personal: the map stays in the conversation, and the opening guide (R38) gives the learning links.
+
+Grounded in
+- Now / Next / Later (Janna Bastow, ProdPad): horizons promise different things.
+- GO product roadmap (Roman Pichler): a goal and a metric per release.
+- Theme-based outcome roadmap, "Product Roadmaps Relaunched" (Lombardo, McCarthy, Ryan, Connors):
+  problems over features, not-doing list, disclaimer.
+- The four product risks (Marty Cagan): value, usability, feasibility, viability.
+-->
+<style>
+  /* Tokens: light is the default; dark follows the reader's setting unless data-theme pins one.
+     data-theme also works on any element, so one page can show both themes side by side. */
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --now: #006549;
+    --next: #0068A7;
+    --later: #8A799E;
+    --now-bg: #BDE8D7;
+    --next-bg: #CAE3F9;
+    --later-bg: #E8DEF6;
+    --goal-1: #912061;
+    --goal-2: #1B6700;
+    --goal-3: #0554A3;
+    --goal-4: #D87A09;
+    --goal-5: #1BAAAA;
+    --goal-6: #B376DE;
+    --goal-7: #F2CF3B;
+    --goal-8: #FFBEBD;
+    --goal-9: #96DCFE;
+    --goal-ink: #FFFFFF;
+    --goal-ink-pale: #0B2E2F;
+    --co-1: #B45309;
+    --co-2: #0369A1;
+    --co-3: #9D174D;
+    --co-1-bg: #FDEBD3;
+    --co-2-bg: #DCEFFB;
+    --co-3-bg: #FADDE8;
+    --direction-bg: #FFFFFF;
+    --direction-track: #E7F1EE;
+    --tag-bg: #1F6358;
+    --tag-ink: #FFFFFF;
+    --bg: #F3F8F6;
+    --surface: #FFFFFF;
+    --sunk: #E7F1EE;
+    --line: #BFD3CE;
+    --line-strong: #6E8C87;
+    --text: #0B2E2F;
+    --muted: #4A6762;
+    --accent: #2F7A6E;
+    --accent-ink: #1F6358;
+    --ok-bg: #E6EEEB;
+    --ok-ink: #0B2E2F;
+    --gap-border: #6E8C87;
+    --slot-bg: #E3F4EF;
+    --slot-ink: #1F6358;
+    --bar-track: #DCE9E5;
+    --bar-fill: #2F7A6E;
+    --focus: #4B57B0;
+    --caution: #8A5A00;
+    --danger: #B3261E;
+    --mast-bg: #0B2E2F;
+    --mast-ink: #E6F4F0;
+    --mast-muted: #9FC9BE;
+    --mast-strong: #C9F7EA;
+    --mast-accent: #4FC2AA;
+    --mast-line: #2A5A57;
+    --mast-track: #174240;
+    --mast-slot: #1A4A45;
+    --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Noto Sans Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --fs-xs: 12.5px; --fs-sm: 13.5px; --fs-base: 15px; --fs-md: 18px; --fs-lg: 21.5px; --fs-xl: 26px; --fs-2xl: 31px;
+    --lh-body: 1.5; --lh-tight: 1.2;
+    --fw-regular: 400; --fw-medium: 500; --fw-strong: 650;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+    --radius-sm: 4px; --radius-md: 8px; --radius-pill: 999px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #04221A;
+      --next-bg: #0E1F2C;
+      --later-bg: #1E1A24;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --gap-border: #93A5A0;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+    }
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #04221A;
+      --next-bg: #0E1F2C;
+      --later-bg: #1E1A24;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --gap-border: #93A5A0;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-5) var(--space-6); background: var(--bg); color: var(--text);
+         font: var(--fs-base)/var(--lh-body) var(--font-sans); font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { body { padding: var(--space-4); } }
+  h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); font-weight: var(--fw-strong); letter-spacing: -0.01em; margin: 0 0 var(--space-1); }
+  h2 { font-size: var(--fs-lg); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: var(--space-6) 0 var(--space-3);
+       padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: var(--space-2); }
+  /* The dot echoes the plugin icon's trail of dots. */
+  h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+  h3 { font-size: var(--fs-md); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: 0 0 var(--space-2); }
+  p { margin: 0 0 var(--space-3); }
+  code { font-family: var(--font-mono); font-size: 0.9em; background: var(--sunk); padding: 1px 5px; border-radius: var(--radius-sm); }
+  .muted { color: var(--muted); }
+
+  a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:visited { color: var(--accent); }
+  a:hover { color: var(--accent-ink); text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+  /* A template slot: upright and tinted so it reads as "to be filled", not as a link or as content. */
+  .slot { color: var(--slot-ink); background: var(--slot-bg); border-bottom: 1px dashed var(--accent);
+          border-radius: var(--radius-sm); padding: 0 3px; font-style: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  .draft { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.6; padding: 1px 10px;
+           border: 1px solid var(--line-strong); color: var(--muted); background: var(--sunk); border-radius: var(--radius-pill);
+           margin-left: var(--space-2); vertical-align: middle; letter-spacing: 0; }
+
+  /* Three boxes: goal and readiness get the room, capacity is a single figure. */
+  .header { display: grid; grid-template-columns: 1.5fr minmax(190px, 0.6fr) 1.4fr; gap: var(--space-3); margin-top: var(--space-4); }
+  @media (max-width: 1000px) {
+    .header { grid-template-columns: minmax(190px, 0.6fr) 1.4fr; }
+    .header > .box:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) { .header { grid-template-columns: 1fr; } }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+  .box .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); margin-bottom: var(--space-1); }
+  .box .big { font-size: var(--fs-md); font-weight: var(--fw-strong); line-height: 1.35; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Masthead: the page's one bold element. It keeps the icon's deep teal in both themes, so a roadmap is
+     recognisable at a glance. The goal sentence is the headline; the title is only its label. */
+  .masthead { background: var(--mast-bg); color: var(--mast-ink);
+              margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) var(--space-6);
+              padding: var(--space-4) var(--space-6); }
+  @media (max-width: 600px) { .masthead { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-5); padding: var(--space-4); } }
+  /* Title and overall readiness share the first line; the details and then the rest of the frame get lines of their
+     own below, so none of them squeezes the readiness block. */
+  .mast-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-6);
+              }
+  .masthead h1 { font-size: var(--fs-md); font-weight: var(--fw-strong); letter-spacing: 0; color: var(--mast-ink); margin: 0; }
+
+  .masthead .draft { color: var(--mast-strong); background: transparent; border-color: var(--mast-muted); }
+  /* Each detail is a dt/dd pair in its own div, so the row wraps pair by pair instead of squeezing the readiness figure. */
+  .mast-top dl.meta { grid-column: 1; grid-row: 2; }
+  /* On a wide screen both detail lines share one set of columns, so each part sits under the one above it.
+     Constraints, the part that grows, takes the last columns. */
+  @media (min-width: 1100px) {
+    .mast-top { grid-template-columns: max-content max-content max-content minmax(0, 1fr) auto; }
+    .mast-top h1 { grid-column: 1 / 5; grid-row: 1; }
+    .mast-top dl.meta { grid-column: 1 / 5; display: grid; grid-template-columns: subgrid; }
+    .mast-top dl.meta.frame > div:last-child { grid-column: 3 / -1; }
+    .mast-top .overall { grid-column: 5; grid-row: 1 / span 3; }
+  }
+  .mast-top dl.meta.frame { grid-row: 3; padding-top: var(--space-3); border-top: 1px solid var(--mast-line); }
+  dl.meta .held { margin-left: var(--space-2); color: var(--mast-muted); }
+  ul.constraints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 0; }
+  /* The divider sits after each item, not before, so a wrapped line starts flush with the first. */
+  ul.constraints li:not(:last-child) { margin-right: var(--space-3); padding-right: var(--space-3); border-right: 1px solid var(--mast-line); }
+  @media (max-width: 700px) { ul.constraints { flex-direction: column; } ul.constraints li:not(:last-child) { margin-right: 0; padding-right: 0; border-right: 0; } }
+  .masthead .chip.gap { color: var(--mast-muted); border-color: var(--mast-muted); }
+  .masthead .chip.gap::before { color: var(--mast-muted); }
+  dl.meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--fs-sm); line-height: 1.35; }
+  dl.meta dt { color: var(--mast-muted); font-size: var(--fs-xs); }
+  dl.meta dd { margin: 0; color: var(--mast-ink); }
+  .masthead .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--mast-muted); margin-bottom: var(--space-2); }
+  .direction-panel .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); margin-bottom: var(--space-2); }
+  .goal-statement { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.12; font-weight: var(--fw-strong); letter-spacing: -0.02em;
+                    color: var(--text); margin: 0 0 var(--space-5); text-wrap: balance; }
+  /* Today to target, joined by a dotted line. */
+  .metric { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-5); }
+  .metric .from, .metric .to { display: flex; flex-direction: column; }
+  .metric .fig { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+  .metric .from .fig { color: var(--muted); }
+  .metric .to .fig { color: var(--accent-ink); }
+  .metric .cap { font-size: var(--fs-xs); color: var(--muted); margin-top: var(--space-1); }
+  /* The trail is a plain dotted line in one colour: same size, same tone, no build-up toward the target. */
+  .trail circle { fill: var(--accent); }
+  .metric .trail { flex: 1 1 120px; max-width: 280px; height: 24px; margin-top: 2px; }
+  dl.goal { display: grid; grid-template-columns: max-content 1fr; gap: 6px var(--space-4); margin: 0; font-size: var(--fs-sm); }
+  dl.goal dt { color: var(--muted); }
+  dl.goal dd { margin: 0; }
+  /* A goal can serve several company goals: each sits on its own line. */
+  dl.goal .srv { display: flex; gap: var(--space-2); align-items: baseline; }
+  dl.goal .srv + .srv { margin-top: var(--space-1); }
+  .masthead .slot { color: var(--mast-strong); background: var(--mast-slot); border-bottom-color: var(--mast-accent); }
+
+  /* The direction panel reads top-down: vision, company goals, roadmap goals. Each step opens with its own heading,
+     one size below the panel's name, and generous space sets the steps apart; no connectors or dividers. */
+  .direction-bar + .dir-step { padding-top: var(--space-5); }
+  .dir-step + .dir-step { margin-top: var(--space-7); }
+  .step-head { font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; color: var(--text); margin: 0 0 var(--space-3); padding: 0; border: 0; }
+  .step-head::before { content: none; }
+  .vision { font-size: var(--fs-xl); line-height: 1.3; color: var(--text); margin: 0; text-wrap: pretty; }
+  /* Company goals are inherited, not this roadmap's own: a single strip with its label inline, so it never lines up
+     with the roadmap goals' columns and suggests a pairing that is not there. */
+  /* Narrower columns than the roadmap goals below, so the two lists never line up as if paired. */
+  ul.company-goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+                     gap: var(--space-3) var(--space-6); font-size: var(--fs-sm); }
+  /* Company goals are inherited references, so they sit quietly in one grey band: smaller text and a thin rule in
+     each label's colour. Roadmap goals below are this roadmap's own and stay on the open panel with a thick rule and
+     a large headline, so the two kinds never read as one list. */
+  .company { background: var(--sunk); border-radius: var(--radius-md); padding: var(--space-4); }
+  ul.company-goals li { margin: 0; display: flex; gap: var(--space-2); align-items: baseline;
+                        padding-left: var(--space-3); border-left: 2px solid var(--ca, var(--line-strong)); }
+  ul.company-goals li:has(> .co-1) { --ca: var(--co-1); --cb: var(--co-1-bg); }
+  ul.company-goals li:has(> .co-2) { --ca: var(--co-2); --cb: var(--co-2-bg); }
+  ul.company-goals li:has(> .co-3) { --ca: var(--co-3); --cb: var(--co-3-bg); }
+  ul.company-goals li:has(> .co-4) { --ca: var(--co-1); --cb: var(--co-2-bg); }
+  ul.company-goals li:has(> .co-5) { --ca: var(--co-2); --cb: var(--co-3-bg); }
+  ul.company-goals li:has(> .co-6) { --ca: var(--co-3); --cb: var(--co-1-bg); }
+  ul.company-goals li:has(> .co-7) { --ca: var(--co-1); --cb: var(--co-3-bg); }
+  ul.company-goals li:has(> .co-8) { --ca: var(--co-2); --cb: var(--co-1-bg); }
+  ul.company-goals li:has(> .co-9) { --ca: var(--co-3); --cb: var(--co-2-bg); }
+
+  ul.company-goals .src { display: block; color: var(--muted); font-size: var(--fs-xs); }
+
+  /* Goal labels tie a card to the goal it serves: the same R1 sits on the goal and on every card that serves it.
+     Roadmap goals are solid, company goals are outlined, so the two never read as one list. */
+  .tag { display: inline-block; flex: none; font-size: var(--fs-xs); font-weight: 700; line-height: 1.55; padding: 0 6px;
+         border-radius: var(--radius-sm); background: var(--tag-bg); color: var(--tag-ink); white-space: nowrap; }
+  .tag.co { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  /* Company goals get their own colours too, from a second set that never matches a roadmap goal's look: square,
+     pale fill, coloured edge, dark text. Look N works like the roadmap goals: 1-3 one colour, 4-9 an edge of one
+     colour on the pale fill of another. Beyond 9 the label keeps the plain outline. */
+  .co-1 { --ca: var(--co-1); --cb: var(--co-1-bg); } .co-2 { --ca: var(--co-2); --cb: var(--co-2-bg); } .co-3 { --ca: var(--co-3); --cb: var(--co-3-bg); }
+  .co-4 { --ca: var(--co-1); --cb: var(--co-2-bg); } .co-5 { --ca: var(--co-2); --cb: var(--co-3-bg); } .co-6 { --ca: var(--co-3); --cb: var(--co-1-bg); }
+  .co-7 { --ca: var(--co-1); --cb: var(--co-3-bg); } .co-8 { --ca: var(--co-2); --cb: var(--co-1-bg); } .co-9 { --ca: var(--co-3); --cb: var(--co-2-bg); }
+  .tag.co[class*="co-"] { padding: 3px 8px; line-height: 1.3; border-radius: var(--radius-sm); background: var(--cb); color: var(--text);
+                          box-shadow: inset 0 0 0 2px var(--ca); }
+  /* Each roadmap goal has its own solid colour, because cards refer to roadmap goals. Nine colours in three
+     lightness steps of three hues: the steps keep goals apart for colour-blind readers, the hues keep them apart
+     for everyone else. Goals 1-3 take white text, 4-9 dark text. The label's text always names the goal, so colour
+     is never the only cue. Beyond 9 a label stays the neutral teal. */
+  .hue-1 { --a: var(--goal-1); --i: var(--goal-ink); }
+  .hue-2 { --a: var(--goal-2); --i: var(--goal-ink); }
+  .hue-3 { --a: var(--goal-3); --i: var(--goal-ink); }
+  .hue-4 { --a: var(--goal-4); --i: var(--goal-ink-pale); }
+  .hue-5 { --a: var(--goal-5); --i: var(--goal-ink-pale); }
+  .hue-6 { --a: var(--goal-6); --i: var(--goal-ink-pale); }
+  .hue-7 { --a: var(--goal-7); --i: var(--goal-ink-pale); }
+  .hue-8 { --a: var(--goal-8); --i: var(--goal-ink-pale); }
+  .hue-9 { --a: var(--goal-9); --i: var(--goal-ink-pale); }
+  .tag[class*="hue-"] { padding: 2px 9px; line-height: 1.35; border-radius: var(--radius-pill); background: var(--a); color: var(--i);
+                        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--a) 65%, #000); }
+
+  /* One goal keeps the large headline; two or more share the width at a smaller size so none is crowded. */
+  /* Goals stack, one per row, so each reads across the full width: the headline with today and target on the first
+     line, the fields as columns on the second. Every row uses the same columns, so figures and fields line up down
+     the list. A rule in the goal's own colour runs down its left side; a hairline separates one goal from the next. */
+  .goals { display: grid; gap: 0; }
+  .goal-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 460px); column-gap: var(--space-7); row-gap: var(--space-3);
+               align-items: start; padding: var(--space-4) 0 var(--space-4) var(--space-4); border-left: 4px solid var(--rule, var(--line-strong)); }
+  /* A full-width rule between goals closes each one, so its Measure row reads as part of the goal above.
+     It is drawn on its own, clear of the colour rule, so the two never meet at a corner. */
+  .goal-item { position: relative; }
+  .goal-item + .goal-item { margin-top: var(--space-6); }
+  .goal-item + .goal-item::before { content: ""; position: absolute; left: -4px; right: 0; top: calc(-1 * var(--space-6) / 2);
+                                     height: 2px; background: var(--line-strong); }
+  /* Left: the goal and what it serves. Right: its number, then what is measured, by when and where it is tracked. */
+  .goal-item > .goal-head { grid-column: 1; grid-row: 1 / span 2; }
+  .goal-item > .metric { grid-column: 2; grid-row: 1; }
+  .goal-item > dl.goal { grid-column: 2; grid-row: 2; gap: var(--space-1) var(--space-4); margin-top: var(--space-3); }
+  @media (max-width: 900px) {
+    .goal-item { grid-template-columns: minmax(0, 1fr); }
+    .goal-item > .goal-head, .goal-item > .metric, .goal-item > dl.goal { grid-column: 1; grid-row: auto; }
+    .goal-item > dl.goal { margin-left: calc(var(--label-w) + var(--space-2)); }
+  }
+  .goal-item:has(> .goal-head .hue-1) { --rule: var(--goal-1); }
+  .goal-item:has(> .goal-head .hue-2) { --rule: var(--goal-2); }
+  .goal-item:has(> .goal-head .hue-3) { --rule: var(--goal-3); }
+  .goal-item:has(> .goal-head .hue-4) { --rule: var(--goal-4); }
+  .goal-item:has(> .goal-head .hue-5) { --rule: var(--goal-5); }
+  .goal-item:has(> .goal-head .hue-6) { --rule: var(--goal-6); }
+  .goal-item:has(> .goal-head .hue-7) { --rule: var(--goal-7); }
+  .goal-item:has(> .goal-head .hue-8) { --rule: var(--goal-8); }
+  .goal-item:has(> .goal-head .hue-9) { --rule: var(--goal-9); }
+
+  /* One fixed label width, so headline, Serves and the Measure row all start on the same line whatever the label says. */
+  .goal-item { --label-w: 44px; }
+  .goal-head { display: flex; gap: var(--space-2); align-items: flex-start; }
+  .goal-head > .tag { flex: 0 0 var(--label-w); padding-inline: 0; text-align: center; }
+  /* Serves sits under the headline, lined up with its text rather than the goal label. */
+  .goal-text { min-width: 0; }
+  .goal-serves { margin-top: var(--space-2); font-size: var(--fs-sm); }
+  .goal-serves { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-5); }
+  .goal-serves > .label { flex: 0 0 100%; color: var(--muted); font-size: var(--fs-xs); margin-bottom: -2px; }
+  .goal-serves .srv { display: flex; gap: var(--space-2); align-items: baseline; }
+  .goal-head .tag { margin-top: 0.45em; }
+  .goal-item .goal-statement { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.18; margin-bottom: 0; }
+  .goal-item .metric { margin-bottom: 0; }
+  /* Fixed widths for today and target keep every trail the same length down the list. */
+  .goal-item .metric .from { flex: 0 0 56px; } .goal-item .metric .to { flex: 0 0 150px; }
+  .goal-item .metric .fig { font-size: var(--fs-xl); }
+  .goals > .goal-item:only-child .goal-statement { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.12; margin-bottom: var(--space-5); }
+  .goals > .goal-item:only-child .metric { margin-bottom: var(--space-5); }
+  .goals > .goal-item:only-child .metric .fig { font-size: var(--fs-2xl); }
+  .goals > .goal-item:only-child .goal-head .tag { margin-top: 0.9em; }
+
+  .bar { height: 8px; background: var(--bar-track); border-radius: var(--radius-pill); margin-top: var(--space-2); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--bar-fill); border-radius: var(--radius-pill); }
+
+  /* Readiness. The overall figure sits top right of the masthead, so a reader sees at once whether the whole
+     roadmap is ready. the direction panel has its own figure in its header; each lane carries its own in its header. */
+  /* Overall readiness spans both lines of the top row as one block, set apart by a rule, so it balances the title
+     and details instead of sitting in the corner. */
+  .overall { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+             min-width: 220px; padding-left: var(--space-6); border-left: 1px solid var(--mast-line); }
+  .overall .label { margin: 0 0 var(--space-1); }
+  .overall .ov-fig { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; color: var(--mast-strong); white-space: nowrap; }
+  .overall .bar { width: 100%; height: 8px; margin-top: var(--space-3); }
+  @media (max-width: 700px) { .mast-top { grid-template-columns: 1fr; } .overall { grid-column: 1; grid-row: 4; min-width: 0; padding: var(--space-3) 0 0; border-left: 0; border-top: 1px solid var(--mast-line); } }
+  .masthead .overall .bar > span { background: var(--mast-accent); }
+  /* The direction panel sits on the page below the masthead as a lane-style panel: the plain card surface (it is the base the
+     tinted lanes rest on), a hairline, a top rule in the brand teal and its readiness in the header. */
+  .direction-panel { margin: 0 0 var(--space-5); background: var(--direction-bg); border: 1px solid var(--line); 
+               border-radius: var(--radius-md); position: relative; padding: calc(var(--space-3) + 5px) var(--space-5) var(--space-5); }
+  /* The top rule is its own solid strip, not a thick border, so it never blends into the hairline at a rounded corner. */
+  .direction-panel::before, .col::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+                                            border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--rule-top, var(--accent)); }
+  .direction-panel::before { top: -1px; left: -1px; right: -1px; }
+  @media (max-width: 600px) { .direction-panel { padding: var(--space-3) var(--space-3) var(--space-4); } }
+  .direction-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-1); }
+  .direction-head h2 { margin: 0; padding: 0; border: 0; display: block; font-size: var(--fs-xl); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; color: var(--accent-ink); }
+  .direction-head h2::before { content: none; }
+  .direction-fig { font-size: var(--fs-lg); font-weight: 700; line-height: 1.1; color: var(--text); white-space: nowrap; }
+  .direction-fig .done { color: var(--accent-ink); }
+  .bar.direction-bar { height: 6px; margin: var(--space-2) 0 0; background: var(--direction-track); }
+  .direction-bar > span { background: var(--accent); }
+  .done { font-weight: 700; margin-left: 6px; }
+  .masthead .done { color: var(--mast-accent); }
+  .masthead .bar { background: var(--mast-track); }
+
+  /* Not doing and open questions sit side by side: both are short lists that close the page. */
+  .lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--space-6); margin-top: var(--space-7); }
+  @media (max-width: 900px) { .lower { grid-template-columns: 1fr; gap: 0; } }
+
+  /* Lanes end after their last card, so a short lane leaves no empty block below it. */
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+  /* Each horizon is a lane in one flat colour of its own: the fill, the top rule, the name and the bar. Cards sit on
+     the plain surface with no tint and no stripe, so a lane is one colour, never layered shades of it. */
+  .col { background: var(--sunk); border-radius: var(--radius-md);
+         position: relative; padding: calc(var(--space-3) + 5px) var(--space-3) var(--space-3); min-width: 0; }
+  .col h3 { margin: var(--space-1) 0 var(--space-3); padding: 0 var(--space-1); }
+  .col h3 > span:first-child { font-size: var(--fs-xl); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+  .col > .card:last-child { margin-bottom: 0; }
+  /* Each lane carries its own readiness, so the figure sits beside the cards it counts. */
+  .lane-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: var(--space-1) 0 var(--space-2); padding: 0 var(--space-1); }
+  .lane-head h3 { margin: 0; padding: 0; }
+  .lane-fig { font-size: var(--fs-lg); font-weight: 700; line-height: 1.1; color: var(--text); white-space: nowrap; }
+  .lane-fig .done { margin-left: 6px; }
+  .col.now { background: var(--now-bg); --rule-top: var(--now); } .col.now h3 > span:first-child, .now .lane-fig .done { color: var(--now); }
+  .col.next { background: var(--next-bg); --rule-top: var(--next); } .col.next h3 > span:first-child, .next .lane-fig .done { color: var(--next); }
+  .col.later { background: var(--later-bg); --rule-top: var(--later); } .col.later h3 > span:first-child, .later .lane-fig .done { color: var(--later); }
+  .bar.lane-bar { height: 6px; margin: 0 var(--space-1) var(--space-3); }
+  .lane-bar { background: var(--surface); } .lane-bar > span { background: var(--accent); }
+  .now .lane-bar > span { background: var(--now); } .next .lane-bar > span { background: var(--next); } .later .lane-bar > span { background: var(--later); }
+  .card { background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+  .card .title { font-weight: var(--fw-strong); }
+  .card .id { color: var(--muted); font-weight: var(--fw-regular); margin-right: var(--space-1); }
+  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; font-size: var(--fs-base); }
+  .card dt { color: var(--muted); } .card dd { margin: 0; }
+
+  /* The goal a card serves, by the masthead's label. A missing or unrecorded goal is the gap chip in its place. */
+  .serves { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); font-size: var(--fs-base); }
+  .serves > .muted:first-child { font-size: var(--fs-sm); }
+  /* A card can serve several roadmap goals: each sits on its own line under the first, so the labels never run on. */
+  .serves:has(.srv) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .serves:has(.srv) > :not(:first-child) { grid-column: 2; }
+  .serves .srv { display: flex; gap: var(--space-2); align-items: baseline; }
+  .card ul.chunks { list-style: none; padding: 0; margin: var(--space-1) 0 0; }
+  .card ul.chunks li { margin: 2px 0; padding-left: 14px; position: relative; }
+  .card ul.chunks li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  /* What a Next item must learn is not known yet, so it takes the dashed edge of a missing part. */
+  .learn { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px dashed var(--gap-border); border-radius: var(--radius-md); font-size: var(--fs-base); }
+  .learn .label { font-size: var(--fs-sm); color: var(--muted); margin-bottom: 2px; }
+  .learn .who { display: block; color: var(--muted); margin-top: 2px; }
+
+  /* Chips. A ready part is plain text with a tick, so a full card stays quiet; only a missing part keeps an edge, dashed and
+     hollow, so gaps stand out. State is told by edge and glyph, never by colour alone (WCAG 1.4.1).
+     A missing part is hollow and quiet: "not yet", not an error. The alt text after "/" is what a screen reader says. */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-1) 6px; margin-top: var(--space-3); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); line-height: 1.5;
+          padding: 1px 9px 1px 7px; border-radius: var(--radius-pill); border: 1px solid; white-space: nowrap; }
+  .chip::before { font-size: 0.95em; line-height: 1; }
+  .chip.ok { color: var(--ok-ink); background: transparent; border-color: transparent; padding-left: 0; }
+  .chip.ok::before { content: "\2713"; content: "\2713" / "Ready: "; color: var(--ok-ink); font-weight: var(--fw-strong); }
+  .chip.gap { color: var(--muted); background: transparent; border-style: dashed; border-color: var(--gap-border); }
+  .chip.gap::before { content: "\25CB"; content: "\25CB" / "Not yet: "; color: var(--gap-border); }
+
+  .ready { font-size: var(--fs-base); color: var(--muted); margin-top: var(--space-2); }
+
+  /* Ideas are raised, not placed: no lane fill, no bar, no chips. A hollow dot says "not on the roadmap yet". */
+  .ideas { margin-top: var(--space-7); }
+  /* The sections below the lanes take the same plain heading as the steps in the direction panel: no dot, no rule. */
+  .ideas h2, .lower h2 { display: block; font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; color: var(--text);
+                         margin: 0 0 var(--space-3); padding: 0; border: 0; }
+  .ideas h2::before, .lower h2::before { content: none; }
+  .ideas .note { font-size: var(--fs-sm); color: var(--muted); margin: 0 0 var(--space-3); }
+  ul.ideas-list { list-style: none; padding: 0; margin: 0; columns: 3 260px; column-gap: var(--space-6); font-size: var(--fs-sm); }
+  ul.ideas-list li { break-inside: avoid; margin: 0 0 var(--space-2); padding-left: 18px; position: relative; }
+  ul.ideas-list li::before { content: ""; position: absolute; left: 2px; top: 0.45em; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--gap-border); }
+
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: var(--fw-medium); background: var(--sunk); border-bottom-color: var(--line-strong); }
+  tbody tr:last-child td, table tr:last-child td { border-bottom-color: var(--line); }
+
+
+  ul { padding-left: var(--space-5); margin: 0; } li { margin: var(--space-1) 0; }
+  footer { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER (masthead): the frame, the terms this roadmap works within: title, details, capacity, constraints and
+     overall readiness. The direction panel follows it on the page: vision, then company goals, then roadmap goals,
+     read top-down. No item, size, risk or item question belongs in either.
+     The masthead keeps its deep teal ground in light and dark: it is the one bold element on the page. -->
+<header class="masthead">
+  <div class="mast-top">
+    <h1><span class="slot">[Roadmap title: `title`]</span> <span class="draft">Draft: subject to change</span></h1>
+    <dl class="meta">
+      <div><dt>Owner</dt><dd class="slot">[`owner`: a named person or role]</dd></div>
+      <div><dt>Audience</dt><dd class="slot">[`audience`: who reads this roadmap, in the person's words]</dd></div>
+      <div><dt>Timeframe</dt><dd class="slot">[`timeframe.start` to `timeframe.end`: the period the roadmap covers, e.g. "January to June 2027"]</dd></div>
+      <div><dt>Review</dt><dd class="slot">[`review_date`, or `review_cadence` in the person's words, e.g. "monthly, shared with the team"]</dd></div>
+    </dl>
+    <!-- GAP MARKER: a frame part with no value keeps its label, and its value is replaced by
+         <dd><span class="chip gap">none recorded</span></dd>. Which parts are missing comes from the script. -->
+    <dl class="meta frame">
+      <div><dt>Capacity</dt><dd><span class="slot">[`capacity.available` `capacity.unit`]</span><span class="held slot">[`capacity.buffer_pct`% held for surprises]</span></dd></div>
+      <div><dt>Updated</dt><dd class="slot">[today's date]</dd></div>
+      <div><dt>Constraints</dt><dd><ul class="constraints">
+        <!-- REPEAT constraint -->
+        <li class="slot">[`constraints[]`: a fixed date, budget or other limit, in the person's words]</li>
+        <!-- END constraint -->
+      </ul></dd></div>
+    </dl>
+    <!-- READINESS (#148, #157): the script's Total, never worked out by the coach. It answers "is everything on
+         this roadmap ready?" at a glance. The Total is the average of the rows that have parts (Direction, and each
+         lane with an item in it), so it has no figure until an item is in a lane: until then show "—" and an empty
+         bar. The Direction panel has its figure below; Now, Next and Later carry theirs in their
+         lane headers. Any figure at 100% is followed by a green check (span.done, "✓"),
+         with no words after it. Bars take the same width as their figure. -->
+    <div class="overall" aria-label="Roadmap readiness">
+      <span class="label">Readiness</span><span class="ov-fig slot">[the script's Total %, or — until an item is in a lane][ ✓ when 100%]</span>
+      <div class="bar"><span style="width:0%"></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="direction-panel" aria-labelledby="panel-name">
+  <!-- DIRECTION PANEL: the why, read top-down: vision, then the company goals it serves, then this roadmap's goals.
+       Its name is the h2's text and nothing else. The figure is the script's Direction row, the first readiness row it
+       prints, never worked out by the coach; the bar takes the same width. At 100% the figure is followed by span.done "✓", with no
+       words. No note explains the panel here; the learning pages do. -->
+  <div class="direction-head"><h2 id="panel-name">Direction</h2><span class="direction-fig slot">[the script's Direction %][ ✓ when 100%]</span></div>
+  <div class="bar direction-bar"><span style="width:0%"></span></div>
+  <section class="dir-step" aria-label="Vision">
+    <!-- VISION: what the product is, for whom, and why, as the person said it. One statement, not three fields. -->
+    <h3 class="step-head">Vision</h3>
+    <p class="vision slot">[`vision`: what the product is, for whom, and why, in the person's words]</p>
+  </section>
+  <section class="company dir-step" aria-label="Company goals">
+    <!-- COMPANY GOALS: inherited from the company, recorded as given, each with where it came from. Label them
+         C1, C2… in the order the save file lists them. None recorded: show the empty line, never a goal of your own. -->
+    <h3 class="step-head">Company goals</h3>
+    <ul class="company-goals">
+      <!-- REPEAT company-goal -->
+      <li><span class="tag co co-[its order]">[C + its order]</span><span><span class="slot">[`company_goals[].statement`, as given]</span><span class="src slot">[`company_goals[].source`: who set it, or where it is written]</span></span></li>
+      <!-- END company-goal -->
+      <!-- empty: <li class="muted">None recorded yet.</li> -->
+    </ul>
+  </section>
+  <section class="goal-block dir-step" aria-label="Roadmap goals">
+    <!-- ROADMAP GOALS: one or more. Label them R1, R2… in the order the save file lists them; a card's goal label
+         uses the same one. Each goal is one block: the statement in the person's words, today → target, then one
+         labelled field per line. Goals stack one per row; one goal shows large. -->
+    <!-- The dotted trail between today and target is the plugin icon's path; it is fixed decoration and never
+         changes with the figures. -->
+    <h3 class="step-head">Roadmap goals</h3>
+    <div class="goals">
+      <!-- REPEAT roadmap-goal -->
+      <div class="goal-item">
+        <div class="goal-head"><span class="tag hue-[its order]">[R + its order]</span><div class="goal-text"><p class="goal-statement slot">[`goals[].statement`: the outcome, in the person's words]</p><div class="goal-serves"><span class="label">Serves</span>
+            <!-- Serves: one span.srv per company goal id in `goals[].serves`, side by side on one line: its C label, then its words. None named: "—". -->
+            <!-- REPEAT served-company-goal -->
+            <span class="srv"><span class="tag co co-[that goal's order]">[C label]</span><span class="slot">[that company goal's words]</span></span>
+            <!-- END served-company-goal -->
+          </div></div></div>
+        <div class="metric">
+          <span class="from"><span class="fig slot">[`goals[].metric.baseline`]</span><span class="cap">today</span></span>
+          <svg class="trail" viewBox="0 0 200 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle cx="4" cy="12" r="3"/><circle cx="28" cy="12" r="3"/><circle cx="52" cy="12" r="3"/><circle cx="76" cy="12" r="3"/><circle cx="100" cy="12" r="3"/><circle cx="124" cy="12" r="3"/><circle cx="148" cy="12" r="3"/><circle cx="172" cy="12" r="3"/><circle cx="196" cy="12" r="3"/></svg>
+          <span class="to"><span class="fig slot">[`goals[].metric.target`]</span><span class="cap slot">[`goals[].metric.unit`], target</span></span>
+        </div>
+        <dl class="goal">
+          <dt>Measure</dt><dd class="slot">[`goals[].metric.name`]</dd>
+          <dt>By</dt><dd class="slot">[`goals[].deadline`]</dd>
+          <dt>Tracked in</dt><dd class="slot">[`goals[].metric.measured_by`]</dd>
+        </dl>
+      </div>
+      <!-- END roadmap-goal -->
+      <!-- empty: <p class="muted">No roadmap goal recorded yet.</p> -->
+    </div>
+  </section>
+</section>
+
+<h2 class="vh">Roadmap</h2>
+<div class="board">
+
+  <!-- LANE HEADER (each lane): the lane's readiness figure is the script's row for that lane, never worked out by
+       the coach, with its bar set to the same width. A lane with no items shows "—" and an empty
+       bar. At 100% the figure is followed by span.done "✓", with no words. -->
+
+  <!-- GOAL LINE (every card): "Serves", the roadmap goal's label (span.tag, R1…) and the goal's short words.
+       This line is the card's Goal link part, so the chips row leaves "Goal link" out. It starts with a gap chip
+       "Goal link" exactly when the script fails that part (no goal named, a goal a Now or Next item names that the
+       roadmap does not have, or a link with no `moves_goal`). Then one line per link in the item's `goals`
+       (each `{goal, moves_goal}`), from `goal`, the id of a roadmap goal:
+       - a recorded roadmap goal: its label and short words (`goals[].statement`);
+       - a goal the roadmap does not have: the goal in the person's words and "not on this roadmap yet". A Later
+         item may name one and still pass; that gap counts in Direction, not on the card;
+       - nothing named: the gap chip alone. -->
+
+  <!-- NOW: committed work. Parts: Goal link (the goal line), then chips Problem, Approach, Chunks, Size (sized by
+       the people building it), Success metric, Evidence (with its confidence), Risks, Owner, Dates, Order, Questions owned,
+       Answers in time. "Questions owned" is ok when every open question blocking the item has an owner and a due
+       date; "Answers in time" when each is due before the work needs it. Capacity counts for the lane, not on a card.
+       Fields: Problem, Moves goal, Approach (the solution idea, then its chunks of work at outcome level, never
+       tasks), Success, Tracked in, Size, Optimistic, Pessimistic, Owner. Ready line: the script's "N of M ready", then
+       " · next question: [the coach's next question, in plain words]" or " · waits for [ids in depends_on]".
+       Order cards by depends_on, then by date. -->
+  <div class="col now">
+    <div class="lane-head"><h3><span>Now</span></h3><span class="lane-fig slot">[Now %][ ✓ when 100%]</span></div>
+    <div class="bar lane-bar"><span style="width:0%"></span></div>
+    <!-- REPEAT now-item -->
+    <div class="card">
+      <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
+      <div class="serves"><span class="muted">Serves</span>
+        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
+        <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
+        <!-- END served-roadmap-goal -->
+      </div>
+      <dl>
+        <dt>Problem</dt><dd class="slot">[`problem`: who has it and what it costs them, one sentence]</dd>
+        <dt>Moves goal</dt><dd class="slot">[`goals[].moves_goal`: how solving it moves that goal's measure, one sentence; one per link, after its label]</dd>
+        <dt>Approach</dt><dd><span class="slot">[`solution`: the solution idea, one sentence]</span>
+          <ul class="chunks">
+            <!-- REPEAT chunk: an outcome a person could check, in the person's words; never a task or an hour count -->
+            <li class="slot">[`chunks[]`]</li>
+            <!-- END chunk -->
+          </ul></dd>
+        <dt>Success</dt><dd class="slot">[`metric.name`: `metric.baseline` → `metric.target` `metric.unit`]</dd>
+        <dt>Tracked in</dt><dd class="slot">[`metric.measured_by`]</dd>
+        <dt>Size</dt><dd class="slot">[`size.low`–`size.high` `size.unit`, sized by `size.sized_by`]</dd>
+        <!-- Two rows from timeline.earliest and timeline.latest. A hard date replaces both rows with
+             "Fixed: `timeline.date` because `timeline.reason`". -->
+        <dt>Optimistic</dt><dd class="slot">[`timeline.earliest`: the soonest it could land if things go well]</dd>
+        <dt>Pessimistic</dt><dd class="slot">[`timeline.latest`: the latest it should land if things go badly (`timeline.confidence_pct`% sure)]</dd>
+        <dt>Owner</dt><dd class="slot">[`owner`]</dd>
+      </dl>
+      <div class="chips">
+        <span class="chip gap">Problem</span><span class="chip gap">Approach</span><span class="chip gap">Chunks</span>
+        <span class="chip gap">Size</span><span class="chip gap">Success metric</span><span class="chip gap">Evidence</span>
+        <span class="chip gap">Risks</span><span class="chip gap">Owner</span><span class="chip gap">Dates</span>
+        <span class="chip gap">Order</span><span class="chip gap">Questions owned</span><span class="chip gap">Answers in time</span>
+      </div>
+      <div class="ready slot">[N of M ready, from the script · next question: … | waits for …]</div>
+    </div>
+    <!-- END now-item -->
+    <!-- empty: <div class="muted">Nothing committed yet.</div> -->
+  </div>
+
+  <!-- NEXT: shaped, not committed. Parts: Goal link (the goal line), then chips Problem, Approach, Size (rough is
+       enough), Quarter, Early signal (with its confidence), To learn, Order, Questions owned,
+       Answers in time.
+       Fields: Problem, Approach (an idea, or two to choose between; no chunks), Early signal with its confidence
+       ("Nothing yet" is allowed), Size, When (the quarter; a conditional item says its condition after it).
+       The dashed box is what it must learn to reach Now: the open question that blocks this item (an entry in
+       `open_questions` whose `blocks` lists this id), with its owner and due date. More than one: the earliest due.
+       None: "—" in each slot and the To learn chip is a gap; never write an unknown of your own.
+       Ready line: the script's "N of M ready". No engineering estimate, success measure, owner or dates here. -->
+  <div class="col next">
+    <div class="lane-head"><h3><span>Next</span></h3><span class="lane-fig slot">[Next %][ ✓ when 100%]</span></div>
+    <div class="bar lane-bar"><span style="width:0%"></span></div>
+    <!-- REPEAT next-item -->
+    <div class="card">
+      <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
+      <div class="serves"><span class="muted">Serves</span>
+        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
+        <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
+        <!-- END served-roadmap-goal -->
+      </div>
+      <dl>
+        <dt>Problem</dt><dd class="slot">[`problem`]</dd>
+        <dt>Approach</dt><dd class="slot">[`solution`: the idea, or the two being weighed]</dd>
+        <dt>Early signal</dt><dd class="slot">[`early_signal`, or "Nothing yet"; then " · confidence `confidence`" when one is given]</dd>
+        <dt>Size</dt><dd class="slot">[`size.label`, or `size.low`–`size.high` `size.unit`]</dd>
+        <dt>When</dt><dd class="slot">[`timeline.quarter`, then any condition in the person's words]</dd>
+      </dl>
+      <!-- Show "—" in the slots not yet answered; never leave the box out. -->
+      <div class="learn">
+        <div class="label">To learn before it is committed</div>
+        <span class="slot">[`open_questions[].question` that blocks this item, in the person's words]</span>
+        <span class="who slot">[its `owner`] finds out by [its `due`]</span>
+      </div>
+      <div class="chips">
+        <span class="chip gap">Problem</span><span class="chip gap">Approach</span><span class="chip gap">Size</span><span class="chip gap">Quarter</span>
+        <span class="chip gap">Early signal</span><span class="chip gap">To learn</span><span class="chip gap">Order</span>
+        <span class="chip gap">Questions owned</span><span class="chip gap">Answers in time</span>
+      </div>
+      <div class="ready slot">[N of M ready, from the script]</div>
+    </div>
+    <!-- END next-item -->
+    <!-- empty: <div class="muted">Nothing shaped yet.</div> -->
+  </div>
+
+  <!-- LATER: worth remembering. Parts: Goal link (the goal line), then chips Problem, No date (it carries no date,
+       quarter or size), Questions owned. Fields: Problem, then "Moves to Next if" only when the person named what would move
+       it; leave the row out otherwise. Ready line: the script's "N of M ready". -->
+  <div class="col later">
+    <div class="lane-head"><h3><span>Later</span></h3><span class="lane-fig slot">[Later %][ ✓ when 100%]</span></div>
+    <div class="bar lane-bar"><span style="width:0%"></span></div>
+    <!-- REPEAT later-item -->
+    <div class="card">
+      <div class="title"><span class="id slot">[`id`]</span><span class="slot">[`title`]</span></div>
+      <div class="serves"><span class="muted">Serves</span>
+        <!-- REPEAT served-roadmap-goal: one line per link in the item's `goals`, for the roadmap goal its `goal` names -->
+        <span class="srv"><span class="tag hue-[the goal's order]">[R label]</span><span class="slot">[the goal's short words]</span></span>
+        <!-- END served-roadmap-goal -->
+      </div>
+      <dl>
+        <dt>Problem</dt><dd class="slot">[`problem`: who has it and what it costs them]</dd>
+        <dt>Moves to Next if</dt><dd class="slot">[`trigger`, in the person's words]</dd>
+      </dl>
+      <div class="chips"><span class="chip gap">Problem</span><span class="chip gap">No date</span><span class="chip gap">Questions owned</span></div>
+      <div class="ready slot">[N of M ready, from the script]</div>
+    </div>
+    <!-- END later-item -->
+    <!-- empty: <div class="muted">Nothing parked yet.</div> -->
+  </div>
+</div>
+
+<!-- IDEAS: every item with no `horizon` (`ideas` in `check --json`), by its `title`. Not a lane: no bar, no
+     chips, no score, no id. An idea moves into a lane only when the person places it; then it leaves this list. -->
+<section class="ideas">
+  <h2>Ideas</h2>
+  <p class="note">Raised along the way and not on the roadmap yet.</p>
+  <ul class="ideas-list">
+    <!-- REPEAT idea -->
+    <li class="slot">[`title` of an item with no `horizon`, in the person's words]</li>
+    <!-- END idea -->
+    <!-- empty: <li class="muted">None yet.</li> -->
+  </ul>
+</section>
+
+<div class="lower">
+<section class="notdoing">
+<!-- NOT DOING: what the person decided against, so nobody asks again. From `not_doing`. -->
+<h2>Not doing</h2>
+<table>
+  <tr><th style="width:30%">Item</th><th>Why not</th></tr>
+  <!-- REPEAT not-doing -->
+  <tr><td class="slot">[`not_doing[].item`]</td><td class="slot">[`not_doing[].reason`, in the person's words]</td></tr>
+  <!-- END not-doing -->
+  <!-- empty: <tr><td colspan="2" class="muted">Nothing ruled out yet.</td></tr> -->
+</table>
+</section>
+
+<section class="questions">
+<!-- OPEN QUESTIONS: only questions the person was asked and could not answer yet (`open_questions`).
+     One row each, plain words, the item id once in its own column, not repeated in the question.
+     Who and By show "—" until given. Group by item: roadmap-level first, then by id. -->
+<h2>Open questions</h2>
+<table>
+  <tr><th style="width:8%">For</th><th>Question</th><th style="width:14%">Who</th><th style="width:12%">By</th></tr>
+  <!-- REPEAT open-question -->
+  <tr><td class="slot">[`blocks`: "Roadmap" when it lists `roadmap`, else the item ids]</td><td class="slot">[`question`]</td><td class="slot">[`owner`]</td><td class="slot">[`due`]</td></tr>
+  <!-- END open-question -->
+  <!-- empty: <tr><td colspan="4" class="muted">None open.</td></tr> -->
+</table>
+</section>
+</div>
+
+<footer>Draft roadmap: dates and sizes are estimates, not promises. Layout after Now/Next/Later (Janna Bastow), the GO product roadmap (Roman Pichler) and <i>Product Roadmaps Relaunched</i> (Lombardo, McCarthy, Ryan, Connors).</footer>
+</body>
+</html>

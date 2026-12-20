@@ -1,0 +1,54 @@
+{
+  "title": "Booking and retention, Q1 2027",
+  "owner": "",
+  "review_date": "",
+  "goal": {
+    "statement": "More clinics keep booking after their first month.",
+    "metric": {
+      "name": "Share of clinics still booking in week five",
+      "baseline": 52,
+      "target": 60,
+      "unit": "%",
+      "measured_by": "Monthly retention report from the billing system"
+    },
+    "deadline": "2027-03-31"
+  },
+  "capacity": {
+    "available": null,
+    "unit": "",
+    "buffer_pct": null
+  },
+  "items": [],
+  "not_doing": [
+    {
+      "item": "",
+      "reason": ""
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "",
+      "owner": "",
+      "due": "",
+      "blocks": []
+    }
+  ],
+  "progress": {
+    "save_version": 1,
+    "guide_given": true,
+    "stages_explained": false,
+    "ideas": {
+      "outcome": "not met yet",
+      "goal": "not met yet",
+      "evidence": "not met yet",
+      "prioritising": "not met yet",
+      "sizing": "not met yet",
+      "horizons": "not met yet"
+    },
+    "focus": "",
+    "notes": [],
+    "stopped_at": "",
+    "baseline": null,
+    "scores": []
+  }
+}

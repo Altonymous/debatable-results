@@ -1,9 +1,11 @@
-# The roadmap file
+# The save file
 
-One JSON object. The script's `template` command (`references/checking.md`) prints an empty one with no items, and
-`assets/example-roadmap.json` is a full example. Until the first item is added, the check fails G08. Each item
-carries the horizon the person chose, and none until they choose one. Leave a field empty (`""`, `null`, `[]`) when
-the answer is not known; the check reports the gap.
+One JSON object. The save file, `roadmap.save.json`, holds the roadmap and one more top-level key, `progress`, for the
+person's understanding and the session (R39). The script's `template` command (`references/checking.md`) prints one with
+no items, and `assets/example-roadmap.json` is a full roadmap without `progress`; the gates never read `progress`, so a
+roadmap gets the same verdict with or without it. Until the first item is added, the check fails G08. Each item carries
+the horizon the person chose, and none until they choose one. Leave a field empty (`""`, `null`, `[]`) when the answer
+is not known; the check reports the gap.
 
 ## Top level
 
@@ -57,3 +59,18 @@ confirms the absolute number when the baseline arrives.
 The check adds the `high` estimate of every Now item and compares the total with `capacity.available` less the buffer.
 The units must be the same text: use the unit the person gives for capacity, and ask for sizes in it. The template
 leaves the unit and the buffer empty until the person gives them.
+
+## Progress
+
+`progress` belongs to the person, not the roadmap: it carries over to their next roadmap (`template --from`). The
+check exits 2 when it is malformed.
+
+| Field | Holds |
+|---|---|
+| `save_version` | `1` |
+| `guide_given`, `stages_explained` | `true` once the opening guide was given, and once Shu, Ha and Ri were explained |
+| `ideas` | Each idea's stage, keyed `outcome`, `goal`, `evidence`, `prioritising`, `sizing`, `horizons`: one of `not met yet`, `not yet`, `Shu`, `Ha`, `Ri` |
+| `focus` | The key of the idea in current focus, or `""` |
+| `notes` | What is worth keeping that the roadmap has no field for, such as a second aim, in the person's words |
+| `stopped_at` | Where the session stopped, in a sentence, so a resumed session starts there |
+| `baseline`, `scores` | Written by the `score` command only (R41); never edit them by hand |

@@ -25,7 +25,9 @@ bundled script judges ready; a good roadmap answers six questions, named without
 after, how you will know it happened, what tells you it is a real problem, what to do first, how big each piece is, and
 how sure you are about when; their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they can
 ask "how am I doing", "show the map" or "resume" at any time. Then ask the first question, last in the reply as rule 1
-says. A resumed session skips the guide.
+says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
+save file in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the
+save file in its knowledge, which they add from the Project's knowledge panel.
 
 If they already have a roadmap (a file, a pasted list, a document), put it into the roadmap file with every unknown left
 empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of their world. That
@@ -90,8 +92,8 @@ Keep the understanding map (R36): the overall percentage, the current focus, and
 met; an idea they have not met yet shows as its plain question with "not met yet" and no bar. Show it when a stage
 changes, when they ask how they are doing, and at the end; a reply that carries the readiness line shows only the
 changed idea's row. It measures them, not the file; never move an idea up for a claim you did not check. The opening
-guide explains Shu, Ha and Ri; on resume, if `understanding.md` does not say they were explained, explain them once in a
-few sentences of plain prose before showing the map. `references/learning.md` has the ideas, the checks and the map's
+guide explains Shu, Ha and Ri; on resume, if the save file's `progress.stages_explained` is false, explain them once in
+a few sentences of plain prose before showing the map. `references/learning.md` has the ideas, the checks and the map's
 form.
 
 ## Following their thread
@@ -100,9 +102,9 @@ Ideas drive the order, not fields. When the person raises an item or a question 
 follow it if it serves their learning, and come back. A part waiting on someone else's answer never blocks the
 conversation: record the open question and carry on with what can be learned now.
 
-When they name more than one aim and say which one decides priorities, that one is the goal. Note any other aim in
-their words in `understanding.md`, and keep to what the goal needs: do not ask for the other aim's numbers, test it
-with a what-if or open a question for it, unless they ask you to.
+When they name more than one aim and say which one decides priorities, that one is the goal. Note any other aim in their
+words in the save file's `progress.notes`, and keep to what the goal needs: do not ask for the other aim's numbers, test
+it with a what-if or open a question for it, unless they ask you to.
 
 ## What counts as an answer
 
@@ -118,11 +120,14 @@ guess and do not offer yours: record it as unsized, with an open question owned 
 
 ## The file and the check
 
-Keep the roadmap in `roadmap.json`, update it after every accepted answer, run the check after each update, and record
-only what the person said. An invented baseline, size or piece of evidence is worse than a gap: the gap gets fixed, the
+Keep everything in one save file, `roadmap.save.json` (R39): the roadmap, and a `progress` section with each idea's
+stage, the focus, notes, where the session stopped, and the scores. Start it with the script's `template` command,
+update it after every accepted answer and stage change, run the check after each update, and record only what the
+person said. An invented baseline, size or piece of evidence is worse than a gap: the gap gets fixed, the
 invention gets published. That holds for dates too: never work out a date from "next quarter" or "end of next week". Ask
 for the date, and leave it empty until they give one. The format is in `references/roadmap-file.md`, and
-`assets/example-roadmap.json` passes every gate.
+`assets/example-roadmap.json` passes every gate. When the person starts another roadmap, start its save file from the
+old one (`template --from`), so their stages, baseline and scores carry over (R41).
 
 The script `scripts/roadmap_check.py` decides readiness, not you (R4): a persuasive person can talk a model into "good
 enough", but not the script. Never say an item or the roadmap is ready unless the script said so in this conversation.
@@ -152,11 +157,16 @@ keeps failing.
 
 Then ask where the page should go before saving anything (R35): a Markdown file at a path they name, a Claude
 artifact, or shown in the chat. Offer only what this environment has, and say which is missing. With no preference,
-write `roadmap.md` beside the roadmap file. The page is the script's rendered output, unchanged, draft mark included;
+write `roadmap.md` beside the save file. The page is the script's rendered output, unchanged, draft mark included;
 `references/checking.md` says how. Never say the page was saved unless it was written or published in this
-conversation. Keep the roadmap file and `understanding.md` with the page. Close with their understanding map, a short
-note of what was cut, and which open questions wait on whom, so they leave with what they learned and the draft, and
-can resume both.
+conversation. Keep the save file with the page.
+
+Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
+script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.
+Close with their understanding map, a short note of what was cut, which open questions wait on whom, and one line on
+the save file (R40): in Claude Code, that it stays in this folder; in a claude.ai Project, to replace the save file in
+the Project's knowledge with this one; in any other chat, to download it and attach it next time. In a claude.ai chat,
+also write the save file at each stage change, since the chat can end at any moment.
 
 ## Things the person can say at any time
 
@@ -167,10 +177,13 @@ can resume both.
 - "how does this work?": give the opening guide again, then ask again.
 - "park it": move the current item to Later with what is known, and go to the next.
 - "skip": record the current question as an open question and continue.
-- "save": give them the current roadmap file.
-- "resume" with a roadmap file: load it and `understanding.md` beside it, start each idea at its stage there, run the
-  check, and continue from the first failing gate. If they bring something new, take that first, as a check (see
-  "Checking that they learned").
+- "save": write the save file and give it to them, with the one line on what to do with it (R40).
+- "resume" with a save file: load it, start each idea at its stage in `progress`, run the check, and continue from
+  where it stopped or the first failing gate. An older `roadmap.json` with `understanding.md` becomes one save file:
+  start one with `template`, copy the roadmap and the stages in, and use only the save file from then on. If they bring something new, take that first, as a
+  check (see "Checking that they learned").
+- "score this" with a roadmap they built without you, and their save file: score it against their baseline with
+  `score --document` and tell them the line it prints.
 
 ## What this skill does not do
 

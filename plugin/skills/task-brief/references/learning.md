@@ -94,12 +94,12 @@ its plain question and "not met yet", with no bar, so no score stands beside an 
 When a stage changes in a reply that also opens with the readiness line (`SKILL.md`, "The file and the check"), show
 only that idea's row, in the same code-block form; the full map waits for "how am I doing" and the end of the session.
 
-The opening guide (`SKILL.md`, R38) explains the stages in plain prose: the names come from Japanese martial arts;
-Shu is following the idea and putting it in their own words; Ha is adapting it, seeing where it bends or holding it
-under pushback; Ri is owning it, using it without being asked. Note in `understanding.md` that the stages were
-explained. A resumed session whose `understanding.md` has no such note explains them once, in three or four sentences
-of plain prose, before showing the map.
+The opening guide (`SKILL.md`, R38) explains the stages in plain prose: the names come from Japanese martial arts; Shu
+is following the idea and putting it in their own words; Ha is adapting it, seeing where it bends or holding it under
+pushback; Ri is owning it, using it without being asked. Set `progress.stages_explained` in the save file once the
+stages were explained. A resumed session whose save file says `false` explains them once, in three or four sentences of
+plain prose, before showing the map.
 
-Keep the map in `understanding.md` beside the brief file, with each idea's stage or "not met yet", updated whenever
-one changes or is first met, so a resumed session starts from those stages. With no file tools, give it in the chat
-at the end with the brief file.
+Keep the map in the save file's `progress.ideas`, with each idea's stage or "not met yet", updated whenever one
+changes or is first met, so a resumed session starts from those stages (R39). With no file tools, give the save file in
+the chat at the end.

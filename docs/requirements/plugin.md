@@ -54,10 +54,11 @@ when it is ready.
 ## R35
 
 Before a coach saves its finished document, it asks the person where it should go: a Markdown file at a path they
-name, a Claude artifact, or shown in the chat. If they have no preference, it writes a Markdown file. The structured
-file (the JSON) is kept with it, so the session can be resumed.
+name, a Claude artifact, or shown in the chat. If they have no preference, it writes a Markdown file. The save file
+(R39) is kept with it, so the session can be resumed.
 
-- Status: confirmed (owner, 2026-12-19). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Status: confirmed (owner, 2026-12-19); the save file replaced the separate JSON file (owner, 2026-12-20). This is
+  model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 
 ## R36
 
@@ -74,7 +75,7 @@ person has met shows its name, a bar and its stage. An idea they have not met ye
 with "not met yet" and no bar: no score is shown for an idea they have not met. The coach shows the map when a stage
 changes, when asked, and at the end of the session; when a stage changes in a reply that carries the readiness line
 below, that reply shows only the changed idea's row. The stages are explained in the opening guide (R38); a resumed
-session whose `understanding.md` does not record that they were explained still explains them once before showing the
+session whose save file does not record that they were explained still explains them once before showing the
 map. A failed check on an idea already earned drops it one stage (Ha to Shu, say) and sends it back to questions on
 that point; passing the right check earns the stage back.
 
@@ -97,3 +98,77 @@ you are about when. Four to six sentences with no list, then the first question.
 person can ask for it again ("how does this work?").
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R39
+
+Each coach keeps a person's progress in one save file: the document, with a `progress` section holding each idea's
+stage, whether the opening guide was given and the stages explained, the idea in focus, where the session stopped, the
+baseline (R41) and every score. Open questions stay in the document. "Resume" with that file alone restores the session.
+The save file replaces the separate document file and `understanding.md`; the readiness script reads it and gives the
+same verdict with or without the `progress` section.
+
+- Status: confirmed (owner, 2026-12-20). Enforced by the coaches' `scripts/save_file.py` and its unit tests.
+
+## R40
+
+The coach writes the save file before the session ends and, in a claude.ai chat, at each stage change, and says in one
+line what to do with it: in Claude Code, nothing, as it stays in the folder; in a claude.ai Project, replace the save
+file in the Project's knowledge; in a chat outside a Project, download it and attach it next time.
+
+- Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+
+## R41
+
+At the end of each session the readiness script records a score in the save file: the date, the document's readiness
+and the understanding map's overall percentage. The first score recorded is the person's baseline. A document the
+person built without the coach is scored against that baseline when they bring it with their save file, and the score
+says it was built without the coach. A new document started from the save file keeps the person's stages, baseline and
+scores.
+
+- Status: confirmed (owner, 2026-12-20). Enforced by the coaches' `scripts/save_file.py` and its unit tests.
+
+## R42
+
+At the end of each session the coach's script writes one score summary into the save file: schema version, coach, a
+random id for the person that the coach generates and keeps in the save file, date, readiness percentage, the map's
+overall percentage and its count of ideas at each stage (not yet, Shu, Ha, Ri), the baseline's readiness and map
+percentage, and whether the document was built with the coach. It holds no document content and no idea's wording, and
+the id identifies no one.
+
+- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+
+## R43
+
+The plugin declares one destination setting in `plugin.json` `userConfig`, used by every coach: an OTLP/HTTP base URL
+and, as a sensitive option, the headers it needs. One plugin-level sending script, run by a plugin hook each time the
+coach writes the save file, sends each new score summary as an OTLP log record. Nothing is sent unless the person set
+the URL; the plugin has no destination of its own. The token is never written to the save file, the document, the chat
+or any other file the coach writes.
+
+- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+
+## R44
+
+Before the first summary goes to a destination, the coach shows the summary exactly as it will be sent and the
+destination's host, never the headers, and asks whether to send it. The answer is kept in the save file, and the hook
+sends only when it says yes. A "no" stops sending for that save file until the person says otherwise.
+
+- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+
+## R45
+
+Where no destination is set, the coach cannot send (a claude.ai chat), or a send fails, the coach shows the score
+summary in the chat as a JSON block and says in one line that the person can push it to their own destination
+themselves, with the request's shape: the URL path, the content type and a placeholder for their auth header. It never
+asks for the token.
+
+- Status: confirmed (owner, 2026-12-20). Not built yet (#124).
+
+## R46
+
+In a claude.ai chat with no save file visible, the opening guide (R38) adds one sentence: progress carries over only in
+a claude.ai Project with the save file in its knowledge, and how to add it there. A chat in that Project then resumes
+from the file without an attachment.
+
+- Status: confirmed (owner, 2026-12-20), on condition that the owner's real test of a resume in a claude.ai Project
+  passes; until then it is not verified. This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.

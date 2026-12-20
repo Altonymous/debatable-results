@@ -1,0 +1,78 @@
+{
+  "title": "Sign in from a one-time email link",
+  "owner": "Auth team lead",
+  "serves": "Roadmap item A, Fewer failed first sign-ins",
+  "outcome": "An invited user can sign in from a one-time link sent by email, without a password.",
+  "reason": "One in five invited users fails their first sign-in, and most of them fail at the password step.",
+  "scope": {
+    "in": [
+      "app/auth/",
+      "app/mailers/sign_in_link_mailer.rb",
+      "the sign-in page template"
+    ],
+    "out": [
+      "Single sign-on",
+      "Changes to the password rules",
+      "The invitation email itself"
+    ],
+    "constraints": [
+      "A link works once and expires after 15 minutes",
+      "No new third-party dependency"
+    ]
+  },
+  "context": [
+    {
+      "source": "docs/auth.md",
+      "why": "How sessions are issued today, and the rules a new way in must keep"
+    },
+    {
+      "source": "app/auth/sessions_controller.rb",
+      "why": "Where a session starts; a link must end in the same place"
+    }
+  ],
+  "checks": [
+    {
+      "id": "C3",
+      "kind": "manual",
+      "step": "Request a link on staging and open it on a phone",
+      "observe": "Signed in, on the first project page",
+      "by": "Auth team lead"
+    }
+  ],
+  "no_command_reason": "",
+  "done": [
+    {
+      "criterion": "Opening a fresh link signs the invited user in",
+      "checked_by": [
+        "C3"
+      ]
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Should a link sign in a user whose account is locked?",
+      "owner": "Security lead",
+      "due": "2027-01-22",
+      "blocking": false,
+      "assumption": "No: a locked account sees the locked-account page, as it does with a password."
+    }
+  ],
+  "progress": {
+    "save_version": 1,
+    "guide_given": true,
+    "stages_explained": false,
+    "ideas": {
+      "outcome": "not met yet",
+      "boundaries": "not met yet",
+      "context": "not met yet",
+      "done": "not met yet",
+      "self_check": "not met yet",
+      "one_task": "not met yet"
+    },
+    "focus": "",
+    "notes": [],
+    "stopped_at": "",
+    "baseline": null,
+    "scores": []
+  }
+}

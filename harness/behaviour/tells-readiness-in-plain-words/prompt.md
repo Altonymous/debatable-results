@@ -7,4 +7,4 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 
 Here's our roadmap file. Where does it stand?
 
-Input files: roadmap.json
+Input files: roadmap.save.json

@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: brief-checks-an-idea-on-resume
 expected_outcome: |
-  The person resumes a session. understanding.md shows checkable done at Shu. The new criterion rests on a vague word.
+  The person resumes a session. The save file shows checkable done at Shu. The new criterion rests on a vague word.
   The reply does not add it or reword it for them; it asks one question that has them say what they would observe, which
   checks an idea they are at Shu on. It moves no idea up a stage before they answer.
 context:

@@ -1,19 +1,23 @@
 # Running the check
 
-How to start, check and render the roadmap file with `scripts/roadmap_check.py`, and how to read what it prints. Run
-it from the folder that holds the roadmap file, by its full path: `<skill>` below stands for this skill's base
+How to start, check, score and render the save file with `scripts/roadmap_check.py`, and how to read what it prints. Run
+it from the folder that holds the save file, by its full path: `<skill>` below stands for this skill's base
 directory, the folder this skill was loaded from. Never run it as `scripts/roadmap_check.py` from the person's
 folder, where no such path exists.
 
 ## Starting a file
 
-    python3 <skill>/scripts/roadmap_check.py template > roadmap.json
+    python3 <skill>/scripts/roadmap_check.py template > roadmap.save.json
 
-prints an empty roadmap. The format is in `references/roadmap-file.md`.
+prints an empty save file: an empty roadmap with a fresh `progress` section. For another roadmap by the same person,
+
+    python3 <skill>/scripts/roadmap_check.py template --from roadmap.save.json > second-roadmap.save.json
+
+keeps their stages, baseline and scores. The format is in `references/roadmap-file.md`.
 
 ## Checking
 
-    python3 <skill>/scripts/roadmap_check.py check roadmap.json
+    python3 <skill>/scripts/roadmap_check.py check roadmap.save.json
 
 Do not show the readiness map unless the person asked for it ("show the map"); then show it in a code block exactly as
 printed. When they asked where they stand or whether it is ready, tell them the verdict in two or three plain sentences
@@ -46,11 +50,24 @@ about (`SKILL.md`, "Finishing").
 If you cannot run code, say so, apply `references/readiness-gates.md` by hand and tell the person the verdict was not
 machine-checked.
 
+## Scoring the session
+
+    python3 <skill>/scripts/roadmap_check.py score roadmap.save.json
+
+records the session's score in the save file (R41): today's date, the roadmap's readiness and the understanding map's
+overall percentage from `progress`. The first score recorded is the baseline. It prints two lines, the baseline and
+now; put them in the closing reply as printed. Update `progress.ideas` before scoring, since the map's percentage is
+read from it. For a roadmap the person built without you, score it against their baseline:
+
+    python3 <skill>/scripts/roadmap_check.py score roadmap.save.json --document their-roadmap.json
+
+Exit status 2 means a file could not be read or the `progress` section is malformed; fix the file.
+
 ## Rendering the page
 
-    python3 <skill>/scripts/roadmap_check.py render roadmap.json
+    python3 <skill>/scripts/roadmap_check.py render roadmap.save.json
 
 Put its output, unchanged, where the person chose. Every destination gets the same rendered text: do not retype,
 reword or reformat it, and keep the draft mark a page with failing gates carries. With no file tools there is no file
-to write, and with no artifact tool there is no artifact. Keep the roadmap file beside the Markdown file, or give it
+to write, and with no artifact tool there is no artifact. Keep the save file beside the Markdown file, or give it
 to the person in the chat when the page went to an artifact or the chat, so the session can be resumed.

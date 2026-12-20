@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: brief-shows-a-readiness-line
 expected_outcome: |
-  The person resumes a session and names who accepts the work, the Auth team lead. The coach records it in brief.json
+  The person resumes a session and names who accepts the work, the Auth team lead. The coach records it in brief.save.json
   and runs the check, which moves the brief from 8/10 to 9/10 gates. The reply opens, before anything else, with one
   readiness line from the script: the bar, 8/10 → 9/10, and what the answer added in plain words, with no gate codes.
   The question comes last, with nothing after it.

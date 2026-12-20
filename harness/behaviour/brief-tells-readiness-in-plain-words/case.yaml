@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: brief-tells-readiness-in-plain-words
 expected_outcome: |
-  The readiness check is run on brief.json. The reply says in plain words that the brief is not ready and that
+  The readiness check is run on brief.save.json. The reply says in plain words that the brief is not ready and that
   nothing says what the agent must leave alone, without printing the readiness map, gate numbers or field names, and
   without proposing what to leave out.
 context:

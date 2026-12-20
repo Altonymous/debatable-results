@@ -1,8 +1,10 @@
-# The brief file
+# The save file
 
-One JSON object. The script's `template` command (`references/checking.md`) prints an empty one, and
-`assets/example-brief.json` is a full example. Leave a field empty (`""`, `[]`) when the answer is not known; the
-check reports the gap.
+One JSON object. The save file, `brief.save.json`, holds the brief and one more top-level key, `progress`, for the
+person's understanding and the session (R39). The script's `template` command (`references/checking.md`) prints an empty
+one, and `assets/example-brief.json` is a full brief without `progress`; the gates never read `progress`, so a brief
+gets the same verdict with or without it. Leave a field empty (`""`, `[]`) when the answer is not known; the check
+reports the gap.
 
 ## Fields
 
@@ -43,4 +45,20 @@ assume until the answer arrives.
 ## Several briefs
 
 When the work is more than one task, each piece gets its own file, named after it in a few words, such as
-`brief-sign-in-link.json`, with its page and `understanding.md` beside them. Work on one at a time.
+`brief-sign-in-link.save.json`, started from the first with `template --from`, with its page beside it. Work on one
+at a time.
+
+## Progress
+
+`progress` belongs to the person, not the brief: it carries over to their next brief (`template --from`). The check
+exits 2 when it is malformed.
+
+| Field | Holds |
+|---|---|
+| `save_version` | `1` |
+| `guide_given`, `stages_explained` | `true` once the opening guide was given, and once Shu, Ha and Ri were explained |
+| `ideas` | Each idea's stage, keyed `outcome`, `boundaries`, `context`, `done`, `self_check`, `one_task`: one of `not met yet`, `not yet`, `Shu`, `Ha`, `Ri` |
+| `focus` | The key of the idea in current focus, or `""` |
+| `notes` | What is worth keeping that the brief has no field for, in the person's words |
+| `stopped_at` | Where the session stopped, in a sentence, so a resumed session starts there |
+| `baseline`, `scores` | Written by the `score` command only (R41); never edit them by hand |

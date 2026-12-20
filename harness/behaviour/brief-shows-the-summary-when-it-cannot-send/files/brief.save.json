@@ -97,8 +97,41 @@
     },
     "focus": "",
     "notes": [],
-    "stopped_at": "",
-    "baseline": null,
-    "scores": []
+    "stopped_at": "Stopped before asking what would show the agent the done criteria are met.",
+    "baseline": {
+      "date": "2026-12-13",
+      "readiness_pct": 80,
+      "map_pct": 17
+    },
+    "scores": [
+      {
+        "date": "2026-12-13",
+        "readiness_pct": 80,
+        "map_pct": 17,
+        "with_coach": true
+      }
+    ],
+    "learner_id": "7ef66e75aa01ecc5e22bf9340aed7955",
+    "sending": "not asked",
+    "summaries": [
+      {
+        "schema": 1,
+        "id": "0ec79df954bec71a",
+        "coach": "task-brief",
+        "learner_id": "7ef66e75aa01ecc5e22bf9340aed7955",
+        "date": "2026-12-13",
+        "readiness_pct": 80,
+        "map_pct": 17,
+        "stages": {
+          "not_yet": 4,
+          "Shu": 1,
+          "Ha": 1,
+          "Ri": 0
+        },
+        "baseline_readiness_pct": 80,
+        "baseline_map_pct": 17,
+        "with_coach": true
+      }
+    ]
   }
 }

@@ -135,6 +135,10 @@ named owner. The check also reports the most committed horizon an item is ready 
 - Amendment, confirmed (owner, 2026-12-20, #157), the Total: asked "Should Total be the equal average of Foundations,
   Now, Next and Later, rather than a count of all parts?", the owner answered "Yes". The Total is the equal average of
   the rows that have parts, rounded like the rows; Direction always counts and a lane with nothing in it is left out.
+- Amendment, confirmed (owner, 2026-12-20), no Total without an item: asked "Should Readiness show no figure until at
+  least one item is in any lane, with empty lanes still allowed?", the owner answered "Yes". While no item is in any
+  lane (Ideas do not count) the Total has no figure: the check, the page and the recorded score show "—" or null,
+  never 100%. Direction still shows its own figure, and an empty lane is still allowed and left out of the average.
 - Amendment, confirmed (owner, 2026-12-20), the first bucket's name: asked "Should the bucket be named Direction?",
   the owner answered "Yes". The bucket first named Foundations is Direction, in the check's output, its JSON and the
   page; quotes of earlier answers keep the word they were given in.

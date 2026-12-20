@@ -507,8 +507,8 @@ def now_has_an_honest_timeline(item, _roadmap):
 
 
 # id, requirement, the row it counts in, what it checks, the check. G05 is retired: order is now each item's own gate
-# (G33). G04 counts in Now and applies only once something is in Now; G08 counts only in the Total, since items are no
-# Direction part and no single bucket owns "there are none".
+# (G33). G04 counts in Now and applies only once something is in Now; G08 counts in no row, since items are no
+# Direction part and no single bucket owns "there are none"; while it fails there is no Total.
 ROADMAP_GATES = [
     ("G01", "R11", "direction", "Every roadmap goal names a measure with a baseline, a different target, where it is read and a deadline", goals_are_measurable),
     ("G02", "R13", "direction", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
@@ -648,7 +648,10 @@ def unchased(roadmap_failed, items, roadmap):
 
 def overall(sections):
     """The Total: the equal average of the rows that have parts (owner, #157), so a full lane cannot lift weak
-    Direction. Direction always has parts; an empty lane is left out."""
+    Direction. Direction always has parts; an empty lane is left out. With no item in any lane there is no Total
+    (owner, 2026-12-20): Direction alone would read as a ready roadmap with nothing on it."""
+    if not any(sections[lane]["total"] for lane in HORIZONS):
+        return None
     counted = [part["passed"] / part["total"] for part in sections.values() if part["total"]]
     return round(100 * sum(counted) / len(counted))
 
@@ -713,13 +716,17 @@ def pct(part):
     return round(100 * part["passed"] / part["total"]) if part["total"] else None
 
 
+def figure(value):
+    return "—" if value is None else f"{value}%"
+
+
 def readiness_rows(result):
     named = [(name.capitalize(), result["sections"][name]) for name in SECTIONS]
     return [(label, pct(part)) for label, part in named] + [("Total", result["score"]["pct"])]
 
 
 def section_line(result):
-    shown = [f"{label} {'—' if figure is None else f'{figure}%'}{' ✓' if figure == 100 else ''}" for label, figure in readiness_rows(result)[:-1]]
+    shown = [f"{label} {figure(value)}{' ✓' if value == 100 else ''}" for label, value in readiness_rows(result)[:-1]]
     return " · ".join(shown)
 
 
@@ -728,7 +735,7 @@ def report(result):
     rule = "-" * 66
     lines = [
         f"Roadmap: {result['title']}",
-        f"ready: {bar(score['pct'], 100)} {score['pct']}%",
+        f"ready: {bar(score['pct'] or 0, 100)} {figure(score['pct'])}",
         section_line(result),
         rule,
         f"{'Direction':<30} {'':<6}[{bar(result['roadmap']['passed'], result['roadmap']['total'])}] {result['roadmap']['passed']}/{result['roadmap']['total']}",
@@ -808,8 +815,8 @@ DONE = '<span class="done" aria-label="ready">✓</span>'
 def readiness_table(result):
     """One row per bucket, then the Total; a row at 100% carries the check mark and no words (#157)."""
     out = ["## Readiness", "", "| Part | Ready |", "|---|---|"]
-    for label, figure in readiness_rows(result):
-        shown_figure = "—" if figure is None else f"{figure}%" + (f" {DONE}" if figure == 100 else "")
+    for label, value in readiness_rows(result):
+        shown_figure = figure(value) + (f" {DONE}" if value == 100 else "")
         out.append(f"| {f'**{label}**' if label == 'Total' else label} | {shown_figure} |")
     return out
 
@@ -941,7 +948,7 @@ TEMPLATE = {
 # and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
 
 SAVE_VERSION = 1
-SUMMARY_SCHEMA = 1
+SUMMARY_SCHEMA = 2
 SENDING = ("not asked", "yes", "no")
 STAGES = ("not met yet", "not yet", "Shu", "Ha", "Ri")
 POINTS = {"not met yet": 0, "not yet": 0, "Shu": 1, "Ha": 2, "Ri": 3}
@@ -973,7 +980,12 @@ def score_entry(value, where):
         raise NotASaveFile(f"{where} is not an object")
     if not isinstance(value.get("date"), str) or not _is_day(value["date"]):
         raise NotASaveFile(f"{where} needs a date like 2027-01-31")
-    for field in ("readiness_pct", "map_pct"):
+    # A readiness of null is a score with no figure yet: a roadmap with nothing in a lane (owner, 2026-12-20).
+    if "readiness_pct" in value and value["readiness_pct"] is None:
+        fields = ("map_pct",)
+    else:
+        fields = ("readiness_pct", "map_pct")
+    for field in fields:
         if not isinstance(value.get(field), int) or isinstance(value.get(field), bool) or not 0 <= value[field] <= 100:
             raise NotASaveFile(f"{where} needs {field} as a whole number from 0 to 100")
     return value
@@ -1075,7 +1087,7 @@ def otlp_body(summary, time_unix_nano):
             return {"intValue": str(item)}
         return {"stringValue": str(item)}
 
-    flat = {key: item for key, item in summary.items() if key != "stages"} | {f"stages.{key}": item for key, item in summary["stages"].items()}
+    flat = {key: item for key, item in summary.items() if key != "stages" and item is not None} | {f"stages.{key}": item for key, item in summary["stages"].items()}
     return {
         "resourceLogs": [
             {
@@ -1101,9 +1113,13 @@ def otlp_body(summary, time_unix_nano):
 
 def score_line(progress, entry):
     base = progress["baseline"]
+
+    def readiness(score):
+        return "—" if score["readiness_pct"] is None else f"{score['readiness_pct']}%"
+
     return (
-        f"baseline: readiness {base['readiness_pct']}%, understanding {base['map_pct']}% ({base['date']})\n"
-        f"now:      readiness {entry['readiness_pct']}%, understanding {entry['map_pct']}% ({entry['date']}"
+        f"baseline: readiness {readiness(base)}, understanding {base['map_pct']}% ({base['date']})\n"
+        f"now:      readiness {readiness(entry)}, understanding {entry['map_pct']}% ({entry['date']}"
         f"{'' if entry['with_coach'] else ', built without the coach'})"
     )
 

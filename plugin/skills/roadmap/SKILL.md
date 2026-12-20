@@ -135,8 +135,8 @@ Every part the gates need is drawn out by question, never left empty because nob
 ready, and before you finish, ask for each part the person has not yet been asked: by when the goal should be reached,
 how soon they want each item worked on, and then what that horizon needs, such as which quarter for an item wanted
 next, or the earliest and latest dates for one wanted now. A part they were asked and could not answer stays empty
-with its open question; a part never asked is your gap, not theirs. An item never asked how soon stays unplaced in
-what you tell them, whatever horizon the file holds by default.
+with its open question; a part never asked is your gap, not theirs. An item never asked how soon has no horizon in
+the file, and capacity's unit and buffer stay empty until they give them.
 
 ## Finishing
 

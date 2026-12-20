@@ -19,7 +19,7 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
    Items cannot be ordered without the goal, but a goal waiting on someone else's number does not hold the session:
    record the open question and go on to the candidates.
 2. **The candidates.** What they are considering doing, as short titles. Do not judge them yet. Fills each item's `id`
-   and `title`.
+   and `title`, with `horizon` left empty until step 4.
 3. **Each candidate, most important first.** Who is stuck today and what it costs them, how fixing that would show up
    in the goal's number, what they have seen that says the problem is real, how sure they are, and how they expect to
    solve it. Fills `problem`, `moves_goal`, `evidence`, `confidence` and `solution`.

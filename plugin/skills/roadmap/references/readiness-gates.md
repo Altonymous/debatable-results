@@ -20,10 +20,12 @@ These apply once, to the whole roadmap.
 
 ## Item gates
 
-An item is checked against the bar for the horizon it is filed under.
+An item is checked against the bar for the horizon it is filed under. An item the person has not placed yet has no
+horizon: it fails G09 and is held to the Later bar without G12, since nobody has said it carries no date.
 
 | Gate | Later | Next | Now | Passes when |
 |---|---|---|---|---|
+| G09 | | | | It has the horizon the person chose. Applies only to an item with none |
 | G10 | yes | yes | yes | The problem says who has it and what it costs them (at least six words) |
 | G11 | yes | yes | yes | It says how solving the problem moves the goal metric |
 | G12 | yes | | | It carries no date and no quarter |

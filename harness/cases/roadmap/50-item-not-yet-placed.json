@@ -1,0 +1,21 @@
+{
+  "about": "An item the person has not placed yet fails G09 alone and is not held to Later's no-date gate.",
+  "change": [
+    [
+      "set",
+      "items.3.horizon",
+      ""
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "D": [
+        "G09"
+      ]
+    },
+    "ready_for": {
+      "D": "later"
+    }
+  }
+}

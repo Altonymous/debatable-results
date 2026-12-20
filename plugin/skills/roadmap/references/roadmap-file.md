@@ -2,8 +2,8 @@
 
 One JSON object. The script's `template` command (`references/checking.md`) prints an empty one with no items, and
 `assets/example-roadmap.json` is a full example. Until the first item is added, the check fails G08. Each item
-carries the horizon the person chose. Leave a field empty (`""`, `null`, `[]`) when the answer is not known;
-the check reports the gap.
+carries the horizon the person chose, and none until they choose one. Leave a field empty (`""`, `null`, `[]`) when
+the answer is not known; the check reports the gap.
 
 ## Top level
 
@@ -32,7 +32,7 @@ confirms the absolute number when the baseline arrives.
 |---|---|---|
 | `id` | Short unique label, such as `A` | all |
 | `title` | A few words | all |
-| `horizon` | `now`, `next` or `later` | all |
+| `horizon` | `now`, `next` or `later`; empty (`""`) until the person chooses one | all |
 | `problem` | Who has the problem and what it costs them | all |
 | `moves_goal` | How solving it moves the goal metric | all |
 | `solution` | The approach the team expects to take | next, now |
@@ -55,4 +55,5 @@ confirms the absolute number when the baseline arrives.
 ## Sizes and capacity use one unit
 
 The check adds the `high` estimate of every Now item and compares the total with `capacity.available` less the buffer.
-The units must be the same text, so pick one (person-weeks is the usual choice) and use it throughout.
+The units must be the same text: use the unit the person gives for capacity, and ask for sizes in it. The template
+leaves the unit and the buffer empty until the person gives them.

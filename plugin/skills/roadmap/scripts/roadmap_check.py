@@ -58,6 +58,12 @@ def obj(value):
     return value if isinstance(value, dict) else {}
 
 
+def placed(item):
+    """The horizon the person chose for the item, or None when they have not chosen one yet."""
+    horizon = obj(item).get("horizon")
+    return horizon if horizon in HORIZONS else None
+
+
 def rows(value):
     return value if isinstance(value, list) else []
 
@@ -149,7 +155,7 @@ def dependencies_hold(roadmap):
         for other in rows(item.get("depends_on")):
             if other not in items:
                 return f"Item {item['id']} depends on {other}, which is not on the roadmap"
-            if rank[items[other]["horizon"]] > rank[item["horizon"]]:
+            if placed(item) and placed(items[other]) and rank[items[other]["horizon"]] > rank[item["horizon"]]:
                 return f"Item {item['id']} ({item['horizon']}) depends on {other}, which is only in {items[other]['horizon']}"
     state = {}
 
@@ -252,6 +258,10 @@ def later_has_no_date(item, _roadmap):
     return None if kind in ("", "none") else "A Later item carries no date or quarter; a date this far out is a guess that reads as a promise"
 
 
+def has_a_horizon(item, _roadmap):
+    return None if placed(item) else "Not yet placed: ask how soon the person wants it worked on"
+
+
 def has_a_hypothesis(item, _roadmap):
     return None if text(item.get("solution")) else "No solution hypothesis yet"
 
@@ -337,7 +347,10 @@ ROADMAP_GATES = [
     ("G07", "R25", "Every open question is due before what it blocks needs the answer", answers_arrive_in_time),
     ("G08", "R25", "The roadmap has at least one item", has_items),
 ]
+# A gate that lists no horizon applies only to an item not yet placed, which is otherwise held to the Later bar
+# without its timeline shape: nobody has said it carries no date.
 ITEM_GATES = [
+    ("G09", "R10", (), False, "Has the horizon the person chose", has_a_horizon),
     ("G10", "R5", ("later", "next", "now"), False, "States the problem and who has it", states_the_problem),
     ("G11", "R5", ("later", "next", "now"), False, "Says how it moves the goal metric", traces_to_the_goal),
     ("G12", "R10", ("later",), True, "Carries no date or quarter", later_has_no_date),
@@ -370,8 +383,8 @@ def read_structure(roadmap):
         if name in seen:
             raise NotARoadmap(f"two items share the id {name}")
         seen.add(name)
-        if item.get("horizon") not in HORIZONS:
-            raise NotARoadmap(f"item {name} needs a 'horizon' of now, next or later")
+        if item.get("horizon") not in HORIZONS + (None, ""):
+            raise NotARoadmap(f"item {name} needs a 'horizon' of now, next or later, or none until the person chooses one")
         if not all(isinstance(other, str) for other in rows(item.get("depends_on"))):
             raise NotARoadmap(f"item {name}: 'depends_on' must list item ids")
 
@@ -379,7 +392,11 @@ def read_structure(roadmap):
 def item_failures(item, roadmap, horizon, for_demotion=False):
     failed, total = [], 0
     for gate, requirement, horizons, shape, _what, check in ITEM_GATES:
-        if horizon not in horizons or (for_demotion and shape):
+        if horizon is None:
+            applies = not horizons or ("later" in horizons and not shape)
+        else:
+            applies = horizon in horizons and not (for_demotion and shape)
+        if not applies:
             continue
         total += 1
         message = check(item, roadmap)
@@ -391,7 +408,7 @@ def item_failures(item, roadmap, horizon, for_demotion=False):
 def ready_for(item, roadmap):
     """The most committed horizon whose bar the item clears, whatever horizon it was filed under."""
     for horizon in HORIZONS:
-        failed, _total = item_failures(item, roadmap, horizon, for_demotion=horizon != item["horizon"])
+        failed, _total = item_failures(item, roadmap, horizon, for_demotion=horizon != placed(item))
         if not failed:
             return horizon
     return "none"
@@ -406,7 +423,7 @@ def warnings_for(roadmap):
         words = text(item.get("problem")).split()
         if words and words[0].lower().strip(".,:") in OUTPUT_VERBS:
             found.append({"id": "W01", "message": f'Item {item["id"]}: the problem reads like something to build ("{words[0]} ..."), not a problem someone has'})
-        if item["horizon"] == "now" and text(item.get("confidence")).lower() == "low":
+        if placed(item) == "now" and text(item.get("confidence")).lower() == "low":
             found.append({"id": "W03", "message": f"Item {item['id']}: committed to Now with low confidence; consider a smaller test first"})
     return found
 
@@ -431,13 +448,13 @@ def check(roadmap):
             roadmap_failed.append({"gate": gate, "requirement": requirement, "message": message})
     passed, total, items = len(ROADMAP_GATES) - len(roadmap_failed), len(ROADMAP_GATES), []
     for item in roadmap["items"]:
-        failed, count = item_failures(item, roadmap, item["horizon"])
+        failed, count = item_failures(item, roadmap, placed(item))
         passed, total = passed + count - len(failed), total + count
         items.append(
             {
                 "id": item["id"],
                 "title": text(item.get("title")) or "Untitled",
-                "horizon": item["horizon"],
+                "horizon": placed(item),
                 "passed": count - len(failed),
                 "total": count,
                 "failed": failed,
@@ -472,8 +489,11 @@ def report(result):
     ]
     for item in result["items"]:
         label = f"{item['id']}  {item['title']}"[:30]
-        note = "" if item["ready_for"] == item["horizon"] else f"  ready for: {item['ready_for']}"
-        lines.append(f"{label:<30} {item['horizon']:<6}[{bar(item['passed'], item['total'])}] {item['passed']}/{item['total']}{note}")
+        if item["horizon"] is None:
+            note = "  not yet placed"
+        else:
+            note = "" if item["ready_for"] == item["horizon"] else f"  ready for: {item['ready_for']}"
+        lines.append(f"{label:<30} {item['horizon'] or 'unset':<6}[{bar(item['passed'], item['total'])}] {item['passed']}/{item['total']}{note}")
     lines.append(rule)
     failing = len(result["roadmap"]["failed"]) + sum(len(item["failed"]) for item in result["items"])
     lines.append("READY TO PUBLISH" if result["ready"] else f"NOT READY TO PUBLISH: {failing} gate(s) fail")
@@ -482,7 +502,7 @@ def report(result):
         lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in result["roadmap"]["failed"]]
     for item in result["items"]:
         if item["failed"]:
-            lines.append(f"Item {item['id']} ({item['horizon']})")
+            lines.append(f"Item {item['id']} ({item['horizon'] or 'not yet placed'})")
             lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in item["failed"]]
     waits = [("Roadmap", wait) for wait in result["waiting_on"]] + [(f"Item {item['id']}", wait) for item in result["items"] for wait in item["waiting_on"]]
     if waits:
@@ -553,8 +573,8 @@ def render(roadmap):
         f"- **Target:** {amount(metric, 'target')}",
         f"- **Deadline:** {shown(goal.get('deadline'))}",
     ]
-    for horizon, heading in (("now", "Now"), ("next", "Next"), ("later", "Later")):
-        chosen = [item for item in roadmap["items"] if item["horizon"] == horizon]
+    for horizon, heading in (("now", "Now"), ("next", "Next"), ("later", "Later"), (None, "Not yet placed")):
+        chosen = [item for item in roadmap["items"] if placed(item) == horizon]
         if not chosen:
             continue
         out += ["", f"## {heading}"]
@@ -570,7 +590,7 @@ def render(roadmap):
                 out.append(f"- **Success:** {measure(item.get('metric'))}")
             if text(item.get("solution")):
                 out.append(f"- **Approach:** {text(item.get('solution'))}")
-            if horizon != "later":
+            if horizon in ("now", "next"):
                 out.append(f"- **When:** {when(item)}")
             if text(item.get("owner")):
                 out.append(f"- **Owner:** {text(item.get('owner'))}")
@@ -593,7 +613,7 @@ TEMPLATE = {
     "owner": "",
     "review_date": "",
     "goal": {"statement": "", "metric": {"name": "", "baseline": None, "target": None, "unit": "", "measured_by": ""}, "deadline": ""},
-    "capacity": {"available": None, "unit": "person-weeks", "buffer_pct": 20},
+    "capacity": {"available": None, "unit": "", "buffer_pct": None},
     "items": [],
     "not_doing": [{"item": "", "reason": ""}],
     "open_questions": [{"question": "", "owner": "", "due": "", "blocks": []}],

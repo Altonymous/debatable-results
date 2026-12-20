@@ -122,7 +122,7 @@ check exits 2 when it is malformed.
 |---|---|
 | `save_version` | `1` |
 | `guide_given`, `stages_explained` | `true` once the opening guide was given, and once Shu, Ha and Ri were explained |
-| `ideas` | Each idea's stage, keyed `outcome`, `goal`, `evidence`, `prioritising`, `sizing`, `horizons`: one of `not met yet`, `not yet`, `Shu`, `Ha`, `Ri` |
+| `ideas` | Each idea's stage, keyed `outcome`, `goal`, `evidence`, `prioritising`, `sizing`, `horizons`, `direction`, `now`, `next`, `later`: one of `not met yet`, `not yet`, `Shu`, `Ha`, `Ri` |
 | `focus` | The key of the idea in current focus, or `""` |
 | `notes` | What is worth keeping that the roadmap has no field for, such as a second aim, in the person's words |
 | `stopped_at` | Where the session stopped, in a sentence, so a resumed session starts there |

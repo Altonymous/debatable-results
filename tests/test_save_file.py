@@ -77,7 +77,7 @@ def test_progress_never_changes_a_verdict_in_any_harness_case(script, module, ex
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("save_version", 2),
+        ("save_version", 3),
         ("guide_given", "yes"),
         ("ideas", {}),
         ("focus", "not an idea"),
@@ -93,6 +93,47 @@ def test_a_malformed_progress_section_is_exit_2_not_a_verdict(tmp_path, script, 
     document["progress"][field] = value
     status, _out, err = run(sys.executable, script, "check", write(tmp_path / "save.json", document))
     assert status == 2 and "progress" in err
+
+
+ROADMAP_V1_IDEAS = ("outcome", "goal", "evidence", "prioritising", "sizing", "horizons")
+
+
+def version_1(script, ideas):
+    """A save file as version 1 wrote it, before the roadmap's map gained the reasons behind its rows (#160)."""
+    document = template(script)
+    document["progress"] |= {"save_version": 1, "ideas": dict.fromkeys(ideas, "Shu") | {ideas[0]: "Ri"}}
+    return document
+
+
+def test_a_version_1_roadmap_save_file_is_still_checked(tmp_path):
+    status, _out, err = run(sys.executable, ROADMAP_SCRIPT, "check", write(tmp_path / "save.json", version_1(ROADMAP_SCRIPT, ROADMAP_V1_IDEAS)))
+    assert status in (0, 1), err
+
+
+def test_scoring_a_version_1_save_file_keeps_its_stages_and_starts_new_ideas_not_met(tmp_path):
+    path = write(tmp_path / "save.json", version_1(ROADMAP_SCRIPT, ROADMAP_V1_IDEAS))
+    status, _out, err = run(sys.executable, ROADMAP_SCRIPT, "score", path, "--date", "2026-12-20")
+    progress = json.loads(path.read_text(encoding="utf-8"))["progress"]
+    assert status == 0, err
+    assert progress["save_version"] == rc.SAVE_VERSION
+    assert progress["ideas"] == dict.fromkeys(rc.IDEAS, "not met yet") | dict.fromkeys(ROADMAP_V1_IDEAS, "Shu") | {"outcome": "Ri"}
+    assert progress["scores"][-1]["map_pct"] == round(100 * (3 + 5) / (3 * len(rc.IDEAS)))
+
+
+@pytest.mark.parametrize(("script", "module", "_example"), COACHES)
+def test_a_version_1_save_file_with_every_idea_upgrades_unchanged(tmp_path, script, module, _example):
+    document = version_1(script, module.IDEAS)
+    path = write(tmp_path / "save.json", document)
+    assert run(sys.executable, script, "score", path, "--date", "2026-12-20")[0] == 0
+    assert json.loads(path.read_text(encoding="utf-8"))["progress"]["ideas"] == document["progress"]["ideas"]
+
+
+@pytest.mark.parametrize(("script", "module", "_example"), COACHES)
+def test_a_version_1_save_file_naming_an_unknown_idea_is_exit_2(tmp_path, script, module, _example):
+    document = version_1(script, module.IDEAS)
+    document["progress"]["ideas"]["charisma"] = "Shu"
+    status, _out, err = run(sys.executable, script, "check", write(tmp_path / "save.json", document))
+    assert status == 2 and "progress.ideas" in err
 
 
 @pytest.mark.parametrize(("script", "module", "_example"), COACHES)

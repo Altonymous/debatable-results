@@ -165,6 +165,13 @@ named owner. The check also reports the most committed horizon an item is ready 
   raises is captured in their words in an Ideas area, with no bar, outside the lanes and outside the score, and shown
   on the page below Later. It moves into a lane only when the learner directs it; the coach never moves an item
   itself.
+- Amendment, confirmed (owner, 2026-12-20, #157,
+  https://github.com/Altonymous/debatable-results/issues/157#issuecomment-7894420381, owner: "Yes, add to #157"),
+  import: the coach reads a roadmap in any form it is handed and never asks for it reformatted. Each part goes in its
+  slot in the document's own words, and what the document does not say stays empty as a gap. An item the document
+  gives a time for goes in the matching lane; one with no time is an Idea. The save file records the source, the
+  script grades the converted roadmap at once, and the coach gives its readiness rows; the person's understanding
+  keeps its own baseline. Then the coach goes on with one plain question, starting with Direction.
 
 ## R25
 

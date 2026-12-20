@@ -42,7 +42,7 @@ figures, how many ideas sit at each stage, and your baseline. It holds nothing o
 
 ## The understanding map
 
-The understanding map records where you stand on each of the six ideas behind a coach's document. The ideas for each
+The understanding map records where you stand on each of the ideas behind a coach's document. The ideas for each
 coach are on its page: [Roadmap coach](Roadmap-Coach) and [Task-brief coach](Task-Brief-Coach).
 
 Each idea sits at one stage:
@@ -69,7 +69,8 @@ The map looks like this:
 
 Each met idea has a bar of nine cells: none filled for not yet, three for Shu, six for Ha, nine for Ri. An idea you
 have not met shows only its plain question, with no bar, so no score stands beside something you have not seen. The
-overall figure is the stages earned out of the most there are: three per idea, eighteen in all.
+overall figure is the stages earned out of the most there are, three per idea: thirty for the roadmap's ten ideas and
+eighteen for the task brief's six.
 
 The coach shows the map when a stage changes, when you ask "how am I doing", and at the end of the session.
 

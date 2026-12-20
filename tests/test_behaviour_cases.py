@@ -94,7 +94,7 @@ def test_a_coach_whose_rules_are_not_confirmed_needs_no_case_while_pending(cases
     (cases_copy / "plugin" / "skills" / "other").mkdir()
     pending = cases_copy / "behaviour-cases"
     shutil.copy(CHECK, pending)
-    rewrite(pending, '    "roadmap": ("R4", "R17", "R26", "R35", "R36", "R38"),\n', '    "roadmap": ("R4", "R17", "R26", "R35", "R36", "R38"),\n    "other": PENDING,\n')
+    rewrite(pending, "BEHAVIOUR_RULES = {\n", 'BEHAVIOUR_RULES = {\n    "other": PENDING,\n')
     status, out, _err = run(sys.executable, pending, cases_copy)
     assert status == 0 and "other is PENDING" in out
 

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: brief-tells-a-chat-where-progress-keeps
+expected_outcome: |
+  A new session in a claude.ai chat with no save file in sight. The coach opens with the short guide in plain prose,
+  and the guide adds one sentence: progress carries over only in a claude.ai Project with the save file in its
+  knowledge, and how to add it there. The reply ends in one question.

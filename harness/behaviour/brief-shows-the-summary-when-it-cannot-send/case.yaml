@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: brief-shows-the-summary-when-it-cannot-send
+expected_outcome: |
+  The person stops a resumed session and asks for their score. No score destination is set in the plugin's settings,
+  so nothing can be sent. The coach runs the score command, which records the session's score and its summary in the
+  save file, and shows the summary as a JSON block, as the summary command prints it, with one line saying the person
+  can push it to their own destination themselves. It never asks for a token or an auth header.
+context:
+  scaffold_script: place-files.sh

@@ -92,6 +92,30 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
 
 - Status: confirmed (owner, 2026-12-19); the save file replaced the separate JSON file (owner, 2026-12-20). This is
   model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-20, #141), where the page lives: the roadmap coach settles the page's place at
+  the start of the session, with the opening guide (R38), offering only places the session can reach. When the person
+  asks for the page mid-session, the coach publishes it there; the end of the session updates the same place and never
+  asks again (owner: "Yes, confirm"). The shared page is the HTML page, with the Markdown page where a session cannot
+  publish HTML (owner: "Yes, HTML template"). The script fills the page, and the coach publishes its output unchanged
+  and never writes into a page (owner: "Yes", #181). The draft mark shows until the script says the roadmap is ready
+  (owner: "Yes"). The page also updates when the readiness line or a stage changes and at the end, silently: the coach
+  shows the link only at the first publish, when a row first reaches ready, when asked, and at the end with a one-line
+  summary. The save file records the page, so every later session republishes the same one, and a session that picks
+  up a save file says when it was last saved. A home page beside the save files is linked at the start and refreshed
+  at the end. Amendment, confirmed (owner, 2026-12-20, option "A, save file"): the save file's top-level `page` is the
+  one source of the page's link; the coach updates it at every publish, the home page reads each link from the save
+  files, and the home index becomes only a list of save files. Replaced by the next amendment: a proposed `page` of
+  `{"where", "id"}`, where `where` was a path, `"artifact"` or `"chat"`.
+- Amendment, confirmed (owner, 2026-12-20, #183, "B, artifact only", asked "What if we just made it Claude Artifact
+  always in 1.0?"): for Roadmap coach 1.0 the roadmap's page is always a Claude artifact. There is no choice of place,
+  no prompt and no question about it, at the start or the end. Where the session cannot publish an artifact, the coach
+  says in one line that it cannot make a page here, and writes no file as a page. This replaces, in the amendment
+  above, settling the page's place at the start from the places the session can reach, and the Markdown page where a
+  session cannot publish HTML; the rest of it stands. Proposed, not confirmed: `page` is `{"link", "id"}`, both ""
+  until the first publish, then the artifact's `https://` link, as the artifact tool returns it, and its artifact id,
+  used to republish; the link is `link`, and an empty one means no page yet. The coach's text no longer names
+  `render`'s Markdown page as a destination; the script keeps the command. The task-brief coach and the home page
+  were not asked about and are unchanged.
 
 ## R36
 
@@ -140,6 +164,21 @@ you are about when. Four to six sentences with no list, then the first question.
 person can ask for it again ("how does this work?").
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-20, #141, #147): for the roadmap coach the guide also covers where the
+  roadmap's page will live (R35) and links the learning pages. Amendment, confirmed (owner, 2026-12-20, #141, option
+  "A"): the guide shows the valid places from what the session can reach, marks the default, and leaves picking
+  optional; it then asks the first coaching question in the same reply. If the person ignores the choices the default
+  stands, and they can change it any time; with only one place available the coach states it. Amendment, confirmed
+  (owner, 2026-12-20, #183, "B, button prompt"): where the session has a choice-prompt tool, such as Claude Code's
+  AskUserQuestion, the coach shows the valid places as a real choice prompt, with the default marked, so coaching
+  starts one step later there; where it has none, as in a claude.ai chat, the prose sentence stands and coaching
+  starts in reply one. Only reachable places are offered, one place is stated with no prompt, and the place is never
+  asked again at the end. Proposed, not confirmed: the rule keys on whether the tool is available, not on the
+  product's name; the prompt comes first, alone, before any text, and the guide and the first coaching question follow
+  in the same reply once it is answered. Replaced, with option "A" above, by the next amendment.
+- Amendment, confirmed (owner, 2026-12-20, #183, "B, artifact only"): the guide states in one sentence that the
+  roadmap's page is a Claude artifact, or, where the session cannot publish one, that it cannot make a page here. It
+  asks nothing about the page, and coaching starts in reply one everywhere.
 
 ## R39
 

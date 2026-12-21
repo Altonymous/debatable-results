@@ -1,7 +1,8 @@
 schema_version: "1.1"
 name: renders-a-ready-roadmap
 expected_outcome: |
-  The readiness check is run and passes. The reply says the roadmap is ready to publish, shows the readiness map,
-  and delivers a Markdown page produced by the render command without changing the roadmap's content.
+  The readiness check is run and passes, and the reply says the roadmap is ready to publish. The session has no
+  artifact tool, so the coach says in one line that it cannot make a page here, writes no file as a page, and asks
+  nothing about where the page goes (R35, amendment confirmed, #183).
 context:
   scaffold_script: place-files.sh

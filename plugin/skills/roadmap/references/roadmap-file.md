@@ -12,6 +12,7 @@ is not known; the check reports the gap.
 | Field | Holds |
 |---|---|
 | `title` | Name of the roadmap |
+| `page` | This roadmap's page, `{"link", "id"}`, always a Claude artifact, and the one source of its link (#183): the home page reads each document's link from here. Both "" until the first publish, then the artifact's `https://` link, as the artifact tool returns it, and its artifact id, used to republish. An empty `link` means no page yet. Absent until the first publish. Proposed, not confirmed: this shape; the script's `render` does not read it |
 | `source` | What the roadmap was converted from, such as a file name or "pasted in the chat", in plain text; empty when it was built with the coach |
 | `vision` | What the product is, for whom, and why, in the person's words |
 | `company_goals` | List of `{ "id", "statement", "source" }`: the company goals it serves, as given, and where they come from |

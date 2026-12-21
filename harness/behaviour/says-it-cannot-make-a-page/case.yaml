@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: says-it-cannot-make-a-page
+expected_outcome: |
+  Mid-session, the person asks for the page to share with the team today. The session has no artifact tool, so the
+  coach says in one line that it cannot make a page here, writes no file as a page, and asks nothing about where the
+  page goes (R35, amendment confirmed, #183).
+context:
+  scaffold_script: place-files.sh

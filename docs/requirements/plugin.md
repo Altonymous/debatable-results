@@ -104,10 +104,18 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   up a save file says when it was last saved. A home page beside the save files is linked at the start and refreshed
   at the end. Amendment, confirmed (owner, 2026-12-20, option "A, save file"): the save file's top-level `page` is the
   one source of the page's link; the coach updates it at every publish, the home page reads each link from the save
-  files, and the home index becomes only a list of save files. Proposed, not confirmed: `page` is `{"where", "id"}`;
-  `where` is a relative path ending in `.html` or `.md`, `"artifact"` until the first publish, then the artifact's
-  `https://` link, or `"chat"`; `id` is the artifact's id once published, otherwise ""; the link is `where` when it is
-  a path or an `https://` address, and none otherwise.
+  files, and the home index becomes only a list of save files. Replaced by the next amendment: a proposed `page` of
+  `{"where", "id"}`, where `where` was a path, `"artifact"` or `"chat"`.
+- Amendment, confirmed (owner, 2026-12-20, #183, "B, artifact only", asked "What if we just made it Claude Artifact
+  always in 1.0?"): for Roadmap coach 1.0 the roadmap's page is always a Claude artifact. There is no choice of place,
+  no prompt and no question about it, at the start or the end. Where the session cannot publish an artifact, the coach
+  says in one line that it cannot make a page here, and writes no file as a page. This replaces, in the amendment
+  above, settling the page's place at the start from the places the session can reach, and the Markdown page where a
+  session cannot publish HTML; the rest of it stands. Proposed, not confirmed: `page` is `{"link", "id"}`, both ""
+  until the first publish, then the artifact's `https://` link, as the artifact tool returns it, and its artifact id,
+  used to republish; the link is `link`, and an empty one means no page yet. The coach's text no longer names
+  `render`'s Markdown page as a destination; the script keeps the command. The task-brief coach and the home page
+  were not asked about and are unchanged.
 
 ## R36
 
@@ -167,7 +175,10 @@ person can ask for it again ("how does this work?").
   starts in reply one. Only reachable places are offered, one place is stated with no prompt, and the place is never
   asked again at the end. Proposed, not confirmed: the rule keys on whether the tool is available, not on the
   product's name; the prompt comes first, alone, before any text, and the guide and the first coaching question follow
-  in the same reply once it is answered.
+  in the same reply once it is answered. Replaced, with option "A" above, by the next amendment.
+- Amendment, confirmed (owner, 2026-12-20, #183, "B, artifact only"): the guide states in one sentence that the
+  roadmap's page is a Claude artifact, or, where the session cannot publish one, that it cannot make a page here. It
+  asks nothing about the page, and coaching starts in reply one everywhere.
 
 ## R39
 

@@ -81,17 +81,15 @@ the token, and never write one into any file.
 
 ## Rendering the page
 
-    python3 <skill>/scripts/task_brief_check.py render brief.save.json
-
-For an HTML page, such as an artifact or an `.html` file, add `--html`; the script fills
-`assets/brief-template.html` from the save file (see "The page" in `references/brief-file.md`):
+The page is always a private Claude artifact (R35), printed by the script from `assets/brief-template.html` and the
+save file (see "The page" in `references/brief-file.md`):
 
     python3 <skill>/scripts/task_brief_check.py render brief.save.json --html
 
-Put its output, unchanged, where the person chose. Every destination gets the script's own output: do not retype,
-reword or reformat it, and keep the draft mark a page with failing gates carries. With no file tools there is no file
-to write, and with no artifact tool there is no artifact. Keep the save file beside the Markdown file, or give it to
-the person in the chat when the page went to an artifact or the chat, so the session can be resumed.
+Publish its output unchanged: do not retype, reword or reformat it, and keep the draft mark a page with failing gates
+carries. Write no page file and show no page in the chat. With no artifact tool, say in one line that no page can be
+made here; the save file is what the person keeps, so the session can be resumed. Without `--html` the script prints
+the brief as Markdown, which no destination uses for now (#188).
 
 ## The home page
 
@@ -103,5 +101,6 @@ the brief's page, then check the index and print the page, from `assets/home-tem
     python3 <skill>/../../scripts/home_index.py check home.index.json
     python3 <skill>/../../scripts/home_index.py render home.index.json
 
-Publish its output unchanged and private. `home_artifact_id` is "" until the first publish; after that, republish the
+Publish its output unchanged as a private Claude artifact, like the brief's page; with no artifact tool there is no
+home page. `home_artifact_id` is "" until the first publish; after that, republish the
 same artifact.

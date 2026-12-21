@@ -50,7 +50,7 @@ def test_a_ready_brief_prints_every_section_its_figures_and_no_draft_mark(tmp_pa
     for section in ("Scope", "Start here", "Checks", "Done when", "Open questions"):
         assert f"<h2>{section}</h2>" in page
     words = text_of(page)
-    assert f"{result['score']['passed']} of {result['score']['total']}" in words and "Draft" not in words
+    assert f"Readiness {round(100 * result['score']['passed'] / result['score']['total'])}%" in words and "Draft" not in words
     assert chips(page) == [("ok", chip) for chip in tb.CHIPS.values()]
     for value in (ready_brief["outcome"], ready_brief["owner"], *ready_brief["scope"]["in"], DAY):
         assert value in words
@@ -66,7 +66,7 @@ def test_an_empty_brief_prints_a_draft_with_its_gaps_and_dashes(tmp_path):
     failed = {entry["gate"] for entry in result["brief"]["failed"]}
     assert not result["ready"] and not LEFT_OVER.search(page)
     assert "Draft: not ready to hand over" in text_of(page)
-    assert f"{result['score']['passed']} of {result['score']['total']}" in text_of(page)
+    assert f"Readiness {round(100 * result['score']['passed'] / result['score']['total'])}%" in text_of(page)
     assert chips(page) == [("gap" if gate in failed else "ok", chip) for gate, chip in tb.CHIPS.items()]
     assert "None open." in page and "—" in page
 
@@ -98,14 +98,14 @@ def home(tmp_path, ready_brief):
     progress = json.loads(run(sys.executable, TASK_BRIEF_SCRIPT, "template")[1])["progress"]
     progress["ideas"] |= {"outcome": "Shu", "done": "Ha"}
     progress["stopped_at"] = "Asked who accepts the work."
-    save(tmp_path / "brief.save.json", ready_brief | {"progress": progress})
+    save(tmp_path / "brief.save.json", ready_brief | {"progress": progress, "page": {"link": "https://claude.ai/artifact/x", "id": "x"}})
     save(tmp_path / "roadmap.save.json", roadmap)
     index = {
-        "index_version": 1,
+        "index_version": 2,
         "home_artifact_id": "",
         "documents": [
-            {"coach": "roadmap", "title": roadmap["title"], "save_file": "roadmap.save.json", "page": "", "updated": "2026-12-19"},
-            {"coach": "task-brief", "title": ready_brief["title"], "save_file": "brief.save.json", "page": "https://claude.ai/artifact/x", "updated": DAY},
+            {"coach": "roadmap", "title": roadmap["title"], "save_file": "roadmap.save.json", "updated": "2026-12-19"},
+            {"coach": "task-brief", "title": ready_brief["title"], "save_file": "brief.save.json", "updated": DAY},
         ],
     }
     return save(tmp_path / "home.index.json", index)
@@ -143,28 +143,60 @@ def test_the_home_pages_figures_are_each_coachs_own(home):
     roadmap = check_json(ROADMAP_SCRIPT, folder / "roadmap.save.json")
     brief_title = json.loads((folder / "brief.save.json").read_text(encoding="utf-8"))["title"]
     roadmap_title = json.loads((folder / "roadmap.save.json").read_text(encoding="utf-8"))["title"]
-    assert readiness(page, brief_title) == [("Ready to hand over", f"{brief['score']['passed']} of {brief['score']['total']}")]
+    assert readiness(page, brief_title) == [("Readiness", f"{round(100 * brief['score']['passed'] / brief['score']['total'])}%")]
     expected = [(name.title(), f"{round(100 * part['passed'] / part['total'])}%") for name, part in roadmap["sections"].items()]
-    assert readiness(page, roadmap_title) == [*expected, ("Total", f"{roadmap['score']['pct']}%")]
+    assert readiness(page, roadmap_title) == [*expected, ("Readiness", f"{roadmap['score']['pct']}%")]
 
 
 def test_a_roadmap_with_nothing_in_a_lane_shows_no_figure(home):
     empty = json.loads(run(sys.executable, ROADMAP_SCRIPT, "template")[1])
     save(home.parent / "roadmap.save.json", empty)
     rows = dict(readiness(home_page(home), json.loads(home.read_text(encoding="utf-8"))["documents"][0]["title"]))
-    assert rows["Now"] == rows["Total"] == "—"
+    assert rows["Now"] == rows["Readiness"] == "—"
 
 
 def test_the_home_page_prints_nothing_when_a_file_is_missing_or_the_index_is_broken(home):
     (home.parent / "roadmap.save.json").unlink()
     assert run(sys.executable, HOME_INDEX_SCRIPT, "render", home, "--date", DAY)[0] == 2
     index = json.loads(home.read_text(encoding="utf-8"))
-    save(home, index | {"index_version": 2})
+    save(home, index | {"index_version": 1})
     status, out, _ = run(sys.executable, HOME_INDEX_SCRIPT, "render", home)
     assert status == 1 and out == ""
 
 
 def test_an_empty_index_prints_an_empty_home_page(tmp_path):
-    index = save(tmp_path / "home.index.json", {"index_version": 1, "home_artifact_id": "", "documents": []})
+    index = save(tmp_path / "home.index.json", {"index_version": 2, "home_artifact_id": "", "documents": []})
     page = home_page(index)
     assert "No documents yet." in page and not LEFT_OVER.search(page)
+
+
+@pytest.mark.parametrize("link", ["javascript:alert(1)", "brief.md", "http://example.com", "https://", "https://a b", 7])
+def test_a_page_link_that_is_not_an_https_address_stops_the_home_page(home, link):
+    path = home.parent / "brief.save.json"
+    save(path, json.loads(path.read_text(encoding="utf-8")) | {"page": {"link": link, "id": "x"}})
+    status, out, err = run(sys.executable, HOME_INDEX_SCRIPT, "render", home, "--date", DAY)
+    assert status == 2 and out == "" and "page.link" in err
+
+
+def test_a_save_file_with_no_page_yet_shows_no_link(home):
+    page = home_page(home)
+    roadmap_card = page.split("Sign-in and activation", 1)[1].split("</dl>", 1)[0]
+    assert "Open the page" not in roadmap_card
+
+
+def understanding(page):
+    return re.findall(r'<section class="coach" aria-label="([^"]+)">.*?<span class="fig">([^<]+)</span>', page, flags=re.DOTALL)
+
+
+def test_each_coach_shows_its_understanding_worked_out_fresh_from_the_stages(home):
+    # The brief's stages are Shu (1 point) and Ha (2) out of 3 points for each of its 6 ideas: 3 of 18 is 17%.
+    # The roadmap's save file has no progress yet, so its figure is a dash, whatever any recorded score says.
+    assert understanding(home_page(home)) == [("Roadmap coach", "—"), ("Task-brief coach", "17%")]
+
+
+def test_a_recorded_score_does_not_change_the_understanding_figure(home):
+    path = home.parent / "brief.save.json"
+    brief = json.loads(path.read_text(encoding="utf-8"))
+    brief["progress"]["scores"] = [{"date": "2026-12-01", "readiness_pct": 10, "map_pct": 99, "with_coach": True}]
+    save(path, brief)
+    assert ("Task-brief coach", "17%") in understanding(home_page(home))

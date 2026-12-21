@@ -302,13 +302,17 @@ def bar(passed, total, width=10):
     return "█" * filled + "░" * (width - filled)
 
 
+def percent(score):
+    return round(100 * score["passed"] / score["total"])
+
+
 def report(result):
     score = result["score"]
     lines = [
         f"Task brief: {result['title']}",
-        f"ready: {bar(score['passed'], score['total'])} {score['passed']}/{score['total']} gates",
+        f"ready: {bar(score['passed'], score['total'])} {percent(score)}%",
         "-" * 66,
-        "READY TO HAND OVER" if result["ready"] else f"NOT READY TO HAND OVER: {len(result['brief']['failed'])} gate(s) fail",
+        "READY TO HAND OVER" if result["ready"] else f"NOT READY TO HAND OVER: {len(result['brief']['failed'])} part(s) missing",
     ]
     lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in result["brief"]["failed"]]
     if result["waiting_on"]:
@@ -443,9 +447,7 @@ def page_values(brief, result, today):
         "owner": dash(brief.get("owner")),
         "serves": dash(brief.get("serves")),
         "updated": today,
-        "passed": score["passed"],
-        "total": score["total"],
-        "pct": round(100 * score["passed"] / score["total"]),
+        "pct": percent(score),
         "ready": [{}] if result["ready"] else [],
         "chip": [{"chip": CHIPS[gate], "state": "gap" if gate in failed else "ok"} for gate, *_rest in BRIEF_GATES],
         "outcome": dash(brief.get("outcome")),

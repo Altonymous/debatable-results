@@ -1,0 +1,10 @@
+{
+  "about": "The save file's page, the published artifact's link and id (R35, #186), is never read by the gates, so the ready example still passes.",
+  "change": [
+    ["set", "page", {"link": "https://claude.ai/public/artifacts/0b6c1f0e", "id": "0b6c1f0e"}]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": []
+  }
+}

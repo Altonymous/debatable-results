@@ -104,3 +104,10 @@ Then check the index and print the page, from `assets/home-template.html`:
 
 Publish its output unchanged as a private Claude artifact, like the brief's page; with no artifact tool there is no
 home page. `home_artifact_id` is "" until the first publish; after that, republish the same artifact.
+
+To see what the folder already holds, before the session's first message, run
+
+    python3 <skill>/../../scripts/home_index.py look
+
+It says whether the home index is here and names every save file, and exits 0 when it finds none, as on a first
+session. Never look with `ls` or another command that fails on a file that is not there (#236).

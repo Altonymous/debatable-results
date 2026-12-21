@@ -20,6 +20,11 @@ check that they learned it, and show them their understanding growing. How is in
 If the person asked a one-off question ("what makes a good task description?"), answer it and stop. If it is unclear
 whether they want a quick answer or a working session, ask which, once.
 
+Before your first message, where you can run commands, see what the folder already holds with the plugin's `look`
+command (`references/checking.md`, "The home page"): it names the home index and every save file it finds, and exits
+0 when there is nothing, which is every first session. Never look with `ls` or any other command that fails on a
+file that is not there, since the person then sees a failed step above the guide (#236).
+
 In a new working session, open with a short guide in plain prose before your first question (R38), four to six sentences
 with no list: you ask one question at a time and never supply their answers; they end with the brief, which the bundled
 script judges ready and which you publish as a Claude artifact; a good brief answers six questions, named without
@@ -176,11 +181,12 @@ In a claude.ai chat, also write the save file at each stage change, since the ch
 The score can go to the person's own destination (R43). The destination set in this plugin's settings is
 `${user_config.otlp_endpoint}`. If that is a URL, the plugin sends each new score summary itself when you write the
 save file, once `progress.sending` is `yes`; you never see or ask for its headers or token. The first time, show the
-summary exactly as the `summary` command prints it and the destination's host, and ask whether to send it (R44). Their
-answer goes in `progress.sending` as `yes` or `no`; after `no`, send nothing until they ask. If no URL shows there, in a
-claude.ai chat, or when a write is followed by a note that the summary was not sent, show the summary as a JSON block
-and say in one line that they can push it to their own destination themselves (R45). `references/checking.md` says
-how.
+summary exactly as the `summary` command prints it and the destination's host, and ask whether to send it (R44). When
+they answer, in a resumed session too, first write `progress.sending` as `yes` or `no` in the save file, and only then
+say it is recorded: never say an answer is recorded before that write is made (#228). After `no`, send nothing until
+they ask. If no URL shows there, in a claude.ai chat, or when a write is followed by a note that the summary was not
+sent, show the summary as a JSON block and say in one line that they can push it to their own destination themselves
+(R45). `references/checking.md` says how.
 
 ## Things the person can say at any time
 

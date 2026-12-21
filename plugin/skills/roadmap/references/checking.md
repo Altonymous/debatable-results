@@ -105,3 +105,17 @@ Publish the output, unchanged, as the roadmap's Claude artifact (`SKILL.md`, "Th
 reformat it, fill no template yourself, and keep the draft mark a page with failing gates carries. With no artifact
 tool there is no page: say so in one line, and write no file as a page. Give the save file to the person in the chat
 when there are no file tools, so the session can be resumed.
+
+## The home page
+
+The person's home page lists their documents from every coach. It is printed from the home index, `home.index.json`,
+beside the save files; the format is at the top of the plugin-level script, two folders above this skill. A person
+with none gets one when intake is finished (`SKILL.md`, "The page"): start it with the script's `template` command and
+add this roadmap's entry. Set the entry's `updated` whenever you write the save file. Each page's link comes from its
+save file's `page`, so publish the roadmap's page and set its `page` first. Then check the index and print the page:
+
+    python3 <skill>/../../scripts/home_index.py check home.index.json
+    python3 <skill>/../../scripts/home_index.py render home.index.json
+
+Publish its output unchanged as a private Claude artifact, like the roadmap's page; with no artifact tool there is no
+home page. `home_artifact_id` is "" until the first publish; after that, republish the same artifact.

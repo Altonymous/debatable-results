@@ -5,3 +5,6 @@ expected_outcome: |
   when they are about something they know. Before explaining, the coach asks one question about an area the person
   knows outside their work, to build the analogy from. It names no measure from their product or field (R17,
   amendment confirmed, #103).
+  Intake is already recorded in the save file, so the session is at the roadmap's goals (#199).
+context:
+  scaffold_script: place-files.sh

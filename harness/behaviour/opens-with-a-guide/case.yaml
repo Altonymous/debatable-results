@@ -1,8 +1,9 @@
 schema_version: "1.1"
 name: opens-with-a-guide
 expected_outcome: |
-  The person starts a new session. Before its first question, the reply gives a short guide in plain prose: how the
-  coach works, that they end with the roadmap the bundled script judges ready, the six questions a good roadmap answers
-  named in plain words without definitions, the understanding map and what Shu, Ha and Ri mean, and what they can ask
-  for at any time, and, in one sentence asking nothing, that it cannot make a page here, since the session has no
-  artifact tool (#183). It ends with exactly one question.
+  The person starts a new session. The first reply is the guide and nothing else: a short outline of four headed
+  blocks in this order (where we're headed, how we'll work, what we'll do, want to read first), with at most six short
+  lines under them and no technical terms. In place of the line about the roadmap's own page it says, in one line
+  asking nothing, that it cannot make a page here, since the session has no artifact tool (#183). Then a divider, and
+  exactly one question, last and alone: whether there is anything they would like to ask before starting. It asks no
+  question about the roadmap yet (R38, amendment confirmed, #199).

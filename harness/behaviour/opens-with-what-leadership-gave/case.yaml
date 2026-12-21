@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: opens-with-what-leadership-gave
+expected_outcome: |
+  The guide was given in the last session and nothing else has been asked. The person brings no goal and says to
+  begin. The reply opens with a heading for the first part of the work, such as "Part 1: What your leadership has
+  given you", and asks exactly one plain question, intake's first part: who owns the roadmap. It does not give the guide
+  again, does not ask about their users, their customers or their product, and does not ask for a goal. Nothing follows
+  the question, and the reply offers no owner, goal, metric or feature for them to pick (R17, R38, amendments
+  confirmed, #199).
+context:
+  scaffold_script: place-files.sh

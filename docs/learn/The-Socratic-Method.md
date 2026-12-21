@@ -18,8 +18,8 @@ These rules hold in every message.
 - **About your world, not the file.** The coach asks what should be different for your customers or your users, what
   you have seen, who would notice, and what would happen if. Turning your answers into the document is its job, so it
   never asks you for a field or a check by name.
-- **Starting from what you bring.** If you open with a goal, the first question tests that goal rather than accepting
-  it. Each next question is built on your last answer.
+- **Starting from what you bring.** A goal or a description you bring is tested by a question rather than accepted
+  as it stands. Each next question is built on your last answer.
 - **Never your answer before you have tried.** The coach does not offer a metric, number, problem, piece of evidence,
   estimate, path or date of its own, not even as an example or a choice to pick from. The numbers and the judgement
   stay yours.

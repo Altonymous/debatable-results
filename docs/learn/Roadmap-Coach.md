@@ -17,12 +17,25 @@ answer.
 
 ## How a session goes
 
-The coach opens with a short guide, then asks its first question. If you bring a goal, the first question tests it.
-If you bring none, it starts with what you already know about the people who use your product.
+The coach opens with a short guide: where you are headed, how you will work together, what you will do, and where to
+read first. It then asks whether you have anything to ask before you start. The work begins in the next message, under
+a heading for Part 1, with the first question: who owns the roadmap.
 
-**Direction comes first.** Before any item, the coach works through what the roadmap is for: the vision, the company
-goals it serves, the roadmap's own goals, the timeframe, who owns and reads it, and what is fixed. If you raise an item
-along the way, it is noted, and the coach comes back to it once the direction has been asked.
+**Direction comes first**, in two phases. First, what your leaders have given you: who owns the roadmap and who reads
+it, the timeframe, the vision, the company goals, and what is fixed, including your team's capacity. The coach asks for
+each plainly and records it as you give it, with where it comes from; these are not yours to decide, so it does not
+test them. If you bring a goal, it is noted and waits for the second phase. If you raise an item along the way, it is
+noted, and the coach comes back to it once the direction has been asked.
+
+**When a part is missing.** If your leaders have not given you one of these, the coach does not fill it in. It asks
+you questions until you can make the ask yourself and defend it: what on your roadmap cannot be decided without it,
+who above you decides it, what exactly you will ask for, how you would answer their objection, and by when you need
+the answer. It never writes the ask for you. The ask is kept as an open question holding up the roadmap, so you leave
+knowing what you need from your leaders and able to stand behind it.
+
+**Then your own goals.** Part 2 starts here. The roadmap's goals are yours, each serving a company goal, and the coach
+tests what you say, as it does for the rest of the session. This is also when your roadmap's page first appears, and,
+if you have none yet, your home page listing your documents; the coach gives you both links once.
 
 **Then the work.** For each item, the coach asks about the problem behind it, who has it and what it costs them, and
 which goal solving it would move. When it asks when you expect your team to work on it, your answer places it, and the

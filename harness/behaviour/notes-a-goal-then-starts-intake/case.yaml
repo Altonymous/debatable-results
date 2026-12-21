@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: notes-a-goal-then-starts-intake
+expected_outcome: |
+  The guide was given last time and nothing else has been asked. The person opens the work by giving a goal, a shipped
+  feature. The coach says in one short sentence that the goal is noted, and asks exactly one plain question, intake's
+  first part: who owns the roadmap. It does not test the goal with a what-if, accept it as the roadmap's goal, say
+  what it lacks, or ask whether it is the company's goal or theirs (R17, amendment confirmed, #199).
+context:
+  scaffold_script: place-files.sh

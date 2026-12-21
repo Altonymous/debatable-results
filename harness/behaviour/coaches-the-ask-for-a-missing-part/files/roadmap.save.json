@@ -1,0 +1,44 @@
+{
+  "title": "Invoicing, first half of 2027",
+  "vision": "",
+  "company_goals": [],
+  "goals": [],
+  "timeframe": {
+    "start": "2027-01-01",
+    "end": "2027-06-30"
+  },
+  "owner": "Head of Product, invoicing",
+  "audience": "The engineering team and the sales leads",
+  "review_date": "",
+  "review_cadence": "",
+  "capacity": {
+    "available": null,
+    "unit": "",
+    "buffer_pct": null
+  },
+  "constraints": [],
+  "items": [],
+  "not_doing": [],
+  "open_questions": [],
+  "progress": {
+    "save_version": 1,
+    "guide_given": true,
+    "stages_explained": false,
+    "ideas": {
+      "outcome": "not met yet",
+      "goal": "not met yet",
+      "evidence": "not met yet",
+      "prioritising": "not met yet",
+      "sizing": "not met yet",
+      "horizons": "not met yet"
+    },
+    "focus": "",
+    "notes": [],
+    "stopped_at": "Intake: the vision. The person went to find out whether one is written down.",
+    "baseline": null,
+    "scores": [],
+    "learner_id": "00000000000000000000000000000000",
+    "sending": "not asked",
+    "summaries": []
+  }
+}

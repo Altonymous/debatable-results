@@ -313,11 +313,14 @@ person can ask for it again ("how does this work?").
 - Amendment, confirmed (owner, 2026-12-21, #192), the learning pages' link in every guide: asked "Should both coaches'
   opening guides give the learning-page link?", the owner answered "yes". The task-brief coach's guide gives the link
   to its learning page too, inside its four to six sentences; the rest of its guide is unchanged.
-- Amendment, proposed, not confirmed (#236): before its first message, where it can run commands, the coach sees
+- Amendment, confirmed (owner, 2026-12-21, #236), looking at the folder: in the owner's sitting of 2026-12-21 the
+  coach looked for its files with `ls`, which fails on a file that is not there, and the app showed a failed step
+  above the guide on a first session. Asked "Confirm both amendments as written?", with this one stated as "R38:
+  before its first message the coach looks at the folder with the `look` command, which never fails on a missing
+  file.", the owner answered "Yes, confirm both". Before its first message, where it can run commands, the coach sees
   what the folder holds with the `look` command of `plugin/scripts/home_index.py`, which names the home index and
-  every save file and exits 0 when it finds none. In the owner's sitting of 2026-12-21 the coach looked with `ls`,
-  which fails on a file that is not there, and the app showed a failed step above the guide on a first session. The
-  command's exit status is enforced by its unit tests; that the coach uses it is model behaviour.
+  every save file and exits 0 when it finds none. The command's exit status is enforced by its unit tests; that the
+  coach uses it is model behaviour.
 
 ## R39
 
@@ -391,9 +394,11 @@ sends only when it says yes. A "no" stops sending for that save file until the p
 
 - Status: confirmed (owner, 2026-12-20). The hook's half is enforced by `plugin/scripts/send_scores.py` and its unit
   tests; showing and asking is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
-- Amendment, proposed, not confirmed (#228): the coach writes the answer into the save file first and only then says
-  it is recorded, in a resumed session too. In the behaviour run of 2026-12-21 the task-brief coach said a "no" was
-  recorded while the save file still held `not asked`. Both coaches' `SKILL.md` say it in the same words.
+- Amendment, confirmed (owner, 2026-12-21, #228), write before saying: in the behaviour run of 2026-12-21 the
+  task-brief coach said a "no" was recorded while the save file still held `not asked`. Asked "Confirm both amendments
+  as written?", with this one stated as "R44: the coach writes your yes or no into the save file first, and only then
+  says it is recorded.", the owner answered "Yes, confirm both". The coach writes the answer into the save file first
+  and only then says it is recorded, in a resumed session too. Both coaches' `SKILL.md` say it in the same words.
 
 ## R45
 

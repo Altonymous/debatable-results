@@ -23,7 +23,7 @@ want a quick answer or a working session, ask which, once.
 Before your first message, where you can run commands, see what the folder already holds with the plugin's `look`
 command (`references/checking.md`, "The home page"): it names the home index and every save file it finds, and exits
 0 when there is nothing, which is every first session. Never look with `ls` or any other command that fails on a
-file that is not there, since the person then sees a failed step above the guide (#236).
+file that is not there, since the person then sees a failed step above the guide (R38, amendment confirmed, #236).
 
 In a new working session, the first message is the guide and nothing else (R38, amendment confirmed, #199): a short
 outline of four headed blocks, in this order, with at most six short lines under them in all. Use words anyone would
@@ -357,10 +357,10 @@ The score can go to the person's own destination (R43). The destination set in t
 save file, once `progress.sending` is `yes`; you never see or ask for its headers or token. The first time, show the
 summary exactly as the `summary` command prints it and the destination's host, and ask whether to send it (R44). When
 they answer, in a resumed session too, first write `progress.sending` as `yes` or `no` in the save file, and only then
-say it is recorded: never say an answer is recorded before that write is made (#228). After `no`, send nothing until
-they ask. If no URL shows there, in a claude.ai chat, or when a write is followed by a note that the summary was not
-sent, show the summary as a JSON block and say in one line that they can push it to their own destination themselves
-(R45). `references/checking.md` says how.
+say it is recorded: never say an answer is recorded before that write is made (R44, amendment confirmed, #228).
+After `no`, send nothing until they ask. If no URL shows there, in a claude.ai chat, or when a write is followed by a
+note that the summary was not sent, show the summary as a JSON block and say in one line that they can push it to
+their own destination themselves (R45). `references/checking.md` says how.
 
 ## Things the person can say at any time
 

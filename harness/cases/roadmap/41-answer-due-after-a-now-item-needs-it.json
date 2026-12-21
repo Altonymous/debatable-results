@@ -1,17 +1,25 @@
 {
-  "about": "A question blocking a Now item must be due before the item's earliest date.",
+  "about": "A question blocking a Now item must be due before the item's earliest date; while it is open the item is also short G36.",
   "change": [
     [
       "set",
       "open_questions.0.due",
       "2027-03-01"
+    ],
+    [
+      "set",
+      "open_questions.0.blocks",
+      [
+        "A"
+      ]
     ]
   ],
   "expect": {
     "exit": 1,
     "items": {
       "A": [
-        "G35"
+        "G35",
+        "G36"
       ]
     }
   }

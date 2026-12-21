@@ -8,7 +8,7 @@
 Filled by scripts/roadmap_check.py render --html, never by hand. A name in double braces is a value the script
 fills, escaped. A block between "REPEAT name" and "END name" comments is copied once per entry the script gives it,
 and left out when it gives none, so an optional part is a block with one entry or none. Every value comes from the
-save file or the script's own check. The style block is the approved style guide's, copied unchanged.
+save file or the script's own check. The style block is the approved style guide's.
 Grounded in Now / Next / Later (Janna Bastow), the GO product roadmap (Roman Pichler), "Product Roadmaps
 Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Marty Cagan).
 -->
@@ -241,8 +241,7 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
               margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) var(--space-6);
               padding: var(--space-4) var(--space-6); }
   @media (max-width: 600px) { .masthead { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-5); padding: var(--space-4); } }
-  /* Title and overall readiness share the first line; the details and then the rest of the frame get lines of their
-     own below, so none of them squeezes the readiness block. */
+  /* Title and overall readiness share the first line; the review and update dates sit under the title. */
   .mast-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-6);
               }
   .masthead h1 { font-size: var(--fs-md); font-weight: var(--fw-strong); letter-spacing: 0; color: var(--mast-ink); margin: 0; }
@@ -250,23 +249,28 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   .masthead .draft { color: var(--mast-strong); background: transparent; border-color: var(--mast-muted); }
   /* Each detail is a dt/dd pair in its own div, so the row wraps pair by pair instead of squeezing the readiness figure. */
   .mast-top dl.meta { grid-column: 1; grid-row: 2; }
-  /* On a wide screen both detail lines share one set of columns, so each part sits under the one above it.
-     Constraints, the part that grows, takes the last columns. */
-  @media (min-width: 1100px) {
-    .mast-top { grid-template-columns: max-content max-content max-content minmax(0, 1fr) auto; }
-    .mast-top h1 { grid-column: 1 / 5; grid-row: 1; }
-    .mast-top dl.meta { grid-column: 1 / 5; display: grid; grid-template-columns: subgrid; }
-    .mast-top dl.meta.frame > div:last-child { grid-column: 3 / -1; }
-    .mast-top .overall { grid-column: 5; grid-row: 1 / span 3; }
-  }
-  .mast-top dl.meta.frame { grid-row: 3; padding-top: var(--space-3); border-top: 1px solid var(--mast-line); }
-  dl.meta .held { margin-left: var(--space-2); color: var(--mast-muted); }
-  ul.constraints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 0; }
-  /* The divider sits after each item, not before, so a wrapped line starts flush with the first. */
-  ul.constraints li:not(:last-child) { margin-right: var(--space-3); padding-right: var(--space-3); border-right: 1px solid var(--mast-line); }
-  @media (max-width: 700px) { ul.constraints { flex-direction: column; } ul.constraints li:not(:last-child) { margin-right: 0; padding-right: 0; border-right: 0; } }
   .masthead .chip.gap { color: var(--mast-muted); border-color: var(--mast-muted); }
   .masthead .chip.gap::before { color: var(--mast-muted); }
+
+  /* The parts Direction counts beside vision and goals: who owns the roadmap, who reads it, the period it covers and
+     the limits it works within. They sit in the panel that counts them, in the page's own colours. Two lines on a
+     wide screen share one set of columns; Constraints, the part that grows, takes the rest of its line. */
+  dl.frame { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3) var(--space-6);
+             margin: var(--space-4) 0 0; font-size: var(--fs-base); line-height: 1.35; }
+  dl.frame dt { color: var(--muted); font-size: var(--fs-xs); margin-bottom: 2px; }
+  dl.frame dd { margin: 0; color: var(--text); }
+  dl.frame .held { margin-left: var(--space-2); color: var(--muted); }
+  @media (min-width: 1000px) {
+    dl.frame { grid-template-columns: max-content fit-content(100ch) max-content minmax(0, 1fr); }
+    dl.frame > .capacity { grid-column: 1; }
+    dl.frame > .limits { grid-column: 2 / -1; }
+  }
+  dl.frame + .dir-step { margin-top: var(--space-6); }
+  ul.constraints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 0; }
+  /* The divider sits after each item, not before, so a wrapped line starts flush with the first. */
+  ul.constraints li { margin: 0; }
+  ul.constraints li:not(:last-child) { margin-right: var(--space-3); padding-right: var(--space-3); border-right: 1px solid var(--line); }
+  @media (max-width: 700px) { ul.constraints { flex-direction: column; } ul.constraints li:not(:last-child) { margin-right: 0; padding-right: 0; border-right: 0; } }
   dl.meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--fs-sm); line-height: 1.35; }
   dl.meta dt { color: var(--mast-muted); font-size: var(--fs-xs); }
   dl.meta dd { margin: 0; color: var(--mast-ink); }
@@ -299,15 +303,11 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   .step-head { font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; color: var(--text); margin: 0 0 var(--space-3); padding: 0; border: 0; }
   .step-head::before { content: none; }
   .vision { font-size: var(--fs-xl); line-height: 1.3; color: var(--text); margin: 0; text-wrap: pretty; }
-  /* Company goals are inherited, not this roadmap's own: a single strip with its label inline, so it never lines up
-     with the roadmap goals' columns and suggests a pairing that is not there. */
-  /* Narrower columns than the roadmap goals below, so the two lists never line up as if paired. */
-  ul.company-goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-                     gap: var(--space-3) var(--space-6); font-size: var(--fs-sm); }
-  /* Company goals are inherited references, so they sit quietly in one grey band: smaller text and a thin rule in
-     each label's colour. Roadmap goals below are this roadmap's own and stay on the open panel with a thick rule and
-     a large headline, so the two kinds never read as one list. */
-  .company { background: var(--sunk); border-radius: var(--radius-md); padding: var(--space-4); }
+  /* Company goals are inherited, not this roadmap's own, so they stay quiet: body-size text and a thin rule in each
+     label's colour, under a heading like the other steps. Roadmap goals below keep the thick rule and the large
+     headline, so the two kinds never read as one list. One company goal takes the full width; several share it. */
+  ul.company-goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+                     gap: var(--space-3) var(--space-6); font-size: var(--fs-base); }
   ul.company-goals li { margin: 0; display: flex; gap: var(--space-2); align-items: baseline;
                         padding-left: var(--space-3); border-left: 2px solid var(--ca, var(--line-strong)); }
   ul.company-goals li:has(> .co-1) { --ca: var(--co-1); --cb: var(--co-1-bg); }
@@ -320,7 +320,7 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   ul.company-goals li:has(> .co-8) { --ca: var(--co-2); --cb: var(--co-1-bg); }
   ul.company-goals li:has(> .co-9) { --ca: var(--co-3); --cb: var(--co-2-bg); }
 
-  ul.company-goals .src { display: block; color: var(--muted); font-size: var(--fs-xs); }
+  ul.company-goals .src { display: block; color: var(--muted); font-size: var(--fs-sm); }
 
   /* Goal labels tie a card to the goal it serves: the same R1 sits on the goal and on every card that serves it.
      Roadmap goals are solid, company goals are outlined, so the two never read as one list. */
@@ -411,12 +411,12 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
      roadmap is ready. the direction panel has its own figure in its header; each lane carries its own in its header. */
   /* Overall readiness spans both lines of the top row as one block, set apart by a rule, so it balances the title
      and details instead of sitting in the corner. */
-  .overall { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+  .overall { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
              min-width: 220px; padding-left: var(--space-6); border-left: 1px solid var(--mast-line); }
   .overall .label { margin: 0 0 var(--space-1); }
   .overall .ov-fig { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; color: var(--mast-strong); white-space: nowrap; }
   .overall .bar { width: 100%; height: 8px; margin-top: var(--space-3); }
-  @media (max-width: 700px) { .mast-top { grid-template-columns: 1fr; } .overall { grid-column: 1; grid-row: 4; min-width: 0; padding: var(--space-3) 0 0; border-left: 0; border-top: 1px solid var(--mast-line); } }
+  @media (max-width: 700px) { .mast-top { grid-template-columns: 1fr; } .overall { grid-column: 1; grid-row: 3; min-width: 0; padding: var(--space-3) 0 0; border-left: 0; border-top: 1px solid var(--mast-line); } }
   .masthead .overall .bar > span { background: var(--mast-accent); }
   /* The direction panel sits on the page below the masthead as a lane-style panel: the plain card surface (it is the base the
      tinted lanes rest on), a hairline, a top rule in the brand teal and its readiness in the header. */
@@ -438,13 +438,24 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   .masthead .done { color: var(--mast-accent); }
   .masthead .bar { background: var(--mast-track); }
 
-  /* Not doing and open questions sit side by side: both are short lists that close the page. */
-  .lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--space-6); margin-top: var(--space-7); }
-  @media (max-width: 900px) { .lower { grid-template-columns: 1fr; gap: 0; } }
 
-  /* Lanes end after their last card, so a short lane leaves no empty block below it. */
-  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
-  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+  /* Lanes are stacked, Now then Next then Later, each a full-width band that folds. The lane's own head (name,
+     figure, bar) is the control, so a folded lane still shows how ready it is. */
+  .board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  details.col > summary { list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
+  details.col > summary::-webkit-details-marker { display: none; }
+  details.col > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  details.col > summary h3 { display: flex; align-items: center; gap: var(--space-2); }
+  /* The arrow says the lane folds: it points right when folded and down when open. */
+  details.col > summary h3::before, details.fold > summary h2::before, details.dir-step > summary h3::before {
+    content: ""; flex: none; width: 9px; height: 9px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+    border-radius: 0; background: none; transform: rotate(-45deg); opacity: .75; }
+  details.col[open] > summary h3::before, details.fold[open] > summary h2::before, details.dir-step[open] > summary h3::before { transform: translateY(-3px) rotate(45deg); }
+  details.col.now > summary h3 { color: var(--now); } details.col.next > summary h3 { color: var(--next); } details.col.later > summary h3 { color: var(--later); }
+  details.col:not([open]) > summary .lane-bar { margin-bottom: var(--space-1); }
+  .lane-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .lane-cards > .card { margin-bottom: 0; }
+  @media print { details > * { display: revert !important; } }
   /* Each horizon is a lane in one flat colour of its own: the fill, the top rule, the name and the bar. Cards sit on
      the plain surface with no tint and no stripe, so a lane is one colour, never layered shades of it. */
   .col { background: var(--sunk); border-radius: var(--radius-md);
@@ -465,10 +476,54 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   .now .lane-bar > span { background: var(--now); } .next .lane-bar > span { background: var(--next); } .later .lane-bar > span { background: var(--later); }
   .card { background: var(--surface); border: 1px solid var(--line);
           border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
-  .card .title { font-weight: var(--fw-strong); }
+  /* The card's readiness sits at the right of its title line, the way a lane's figure sits beside its name. */
+  /* The title line is the card's heading and its fold control: one size below the lane's name, so it never reads as
+     just another line of the card. A folded card still shows its title and how ready it is. */
+  .card .title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; letter-spacing: -0.005em; display: flex; align-items: baseline; gap: var(--space-2);
+                 list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
+  .card .title::-webkit-details-marker { display: none; }
+  .card .title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .card .title::before { content: ""; flex: none; align-self: center; width: 8px; height: 8px; border-right: 2.5px solid currentColor;
+                         border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); opacity: .6; }
+  details.card[open] > .title::before { transform: translateY(-3px) rotate(45deg); }
+  .card .title .id { margin-right: 0; }
+  .card .title .card-fig { margin-left: auto; padding-left: var(--space-4); white-space: nowrap; }
+  .now .card-fig .done { color: var(--now); } .next .card-fig .done { color: var(--next); } .later .card-fig .done { color: var(--later); }
+  /* A card reached from the open questions list is outlined, so the reader sees which one the question blocks. */
+  /* The link target sits inside the card's body: a browser opens a folded card to reach a target inside it, but not one that is the card itself. */
+  .card { position: relative; }
+  .card-anchor { position: absolute; top: 0; left: 0; scroll-margin-top: var(--space-4); }
+  .card:has(> .card-anchor:target) { outline: 2px solid var(--focus); outline-offset: 2px; }
   .card .id { color: var(--muted); font-weight: var(--fw-regular); margin-right: var(--space-1); }
-  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; font-size: var(--fs-base); }
-  .card dt { color: var(--muted); } .card dd { margin: 0; }
+  /* A card is as wide as its lane. Its fields sit in groups that belong together: why (the problem and how it
+     moves the goal), what (the approach and its chunks) and how it is measured; on a Now card, the evidence and the
+     risks follow. Labels sit above their values, as in the Direction panel, and a hairline sets each group apart.
+     The short facts (size, dates, owner) close the card on one line. A missing part shows where its value would be. */
+  .card .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-3); }
+  .card .fields + .fields { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  .card .fields > .wide { grid-column: span 2; }
+  .card dl.grp { display: block; margin: 0; padding: 0 var(--space-5); border-left: 1px solid var(--line); }
+  .card dl.grp:first-child { padding-left: 0; border-left: 0; }
+  .card dl.grp .f + .f { margin-top: var(--space-3); }
+  .card dt { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 2px; } .card dd { margin: 0; }
+  .card dl.facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); margin: var(--space-3) 0 0;
+                   padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  @media (max-width: 800px) {
+    .card .fields { grid-template-columns: minmax(0, 1fr); }
+    .card .fields > .wide { grid-column: auto; }
+    .card dl.grp { padding: 0; border-left: 0; }
+    .card dl.grp + dl.grp { margin-top: var(--space-3); }
+  }
+  /* Evidence is a short list, each piece led by its kind. The four risks sit two by two: name and status, then the note. */
+  .card ul.evidence, .card ul.risks { list-style: none; padding: 0; margin: 0; }
+  .card ul.evidence li { margin: 0 0 var(--space-1); }
+  .card ul.evidence .kind, .card .sure, .card ul.risks .status { color: var(--muted); }
+  .card ul.evidence .kind::after { content: ":"; }
+  .card ul.risks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); }
+  .card ul.risks li { margin: 0; }
+  .card ul.risks .name { font-weight: var(--fw-medium); }
+  .card ul.risks .note { display: block; }
+  @media (max-width: 800px) { .card ul.risks { grid-template-columns: minmax(0, 1fr); } }
 
   /* The goal a card serves, by the masthead's label. A missing or unrecorded goal is the gap chip in its place. */
   .serves { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-top: var(--space-2); font-size: var(--fs-base); }
@@ -480,31 +535,53 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   .card ul.chunks { list-style: none; padding: 0; margin: var(--space-1) 0 0; }
   .card ul.chunks li { margin: 2px 0; padding-left: 14px; position: relative; }
   .card ul.chunks li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .card ul.chunks li:has(> .chip) { padding-left: 0; }
+  .card ul.chunks li:has(> .chip)::before { content: none; }
   /* What a Next item must learn is not known yet, so it takes the dashed edge of a missing part. */
   .learn { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px dashed var(--gap-border); border-radius: var(--radius-md); font-size: var(--fs-base); }
   .learn .label { font-size: var(--fs-sm); color: var(--muted); margin-bottom: 2px; }
   .learn .who { display: block; color: var(--muted); margin-top: 2px; }
+  .learn .q { display: block; } .learn .q + .q { margin-top: var(--space-2); }
+  /* The questions box folds: its label is the control. */
+  details.learn > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); }
+  details.learn > summary::-webkit-details-marker { display: none; }
+  details.learn > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  details.learn > summary::before { content: ""; flex: none; width: 6px; height: 6px; border-right: 2px solid currentColor;
+                                    border-bottom: 2px solid currentColor; transform: rotate(-45deg); opacity: .75; }
+  details.learn[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+  details.learn:not([open]) > summary { margin-bottom: 0; }
 
-  /* Chips. A ready part is plain text with a tick, so a full card stays quiet; only a missing part keeps an edge, dashed and
-     hollow, so gaps stand out. State is told by edge and glyph, never by colour alone (WCAG 1.4.1).
-     A missing part is hollow and quiet: "not yet", not an error. The alt text after "/" is what a screen reader says. */
+  /* Chips. A ready part shows nothing; a missing part is a hollow, dashed chip, either "none recorded" where its value
+     would be or, for a part with no field of its own, the part's name under the card's fields. It is quiet: "not
+     yet", not an error. State is told by edge and glyph, never by colour alone (WCAG 1.4.1). The alt text after "/"
+     is what a screen reader says. */
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-1) 6px; margin-top: var(--space-3); }
+  .chips:empty { display: none; }
   .chip { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); line-height: 1.5;
           padding: 1px 9px 1px 7px; border-radius: var(--radius-pill); border: 1px solid; white-space: nowrap; }
   .chip::before { font-size: 0.95em; line-height: 1; }
-  .chip.ok { color: var(--ok-ink); background: transparent; border-color: transparent; padding-left: 0; }
-  .chip.ok::before { content: "\2713"; content: "\2713" / "Ready: "; color: var(--ok-ink); font-weight: var(--fw-strong); }
   .chip.gap { color: var(--muted); background: transparent; border-style: dashed; border-color: var(--gap-border); }
   .chip.gap::before { content: "\25CB"; content: "\25CB" / "Not yet: "; color: var(--gap-border); }
 
-  .ready { font-size: var(--fs-base); color: var(--muted); margin-top: var(--space-2); }
+  .waits { font-size: var(--fs-base); color: var(--muted); margin-top: var(--space-2); }
 
   /* Ideas are raised, not placed: no lane fill, no bar, no chips. A hollow dot says "not on the roadmap yet". */
-  .ideas { margin-top: var(--space-7); }
-  /* The sections below the lanes take the same plain heading as the steps in the direction panel: no dot, no rule. */
-  .ideas h2, .lower h2 { display: block; font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; color: var(--text);
-                         margin: 0 0 var(--space-3); padding: 0; border: 0; }
-  .ideas h2::before, .lower h2::before { content: none; }
+  /* Open questions, Ideas and Not doing follow the board, each full width. They take the same plain heading as the
+     steps in the direction panel, and each folds: its heading is the control. */
+  details.fold { margin-top: var(--space-6); }
+  details.fold > summary { list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
+  /* Company Goals and Roadmap Goals in the direction panel fold the same way. */
+  details.dir-step > summary { list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
+  details.dir-step > summary::-webkit-details-marker { display: none; }
+  details.dir-step > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  details.dir-step > summary h3 { display: flex; align-items: center; gap: var(--space-2); }
+  details.dir-step:not([open]) > summary h3 { margin-bottom: 0; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  details.fold > summary h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-lg); font-weight: 700; line-height: 1.2;
+                              color: var(--text); margin: 0 0 var(--space-3); padding: 0; border: 0; }
+  details.fold:not([open]) > summary h2 { margin-bottom: 0; }
+  .questions td:first-child a { font-weight: var(--fw-strong); }
   .ideas .note { font-size: var(--fs-sm); color: var(--muted); margin: 0 0 var(--space-3); }
   ul.ideas-list { list-style: none; padding: 0; margin: 0; columns: 3 260px; column-gap: var(--space-6); font-size: var(--fs-sm); }
   ul.ideas-list li { break-inside: avoid; margin: 0 0 var(--space-2); padding-left: 18px; position: relative; }
@@ -527,13 +604,8 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   <div class="mast-top">
     <h1>{{title}}<!-- REPEAT draft --> <span class="draft">Draft: subject to change</span><!-- END draft --></h1>
     <dl class="meta">
-      <!-- REPEAT detail --><div><dt>{{label}}</dt><dd><!-- REPEAT known -->{{value}}<!-- END known --><!-- REPEAT unknown --><span class="chip gap">none recorded</span><!-- END unknown --></dd></div>
-      <!-- END detail -->
-    </dl>
-    <dl class="meta frame">
-      <div><dt>Capacity</dt><dd><!-- REPEAT capacity -->{{available}}<!-- REPEAT held --><span class="held">{{buffer}}% held for surprises</span><!-- END held --><!-- END capacity --><!-- REPEAT no-capacity --><span class="chip gap">none recorded</span><!-- END no-capacity --></dd></div>
+      <!-- REPEAT review --><div><dt>{{label}}</dt><dd><!-- REPEAT known -->{{value}}<!-- END known --><!-- REPEAT unknown --><span class="chip gap">none recorded</span><!-- END unknown --></dd></div><!-- END review -->
       <div><dt>Updated</dt><dd>{{updated}}</dd></div>
-      <div><dt>Constraints</dt><dd><ul class="constraints"><!-- REPEAT constraint --><li>{{constraint}}</li><!-- END constraint --><!-- REPEAT no-constraint --><li><span class="chip gap">none recorded</span></li><!-- END no-constraint --></ul></dd></div>
     </dl>
     <div class="overall" aria-label="Roadmap readiness">
       <span class="label">Readiness</span><span class="ov-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span>
@@ -545,19 +617,24 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
 <!-- REPEAT direction --><section class="direction-panel" aria-labelledby="panel-name">
   <div class="direction-head"><h2 id="panel-name">Direction</h2><span class="direction-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
   <div class="bar direction-bar"><span style="width:{{pct}}%"></span></div>
+  <dl class="frame">
+    <!-- REPEAT detail --><div><dt>{{label}}</dt><dd><!-- REPEAT known -->{{value}}<!-- END known --><!-- REPEAT unknown --><span class="chip gap">none recorded</span><!-- END unknown --></dd></div>
+    <!-- END detail --><div class="capacity"><dt>Capacity</dt><dd><!-- REPEAT capacity -->{{available}}<!-- REPEAT held --><span class="held">{{buffer}}% held for surprises</span><!-- END held --><!-- END capacity --><!-- REPEAT no-capacity --><span class="chip gap">none recorded</span><!-- END no-capacity --></dd></div>
+    <div class="limits"><dt>Constraints</dt><dd><ul class="constraints"><!-- REPEAT constraint --><li>{{constraint}}</li><!-- END constraint --><!-- REPEAT no-constraint --><li><span class="chip gap">none recorded</span></li><!-- END no-constraint --></ul></dd></div>
+  </dl>
   <section class="dir-step" aria-label="Vision">
     <h3 class="step-head">Vision</h3>
     <p class="vision">{{vision}}</p>
   </section>
-  <section class="company dir-step" aria-label="Company goals">
-    <h3 class="step-head">Company goals</h3>
+  <details class="company dir-step" open>
+    <summary><h3 class="step-head">Company Goals</h3></summary>
     <ul class="company-goals">
       <!-- REPEAT company-goal --><li><span class="tag co {{co}}">{{label}}</span><span><span>{{statement}}</span><span class="src">{{source}}</span></span></li>
       <!-- END company-goal --><!-- REPEAT no-company-goal --><li class="muted">None recorded yet.</li><!-- END no-company-goal -->
     </ul>
-  </section>
-  <section class="goal-block dir-step" aria-label="Roadmap goals">
-    <h3 class="step-head">Roadmap goals</h3>
+  </details>
+  <details class="goal-block dir-step" open>
+    <summary><h3 class="step-head">Roadmap Goals</h3></summary>
     <div class="goals">
       <!-- REPEAT goal --><div class="goal-item">
         <div class="goal-head"><span class="tag {{hue}}">{{label}}</span><div class="goal-text"><p class="goal-statement">{{statement}}</p><div class="goal-serves"><span class="label">Serves</span>
@@ -571,116 +648,164 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
         <dl class="goal">
           <dt>Measure</dt><dd>{{measure}}</dd>
           <dt>By</dt><dd>{{deadline}}</dd>
-          <dt>Tracked in</dt><dd>{{tracked_in}}</dd>
+          <dt>Tracked In</dt><dd>{{tracked_in}}</dd>
         </dl>
       </div>
       <!-- END goal --><!-- REPEAT no-goal --><p class="muted">No roadmap goal recorded yet.</p><!-- END no-goal -->
     </div>
-  </section>
+  </details>
 </section><!-- END direction -->
 
 <h2 class="vh">Roadmap</h2>
 <div class="board">
 
-  <!-- REPEAT now --><div class="col now">
-    <div class="lane-head"><h3><span>Now</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
-    <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
-    <!-- REPEAT item --><div class="card">
-      <div class="title"><span class="id">{{id}}</span><span>{{title}}</span></div>
-      <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal link</span><!-- END goal-gap -->
-        <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
-      </div>
-      <dl>
-        <dt>Problem</dt><dd>{{problem}}</dd>
-        <!-- REPEAT moves --><dt>Moves goal</dt><dd>{{moves}}</dd><!-- END moves -->
-        <dt>Approach</dt><dd><span>{{solution}}</span>
-          <ul class="chunks"><!-- REPEAT chunk --><li>{{chunk}}</li><!-- END chunk --></ul></dd>
-        <dt>Success</dt><dd>{{success}}</dd>
-        <dt>Tracked in</dt><dd>{{tracked_in}}</dd>
-        <dt>Size</dt><dd>{{size}}</dd>
-        <!-- REPEAT range --><dt>Optimistic</dt><dd>{{earliest}}</dd>
-        <dt>Pessimistic</dt><dd>{{latest}}</dd><!-- END range -->
-        <!-- REPEAT fixed --><dt>Fixed</dt><dd>{{date}} because {{reason}}</dd><!-- END fixed -->
-        <dt>Owner</dt><dd>{{owner}}</dd>
-      </dl>
-      <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
-      <div class="ready">{{passed}} of {{total}} ready<!-- REPEAT waits --> · waits for {{ids}}<!-- END waits --></div>
+  <!-- REPEAT now --><details class="col now" open>
+    <summary>
+      <div class="lane-head"><h3><span>Now</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
+      <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
+    </summary>
+    <div class="lane-cards">
+      <!-- REPEAT item --><details class="card" open>
+        <summary class="title"><span class="id">{{id}}</span><span>{{title}}</span><span class="card-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></summary>
+        <span class="card-anchor" id="{{anchor}}"></span>
+        <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal Link</span><!-- END goal-gap -->
+          <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
+        </div>
+        <div class="fields">
+          <dl class="grp">
+            <div class="f"><dt>Problem</dt><dd><!-- REPEAT has-problem -->{{problem}}<!-- END has-problem --><!-- REPEAT no-problem --><span class="chip gap">none recorded</span><!-- END no-problem --></dd></div>
+            <!-- REPEAT moves --><div class="f"><dt>Moves Goal</dt><dd>{{moves}}</dd></div><!-- END moves -->
+          </dl>
+          <dl class="grp">
+            <div class="f"><dt>Approach</dt><dd><!-- REPEAT has-solution --><span>{{solution}}</span><!-- END has-solution --><!-- REPEAT no-solution --><span class="chip gap">none recorded</span><!-- END no-solution -->
+              <ul class="chunks"><!-- REPEAT chunk --><li>{{chunk}}</li><!-- END chunk --><!-- REPEAT no-chunk --><li><span class="chip gap">none recorded</span></li><!-- END no-chunk --></ul></dd></div>
+          </dl>
+          <dl class="grp">
+            <div class="f"><dt>Success</dt><dd><!-- REPEAT has-success -->{{success}}<!-- END has-success --><!-- REPEAT no-success --><span class="chip gap">none recorded</span><!-- END no-success --></dd></div>
+            <div class="f"><dt>Tracked In</dt><dd><!-- REPEAT has-tracked_in -->{{tracked_in}}<!-- END has-tracked_in --><!-- REPEAT no-tracked_in --><span class="chip gap">none recorded</span><!-- END no-tracked_in --></dd></div>
+          </dl>
+        </div>
+        <div class="fields">
+          <dl class="grp">
+            <div class="f"><dt>Evidence</dt><dd><ul class="evidence"><!-- REPEAT evidence --><li><span class="kind">{{kind}}</span> {{summary}}</li><!-- END evidence --><!-- REPEAT no-evidence --><li><span class="chip gap">none recorded</span></li><!-- END no-evidence --></ul><!-- REPEAT confidence --><span class="sure">confidence {{confidence}}</span><!-- END confidence --></dd></div>
+          </dl>
+          <dl class="grp wide">
+            <div class="f"><dt>Risks</dt><dd><ul class="risks"><!-- REPEAT risk --><li><span class="name">{{name}}</span> <span class="status">{{status}}</span><span class="note">{{note}}</span></li><!-- END risk --><!-- REPEAT no-risk --><li><span class="chip gap">none recorded</span></li><!-- END no-risk --></ul></dd></div>
+          </dl>
+        </div>
+        <dl class="facts">
+          <div class="f"><dt>Size</dt><dd><!-- REPEAT has-size -->{{size}}<!-- END has-size --><!-- REPEAT no-size --><span class="chip gap">none recorded</span><!-- END no-size --></dd></div>
+          <!-- REPEAT range --><div class="f"><dt>Optimistic</dt><dd><!-- REPEAT has-earliest -->{{earliest}}<!-- END has-earliest --><!-- REPEAT no-earliest --><span class="chip gap">none recorded</span><!-- END no-earliest --></dd></div>
+          <div class="f"><dt>Pessimistic</dt><dd><!-- REPEAT has-latest -->{{latest}}<!-- END has-latest --><!-- REPEAT no-latest --><span class="chip gap">none recorded</span><!-- END no-latest --></dd></div><!-- END range -->
+          <!-- REPEAT fixed --><div class="f"><dt>Fixed</dt><dd>{{date}} because {{reason}}</dd></div><!-- END fixed -->
+          <div class="f"><dt>Owner</dt><dd><!-- REPEAT has-owner -->{{owner}}<!-- END has-owner --><!-- REPEAT no-owner --><span class="chip gap">none recorded</span><!-- END no-owner --></dd></div>
+        </dl>
+        <!-- REPEAT asked --><details class="learn" open>
+          <summary class="label">Open Questions</summary>
+          <!-- REPEAT ask --><span class="q"><span>{{question}}</span><span class="who">{{owner}} finds out by {{due}}</span></span><!-- END ask -->
+        </details><!-- END asked -->
+        <div class="chips"><!-- REPEAT chip --><span class="chip gap">{{chip}}</span> <!-- END chip --></div>
+        <!-- REPEAT waits --><div class="waits">waits for {{ids}}</div><!-- END waits -->
+      </details>
+      <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing committed yet.</div><!-- END no-item -->
     </div>
-    <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing committed yet.</div><!-- END no-item -->
-  </div><!-- END now -->
+  </details><!-- END now -->
 
-  <!-- REPEAT next --><div class="col next">
-    <div class="lane-head"><h3><span>Next</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
-    <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
-    <!-- REPEAT item --><div class="card">
-      <div class="title"><span class="id">{{id}}</span><span>{{title}}</span></div>
-      <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal link</span><!-- END goal-gap -->
-        <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
-      </div>
-      <dl>
-        <dt>Problem</dt><dd>{{problem}}</dd>
-        <dt>Approach</dt><dd>{{solution}}</dd>
-        <dt>Early signal</dt><dd>{{early_signal}}</dd>
-        <dt>Size</dt><dd>{{size}}</dd>
-        <dt>When</dt><dd>{{quarter}}</dd>
-      </dl>
-      <div class="learn">
-        <div class="label">To learn before it is committed</div>
-        <span>{{question}}</span>
-        <span class="who">{{owner}} finds out by {{due}}</span>
-      </div>
-      <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
-      <div class="ready">{{passed}} of {{total}} ready<!-- REPEAT waits --> · waits for {{ids}}<!-- END waits --></div>
+  <!-- REPEAT next --><details class="col next" open>
+    <summary>
+      <div class="lane-head"><h3><span>Next</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
+      <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
+    </summary>
+    <div class="lane-cards">
+      <!-- REPEAT item --><details class="card" open>
+        <summary class="title"><span class="id">{{id}}</span><span>{{title}}</span><span class="card-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></summary>
+        <span class="card-anchor" id="{{anchor}}"></span>
+        <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal Link</span><!-- END goal-gap -->
+          <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
+        </div>
+        <div class="fields">
+          <dl class="grp">
+            <div class="f"><dt>Problem</dt><dd><!-- REPEAT has-problem -->{{problem}}<!-- END has-problem --><!-- REPEAT no-problem --><span class="chip gap">none recorded</span><!-- END no-problem --></dd></div>
+          </dl>
+          <dl class="grp">
+            <div class="f"><dt>Approach</dt><dd><!-- REPEAT has-solution -->{{solution}}<!-- END has-solution --><!-- REPEAT no-solution --><span class="chip gap">none recorded</span><!-- END no-solution --></dd></div>
+          </dl>
+          <dl class="grp">
+            <div class="f"><dt>Early Signal</dt><dd><!-- REPEAT has-early_signal -->{{early_signal}}<!-- END has-early_signal --><!-- REPEAT no-early_signal --><span class="chip gap">none recorded</span><!-- END no-early_signal --><!-- REPEAT confidence --> · confidence {{confidence}}<!-- END confidence --></dd></div>
+          </dl>
+        </div>
+        <dl class="facts">
+          <div class="f"><dt>Size</dt><dd><!-- REPEAT has-size -->{{size}}<!-- END has-size --><!-- REPEAT no-size --><span class="chip gap">none recorded</span><!-- END no-size --></dd></div>
+          <div class="f"><dt>When</dt><dd><!-- REPEAT has-quarter -->{{quarter}}<!-- END has-quarter --><!-- REPEAT no-quarter --><span class="chip gap">none recorded</span><!-- END no-quarter --></dd></div>
+        </dl>
+        <details class="learn" open>
+          <summary class="label">To Learn Before It Is Committed</summary>
+          <!-- REPEAT ask --><span class="q"><span>{{question}}</span><span class="who">{{owner}} finds out by {{due}}</span></span><!-- END ask --><!-- REPEAT no-ask --><span class="chip gap">none recorded</span><!-- END no-ask -->
+        </details>
+        <div class="chips"><!-- REPEAT chip --><span class="chip gap">{{chip}}</span> <!-- END chip --></div>
+        <!-- REPEAT waits --><div class="waits">waits for {{ids}}</div><!-- END waits -->
+      </details>
+      <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing shaped yet.</div><!-- END no-item -->
     </div>
-    <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing shaped yet.</div><!-- END no-item -->
-  </div><!-- END next -->
+  </details><!-- END next -->
 
-  <!-- REPEAT later --><div class="col later">
-    <div class="lane-head"><h3><span>Later</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
-    <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
-    <!-- REPEAT item --><div class="card">
-      <div class="title"><span class="id">{{id}}</span><span>{{title}}</span></div>
-      <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal link</span><!-- END goal-gap -->
-        <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
-      </div>
-      <dl>
-        <dt>Problem</dt><dd>{{problem}}</dd>
-        <!-- REPEAT trigger --><dt>Moves to Next if</dt><dd>{{trigger}}</dd><!-- END trigger -->
-      </dl>
-      <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
-      <div class="ready">{{passed}} of {{total}} ready</div>
+  <!-- REPEAT later --><details class="col later" open>
+    <summary>
+      <div class="lane-head"><h3><span>Later</span></h3><span class="lane-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></div>
+      <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
+    </summary>
+    <div class="lane-cards">
+      <!-- REPEAT item --><details class="card" open>
+        <summary class="title"><span class="id">{{id}}</span><span>{{title}}</span><span class="card-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></summary>
+        <span class="card-anchor" id="{{anchor}}"></span>
+        <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal Link</span><!-- END goal-gap -->
+          <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
+        </div>
+        <div class="fields">
+          <dl class="grp">
+            <div class="f"><dt>Problem</dt><dd><!-- REPEAT has-problem -->{{problem}}<!-- END has-problem --><!-- REPEAT no-problem --><span class="chip gap">none recorded</span><!-- END no-problem --></dd></div>
+          </dl>
+          <!-- REPEAT trigger --><dl class="grp">
+            <div class="f"><dt>Moves to Next If</dt><dd>{{trigger}}</dd></div>
+          </dl><!-- END trigger -->
+        </div>
+        <!-- REPEAT asked --><details class="learn" open>
+          <summary class="label">Open Questions</summary>
+          <!-- REPEAT ask --><span class="q"><span>{{question}}</span><span class="who">{{owner}} finds out by {{due}}</span></span><!-- END ask -->
+        </details><!-- END asked -->
+        <div class="chips"><!-- REPEAT chip --><span class="chip gap">{{chip}}</span> <!-- END chip --></div>
+        <!-- REPEAT waits --><div class="waits">waits for {{ids}}</div><!-- END waits -->
+      </details>
+      <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing parked yet.</div><!-- END no-item -->
     </div>
-    <!-- END item --><!-- REPEAT no-item --><div class="muted">Nothing parked yet.</div><!-- END no-item -->
-  </div><!-- END later -->
+  </details><!-- END later -->
 </div>
 
-<section class="ideas">
-  <h2>Ideas</h2>
+<details class="questions fold" open>
+<summary><h2>Open Questions</h2></summary>
+<table>
+  <tr><th style="width:8%">For</th><th>Question</th><th style="width:14%">Who</th><th style="width:12%">By</th></tr>
+  <!-- REPEAT question --><tr><td><!-- REPEAT target -->{{lead}}<!-- REPEAT linked --><a href="#{{anchor}}">{{id}}</a><!-- END linked --><!-- REPEAT plain -->{{name}}<!-- END plain --><!-- END target --></td><td>{{question}}</td><td>{{owner}}</td><td>{{due}}</td></tr>
+  <!-- END question --><!-- REPEAT no-question --><tr><td colspan="4" class="muted">None open.</td></tr><!-- END no-question -->
+</table>
+</details>
+
+<details class="ideas fold" open>
+<summary><h2>Ideas</h2></summary>
   <p class="note">Raised along the way and not on the roadmap yet.</p>
   <ul class="ideas-list">
     <!-- REPEAT idea --><li>{{idea}}</li><!-- END idea --><!-- REPEAT no-idea --><li class="muted">None yet.</li><!-- END no-idea -->
   </ul>
-</section>
+</details>
 
-<div class="lower">
-<section class="notdoing">
-<h2>Not doing</h2>
+<details class="notdoing fold" open>
+<summary><h2>Not Doing</h2></summary>
 <table>
-  <tr><th style="width:30%">Item</th><th>Why not</th></tr>
+  <tr><th style="width:30%">Item</th><th>Why Not</th></tr>
   <!-- REPEAT not-doing --><tr><td>{{item}}</td><td>{{reason}}</td></tr>
   <!-- END not-doing --><!-- REPEAT no-not-doing --><tr><td colspan="2" class="muted">Nothing ruled out yet.</td></tr><!-- END no-not-doing -->
 </table>
-</section>
-
-<section class="questions">
-<h2>Open questions</h2>
-<table>
-  <tr><th style="width:8%">For</th><th>Question</th><th style="width:14%">Who</th><th style="width:12%">By</th></tr>
-  <!-- REPEAT question --><tr><td>{{for}}</td><td>{{question}}</td><td>{{owner}}</td><td>{{due}}</td></tr>
-  <!-- END question --><!-- REPEAT no-question --><tr><td colspan="4" class="muted">None open.</td></tr><!-- END no-question -->
-</table>
-</section>
-</div>
+</details>
 
 <footer>Roadmap: dates and sizes are estimates, not promises. Layout after Now/Next/Later (Janna Bastow), the GO product roadmap (Roman Pichler) and <i>Product Roadmaps Relaunched</i> (Lombardo, McCarthy, Ryan, Connors).</footer>
 </body>

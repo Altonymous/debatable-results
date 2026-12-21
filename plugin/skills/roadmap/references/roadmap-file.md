@@ -86,33 +86,38 @@ leaves the unit and the buffer empty until the person gives them.
 An HTML page of the roadmap is printed by the script (`render --html`), from `assets/roadmap-template.html`; nobody
 fills it by hand. Every value on it comes from this file or from the script's own check: nothing is invented, and a
 value not known yet shows as "—". The readiness figures are the script's rows, Direction, Now, Next and Later, and
-Readiness, which is the average of the rows that have parts. Ideas are the items with no `horizon`. Each Next item's "to
-learn" box is the open question that blocks it. The draft mark shows until the roadmap is ready, then is gone.
+Readiness, which is the average of the rows that have parts. Ideas are the items with no `horizon`. Every open question
+that blocks an item is listed on its card, soonest due first, with its owner and due date. The draft mark shows until the
+roadmap is ready, then is gone.
 
-No gate name or number appears on the page. A card shows one part per gate of its horizon: the goal line, then one
-chip each, in this order (the script's `CHIPS`). A chip is a gap when its gate is in the item's `failed` list, so "N of M ready" (the item's
-`passed` and `total`) always counts the parts the card shows.
+No gate name or number appears on the page. Each card carries its own percentage, the item's `passed` over `total`. A
+field with nothing recorded says "none recorded" where its value would be. A chip names a part whose gate is in the
+item's `failed` list (the script's `CHIPS`, in this order) only when no field on the card already shows that part empty,
+so each gap is said once. Questions Answered is never a chip: the Now card's Open Questions box already lists what
+blocks it. In the open questions list an item that blocks is a link to its card; the link's address is
+made by the script, never taken from this file.
 
 | Part on the card | Gate | Now | Next | Later |
 |---|---|---|---|---|
-| Goal line (a "Goal link" chip when it fails) | G11 | yes | yes | yes |
+| Goal line (a "Goal Link" chip when it fails) | G11 | yes | yes | yes |
 | Problem | G10 | yes | yes | yes |
 | Approach | G13 | yes | yes | |
 | Chunks | G30 | yes | | |
 | Size | G16 | yes | | |
 | Size | G14 | | yes | |
 | Quarter | G15 | | yes | |
-| Success metric | G17 | yes | | |
+| Success Metric | G17 | yes | | |
 | Evidence | G18 | yes | | |
-| Early signal | G31 | | yes | |
-| To learn | G32 | | yes | |
+| Early Signal | G31 | | yes | |
+| To Learn | G32 | | yes | |
 | Risks | G19 | yes | | |
 | Owner | G20 | yes | | |
 | Dates | G21 | yes | | |
-| No date | G12 | | | yes |
+| No Date | G12 | | | yes |
 | Order | G33 | yes | yes | |
-| Questions owned | G34 | yes | yes | yes |
-| Answers in time | G35 | yes | yes | |
+| Questions Owned | G34 | yes | yes | yes |
+| Answers in Time | G35 | yes | yes | |
+| Questions Answered | G36 | yes | | |
 
 ## Progress
 

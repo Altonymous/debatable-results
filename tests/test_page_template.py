@@ -1,6 +1,6 @@
 """The roadmap page: roadmap_check.py render --html fills assets/roadmap-template.html from the save file.
 
-Each lane's chips are its gates, one each, and every figure on the page is the script's own check --json."""
+A card's chips are the parts it still fails, and every figure on the page is the script's own check --json."""
 
 import copy
 import json
@@ -46,11 +46,19 @@ def page_of(tmp_path, roadmap):
 
 
 def lane(page, name):
-    return page.split(f'<div class="col {name}">', 1)[1].split('<div class="col ', 1)[0].split('<section class="ideas">', 1)[0]
+    return page.split(f'<details class="col {name}"', 1)[1].split('<details class="col ', 1)[0].split('<details class="questions fold"', 1)[0]
 
 
 def cards(column):
-    return column.split('<div class="card">')[1:]
+    return column.split('<details class="card" open>')[1:]
+
+
+def card_of(page, item):
+    return next(card for card in cards(lane(page, item["horizon"])) if f'<span class="id">{item["id"]}</span>' in card)
+
+
+def chips(card):
+    return re.findall(r'<span class="chip gap">([^<]+)</span>', card.split('<div class="chips">', 1)[1].split("</div>", 1)[0])
 
 
 @pytest.mark.parametrize("name", LANES)
@@ -67,8 +75,9 @@ def test_the_template_names_no_gate_and_no_retired_bucket():
 
 def test_the_example_roadmap_prints_every_section_and_its_figures(tmp_path, ready):
     page, result = page_of(tmp_path, ready)
+    values = rc.page_values(ready, rc.check(ready), DAY)
     assert not LEFT_OVER.search(page) and "<script" not in page.lower()
-    for section in ('<h2 id="panel-name">Direction</h2>', "<h2>Ideas</h2>", "<h2>Not doing</h2>", "<h2>Open questions</h2>"):
+    for section in ('<h2 id="panel-name">Direction</h2>', "<h2>Ideas</h2>", "<h2>Not Doing</h2>", "<h2>Open Questions</h2>"):
         assert section in page
     words = text_of(page)
     assert result["ready"] and "Draft" not in words and DAY in words
@@ -77,13 +86,22 @@ def test_the_example_roadmap_prints_every_section_and_its_figures(tmp_path, read
         part = result["sections"][name]
         assert f"{round(100 * part['passed'] / part['total'])}%" in text_of(lane(page, name))
     for item in result["items"]:
-        column = lane(page, item["horizon"])
-        card = next(card for card in cards(column) if f'<span class="id">{item["id"]}</span>' in card)
-        assert f"{item['passed']} of {item['total']} ready" in card
-        chips = re.findall(r'<span class="chip (ok|gap)">([^<]+)</span>', card.split('<div class="chips">', 1)[1])
-        failed = {entry["gate"] for entry in item["failed"]}
-        assert chips == [("gap" if gate in failed else "ok", chip) for gate, chip in rc.CHIPS[item["horizon"]].items()]
+        card = card_of(page, item)
+        shown = next(entry for entry in values[item["horizon"]][0]["item"] if entry["id"] == item["id"])
+        assert f'<span class="card-anchor" id="{shown["anchor"]}"></span>' in card and f'<span class="card-fig">{shown["figure"]}' in card
+        assert chips(card) == [entry["chip"] for entry in shown["chip"]]
+        assert ("✓" in card.split("</summary>", 1)[0]) == (item["passed"] == item["total"])
     assert "next question" not in words
+
+
+def test_a_question_links_only_to_an_item_on_the_page(tmp_path, ready):
+    item = ready["items"][0]
+    ready["open_questions"] = [{"question": "Which?", "owner": "Ana", "due": "2027-01-01", "blocks": [item["id"], "roadmap", "Z"]}]
+    page, _ = page_of(tmp_path, ready)
+    table = page.split('<details class="questions fold"', 1)[1]
+    assert f'<a href="#item-{item["id"]}">{item["id"]}</a>, Roadmap, Z' in table
+    assert f'<span class="card-anchor" id="item-{item["id"]}"></span>' in page
+    assert re.findall(r'href="#([^"]+)"', table) == [f"item-{item['id']}"]
 
 
 def test_a_failing_item_shows_its_gap_chip_and_the_draft_mark(tmp_path, ready):
@@ -92,7 +110,8 @@ def test_a_failing_item_shows_its_gap_chip_and_the_draft_mark(tmp_path, ready):
     page, result = page_of(tmp_path, broken)
     assert not result["ready"] and "Draft: subject to change" in text_of(page)
     first = cards(lane(page, broken["items"][0]["horizon"]))[0]
-    assert '<span class="chip gap">Problem</span>' in first
+    assert '<span class="chip gap">none recorded</span>' in first.split("<dt>Problem</dt>", 1)[1].split("</dd>", 1)[0]
+    assert "Problem" not in chips(first)
 
 
 def test_an_empty_roadmap_prints_dashes_and_no_total(tmp_path):
@@ -124,7 +143,9 @@ def test_the_page_key_is_kept_off_the_page(tmp_path, ready):
 
 
 def test_no_link_on_the_page_takes_its_address_from_the_save_file():
-    assert not re.search(r"""(?:href|src)\s*=\s*["']?[^"'>]*\{\{""", TEMPLATE)
+    """The one filled link is an in-page anchor the script makes, never save-file text."""
+    links = re.findall(r"""(?:href|src)\s*=\s*["']?[^"'>]*\{\{[^}]*\}\}[^"'>]*""", TEMPLATE)
+    assert links and set(links) == {'href="#{{anchor}}'}
 
 
 def test_a_bad_date_is_refused(tmp_path, ready):

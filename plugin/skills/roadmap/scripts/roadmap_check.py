@@ -468,6 +468,12 @@ def its_answers_arrive_in_time(item, roadmap):
     return late_answer(roadmap, item["id"])
 
 
+def nothing_open_blocks_it(item, roadmap):
+    if waiting_on(roadmap, item["id"], asked_only=False):
+        return "An open question blocks it; answer it, or move the item to Next"
+    return None
+
+
 def has_an_owner(item, _roadmap):
     return None if text(item.get("owner")) else "No named owner"
 
@@ -529,6 +535,7 @@ ITEM_GATES = [
     ("G33", "R15", ("next", "now"), False, "Waits only on work in its own or an earlier horizon, with no loop", waits_only_on_earlier_work),
     ("G34", "R25", ("later", "next", "now"), False, "Its open questions have an owner and a due date", its_questions_can_be_chased),
     ("G35", "R25", ("next", "now"), False, "Its open questions are due before the work needs them", its_answers_arrive_in_time),
+    ("G36", "R16", ("now",), False, "No open question blocks it", nothing_open_blocks_it),
 ]
 
 
@@ -750,7 +757,7 @@ def report(result):
         lines += [f"  {where}: {wait}" for where, wait in waits]
     if result["warnings"]:
         lines.append("Warnings (these do not block publishing)")
-        lines += [f"  {w['id']} {w['message']}" for w in result["warnings"]]
+        lines += [f"  {w['message']}" for w in result["warnings"]]
     return "\n".join(lines)
 
 
@@ -923,27 +930,28 @@ CHIPS = {
         "G13": "Approach",
         "G30": "Chunks",
         "G16": "Size",
-        "G17": "Success metric",
+        "G17": "Success Metric",
         "G18": "Evidence",
         "G19": "Risks",
         "G20": "Owner",
         "G21": "Dates",
         "G33": "Order",
-        "G34": "Questions owned",
-        "G35": "Answers in time",
+        "G34": "Questions Owned",
+        "G35": "Answers in Time",
+        "G36": "Questions Answered",
     },
     "next": {
         "G10": "Problem",
         "G13": "Approach",
         "G14": "Size",
         "G15": "Quarter",
-        "G31": "Early signal",
-        "G32": "To learn",
+        "G31": "Early Signal",
+        "G32": "To Learn",
         "G33": "Order",
-        "G34": "Questions owned",
-        "G35": "Answers in time",
+        "G34": "Questions Owned",
+        "G35": "Answers in Time",
     },
-    "later": {"G10": "Problem", "G12": "No date", "G34": "Questions owned"},
+    "later": {"G10": "Problem", "G12": "No Date", "G34": "Questions Owned"},
 }
 GOAL_LINE = "G11"
 DASH = "—"
@@ -988,6 +996,42 @@ def hue(order, prefix):
 def question_for(entry):
     blocks = listed(obj(entry).get("blocks"))
     return "Roadmap" if "roadmap" in blocks else ", ".join(blocks) or DASH
+
+
+SAFE_ID = re.compile(r"[A-Za-z0-9]+")
+
+
+def anchor_for(item_id, place):
+    """A card's in-page anchor. Only letters and digits from the save file reach it; any other id gets one made from its
+    place, with an underscore no plain id has, so no anchor is ever built from free text."""
+    return f"item-{item_id}" if SAFE_ID.fullmatch(item_id) else f"item-_{place}"
+
+
+def present(name, value):
+    """A card field's has-/no- flags, so an empty field can show "none recorded" in its place."""
+    empty = value in (None, "", [])
+    return {f"has-{name}": one(not empty), f"no-{name}": one(empty)}
+
+
+# The card fields that show each part, by gate; a failing part one of whose fields is empty already reads "none
+# recorded" there, so only the others are named as chips. G33, G34, G35 and G12 have no field.
+FIELDS = {
+    "G10": ("problem",),
+    "G13": ("solution",),
+    "G30": ("chunk",),
+    "G16": ("size",),
+    "G14": ("size",),
+    "G17": ("success", "tracked_in"),
+    "G20": ("owner",),
+    "G21": ("earliest", "latest", "date"),
+    "G15": ("quarter",),
+    "G31": ("early_signal",),
+    "G32": ("ask",),
+    "G18": ("evidence",),
+    "G19": ("risk",),
+}
+# A Now card's Open Questions box is how G36 shows: it fails only while the box lists a question, so no chip repeats it.
+SHOWN_BY_ITS_BOX = {"G36"}
 
 
 def page_values(roadmap, result, today):
@@ -1040,7 +1084,8 @@ def page_values(roadmap, result, today):
 
     def card(item):
         horizon = placed(item)
-        found = checked[text(item.get("id"))]
+        item_id = text(item.get("id"))
+        found = checked[item_id]
         failed = {entry["gate"] for entry in found["failed"]}
         links = []
         for name, _moves in goal_links(item):
@@ -1049,56 +1094,104 @@ def page_values(roadmap, result, today):
                 links.append({"hue": hue(order, "hue"), "label": f"R{order}", "words": text(goal_named(roadmap, name).get("statement"))})
             elif name:
                 links.append({"hue": "", "label": name, "words": "not on this roadmap yet"})
+        blocking = sorted((entry for entry in questions if item_id in listed(entry.get("blocks"))), key=lambda entry: text(entry.get("due")) or "9999")
+        share = round(100 * found["passed"] / found["total"]) if found["total"] else 0
+        empty = set()
+
+        def field(name, value):
+            if value in (None, "", []):
+                empty.add(name)
+            return present(name, value)
+
         values = {
-            "id": text(item.get("id")),
+            "id": item_id,
+            "anchor": anchors[item_id],
             "title": dash(item.get("title")),
             "goal-gap": one(GOAL_LINE in failed),
             "served": links,
-            "problem": dash(item.get("problem")),
-            "chip": [{"chip": chip, "state": "gap" if gate in failed else "ok"} for gate, chip in CHIPS[horizon].items()],
-            "passed": found["passed"],
-            "total": found["total"],
+            "figure": f"{share}%",
+            "pct": share,
+            "done": one(share == 100),
+            "ask": [{"question": dash(entry.get("question")), "owner": dash(entry.get("owner")), "due": dash(entry.get("due"))} for entry in blocking],
+            "asked": one(bool(blocking)),
+            "no-ask": one(not blocking),
             "waits": [{"ids": ", ".join(listed(item.get("depends_on")))}] if listed(item.get("depends_on")) else [],
+            "problem": dash(item.get("problem")),
+            **field("problem", text(item.get("problem"))),
         }
+        if not blocking:
+            empty.add("ask")
         size, timeline = obj(item.get("size")), obj(item.get("timeline"))
         if horizon == "now":
             metric = obj(item.get("metric"))
             moves = [f"R{goal_order[name]}: {how}" if name in goal_order else how for name, how in goal_links(item) if how]
-            success = DASH
+            success = ""
             if text(metric.get("name")):
                 success = f"{text(metric.get('name'))}: {dash(metric.get('baseline'))} → {dash(metric.get('target'))} {text(metric.get('unit'))}".rstrip()
             low, high = number(size.get("low")), number(size.get("high"))
             fixed = timeline.get("type") == "hard_date"
+            sized = f"{low:g}–{high:g} {text(size.get('unit'))}, sized by {dash(size.get('sized_by'))}" if low is not None and high is not None else ""
+            chunks = listed(item.get("chunks"))
             values |= {
                 "moves": [{"moves": how} for how in moves] or [{"moves": DASH}],
                 "solution": dash(item.get("solution")),
-                "chunk": [{"chunk": chunk} for chunk in listed(item.get("chunks"))] or [{"chunk": DASH}],
-                "success": success,
+                "chunk": [{"chunk": chunk} for chunk in chunks],
+                "success": success or DASH,
                 "tracked_in": dash(metric.get("tracked_in")),
-                "size": f"{low:g}–{high:g} {text(size.get('unit'))}, sized by {dash(size.get('sized_by'))}" if low is not None and high is not None else DASH,
-                "range": [] if fixed else [{"earliest": dash(timeline.get("earliest")), "latest": latest(timeline)}],
-                "fixed": [{"date": dash(timeline.get("date")), "reason": dash(timeline.get("reason"))}] if fixed else [],
+                "size": sized or DASH,
                 "owner": dash(item.get("owner")),
+                "confidence": [{"confidence": text(item.get("confidence"))}] if text(item.get("confidence")) else [],
+                **field("solution", text(item.get("solution"))),
+                **field("chunk", chunks),
+                **field("success", success),
+                **field("tracked_in", text(metric.get("tracked_in"))),
+                **field("size", sized),
+                **field("owner", text(item.get("owner"))),
             }
+            evidence = [obj(entry) for entry in rows(item.get("evidence")) if text(obj(entry).get("summary")) or text(obj(entry).get("kind"))]
+            risks = obj(item.get("risks"))
+            recorded = any(text(obj(risks.get(name)).get("status")) or text(obj(risks.get(name)).get("note")) for name in RISKS)
+            values |= {
+                "evidence": [{"kind": dash(entry.get("kind")), "summary": dash(entry.get("summary"))} for entry in evidence],
+                "no-evidence": one(not evidence),
+                "risk": [
+                    {"name": name.capitalize(), "status": dash(obj(risks.get(name)).get("status")), "note": dash(obj(risks.get(name)).get("note"))} for name in RISKS
+                ]
+                if recorded
+                else [],
+                "no-risk": one(not recorded),
+            }
+            if not evidence:
+                empty.add("evidence")
+            if not recorded:
+                empty.add("risk")
+            if fixed:
+                values |= {"range": [], "fixed": [{"date": dash(timeline.get("date")), "reason": dash(timeline.get("reason"))}]}
+                if not text(timeline.get("date")):
+                    empty.add("date")
+            else:
+                window = {"earliest": dash(timeline.get("earliest")), "latest": latest(timeline)}
+                window |= field("earliest", text(timeline.get("earliest"))) | field("latest", text(timeline.get("latest")))
+                values |= {"range": [window], "fixed": []}
         elif horizon == "next":
-            blocking = sorted((entry for entry in questions if text(item.get("id")) in listed(entry.get("blocks"))), key=lambda entry: text(entry.get("due")) or "9999")
-            learn = blocking[0] if blocking else {}
-            signal = text(item.get("early_signal")) or DASH
-            if text(item.get("confidence")):
-                signal += f" · confidence {text(item.get('confidence'))}"
             low, high = number(size.get("low")), number(size.get("high"))
-            rough = text(size.get("label")) or (f"{low:g}–{high:g} {text(size.get('unit'))}".rstrip() if low is not None and high is not None else DASH)
+            rough = text(size.get("label")) or (f"{low:g}–{high:g} {text(size.get('unit'))}".rstrip() if low is not None and high is not None else "")
             values |= {
                 "solution": dash(item.get("solution")),
-                "early_signal": signal,
-                "size": rough,
+                "early_signal": dash(item.get("early_signal")),
+                "confidence": [{"confidence": text(item.get("confidence"))}] if text(item.get("confidence")) else [],
+                "size": rough or DASH,
                 "quarter": dash(timeline.get("quarter")),
-                "question": dash(learn.get("question")),
-                "owner": dash(learn.get("owner")),
-                "due": dash(learn.get("due")),
+                **field("solution", text(item.get("solution"))),
+                **field("early_signal", text(item.get("early_signal"))),
+                **field("size", rough),
+                **field("quarter", text(timeline.get("quarter"))),
             }
         else:
             values |= {"trigger": [{"trigger": text(item.get("trigger"))}] if text(item.get("trigger")) else []}
+        values["chip"] = [
+            {"chip": part} for gate, part in CHIPS[horizon].items() if gate in failed and gate not in SHOWN_BY_ITS_BOX and not empty & set(FIELDS.get(gate, ()))
+        ]
         return values
 
     def latest(timeline):
@@ -1106,12 +1199,26 @@ def page_values(roadmap, result, today):
         return dash(timeline.get("latest")) + (f" ({sure:g}% sure)" if sure is not None else "")
 
     items = [obj(item) for item in rows(roadmap.get("items"))]
+    anchors = {text(item.get("id")): anchor_for(text(item.get("id")), place) for place, item in enumerate(items, 1)}
+    on_page = {text(item.get("id")) for item in items if placed(item)}
     lanes = {}
     for horizon in HORIZONS:
         own = [card(item) for item in items if placed(item) == horizon]
         section = result["sections"][horizon]
         lanes[horizon] = [{**page_figure(pct(section)), "item": own, "no-item": one(not own)}]
     direction = result["sections"]["direction"]
+
+    def target(entry):
+        names = ["Roadmap" if name == "roadmap" else name for name in listed(entry.get("blocks"))]
+        return [
+            {
+                "lead": ", " if place else "",
+                "linked": [{"id": name, "anchor": anchors[name]}] if name in on_page else [],
+                "plain": [] if name in on_page else [{"name": name}],
+            }
+            for place, name in enumerate(names)
+        ]
+
     ordered = sorted(questions, key=lambda entry: (question_for(entry) != "Roadmap", question_for(entry)))
     constraints = listed(roadmap.get("constraints"))
     return {
@@ -1121,8 +1228,8 @@ def page_values(roadmap, result, today):
             detail("Owner", text(roadmap.get("owner"))),
             detail("Audience", text(roadmap.get("audience"))),
             detail("Timeframe", f"{start} to {end}" if start and end else ""),
-            detail("Review", review),
         ],
+        "review": [detail("Review", review)],
         "capacity": [{"available": f"{available:g} {text(capacity.get('unit'))}".rstrip(), "held": [{"buffer": f"{buffer:g}"}] if buffer is not None else []}]
         if available is not None
         else [],
@@ -1150,7 +1257,14 @@ def page_values(roadmap, result, today):
         "not-doing": [{"item": text(entry.get("item")), "reason": dash(entry.get("reason"))} for entry in cut],
         "no-not-doing": one(not cut),
         "question": [
-            {"for": question_for(entry), "question": dash(entry.get("question")), "owner": dash(entry.get("owner")), "due": dash(entry.get("due"))} for entry in ordered
+            {
+                "for": question_for(entry),
+                "target": target(entry),
+                "question": dash(entry.get("question")),
+                "owner": dash(entry.get("owner")),
+                "due": dash(entry.get("due")),
+            }
+            for entry in ordered
         ],
         "no-question": one(not questions),
     }

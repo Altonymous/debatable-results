@@ -1,7 +1,7 @@
 # Readiness gates
 
 Every gate the check applies, with what closes it. The script `scripts/roadmap_check.py` is the authority; this page
-explains it and is the fallback when code cannot be run. Gate numbers match the script's output.
+explains it and is the fallback when code cannot be run. Gate numbers match the script's `check --json`.
 
 ## The four rows
 
@@ -78,6 +78,7 @@ Idea, which meets no gate.
 | G33 | | yes | yes | Everything it depends on is on the roadmap and nothing loops back to it; a Now item waits only on Now, a Next item only on Now or Next |
 | G34 | yes | yes | yes | Every open question that blocks it has the question, a named owner and a due date |
 | G35 | | yes | yes | Every open question that blocks it is due on or before its earliest or hard date (Now) or the first day of its quarter (Next) |
+| G36 | | | yes | No open question blocks it. An open question keeps a Now item short of 100% until it is answered or the item moves to Next |
 
 ### The four risks (G19)
 

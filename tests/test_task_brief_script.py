@@ -117,3 +117,11 @@ def test_an_activity_verb_is_a_whole_word_at_the_start():
 def test_the_shipped_example_is_the_one_the_harness_starts_from():
     status, _out, _err = run(sys.executable, TASK_BRIEF_SCRIPT, "check", TASK_BRIEF / "assets" / "example-brief.json")
     assert status == 0
+
+
+def test_a_warning_on_the_map_is_its_words_alone_and_its_number_stays_in_json(ready_brief):
+    ready_brief["outcome"] = "Links sign in and expire"
+    result = tb.check(ready_brief)
+    assert "W03" in [warning["id"] for warning in result["warnings"]]
+    report = tb.report(result)
+    assert '  The outcome is joined by "and"; it may be two tasks' in report and not re.search(r"\bW\d\d\b", report)

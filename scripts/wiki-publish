@@ -6,7 +6,7 @@ source in docs/learn/ is removed, since every page comes from the repository. Fi
 images, are left alone.
 
 GitHub Free has wikis only for public repositories, and a wiki's git repository does not exist until its first page is
-made in the web interface. So run this after scripts/publish --go-public, once the wiki is turned on in the
+made in the web interface. So run this after scripts/publish --in-place, once the wiki is turned on in the
 repository's settings and its first page is saved. Without --apply it clones the wiki, prints what it would change, and
 changes nothing. A run with nothing to change says so and pushes nothing, so it can be run again at any time.
 
@@ -59,7 +59,7 @@ def plan(source, wiki):
 def preconditions(facts):
     problems = []
     if facts["visibility"] != "public":
-        problems.append("the repository is not public, and GitHub Free has wikis only for public repositories; run scripts/publish --go-public first")
+        problems.append("the repository is not public, and GitHub Free has wikis only for public repositories; run scripts/publish --in-place first")
     elif not facts["wiki_enabled"]:
         problems.append("the wiki is turned off; turn it on under Settings, Features, Wikis")
     elif not facts["wiki_exists"]:

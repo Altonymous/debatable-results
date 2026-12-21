@@ -14,7 +14,7 @@ needs it, such as the first item they want their team to work on soon, never tau
 | Idea | Plain question | Owned (Ri) when the person can, unaided |
 |---|---|---|
 | Outcome, not output | What change are you after? | Tell a change in what customers or the business do from a thing the team ships, in their own case and in a new one |
-| A measurable goal | How will you know it happened? | Say why a goal needs one number with today's value, a different target, where it is read and a date, and spot a goal that lacks one |
+| A measurable goal | How will you know it happened? | Say why a goal needs one number with today's value, a different target, where it is tracked and a date, and spot a goal that lacks one |
 | Evidence | What tells you it is a real problem? | Tell an opinion from evidence, and evidence that a problem exists from evidence that a fix worked |
 | Prioritising against the goal | What do you do first? | Judge an item by how it moves the goal it sits under, including a request that arrives as a solution |
 | Sizing with engineering | How big is each piece? | Say why a size comes from the people who build it, and what a range and a confidence say that a single date does not |
@@ -38,7 +38,7 @@ their own item. The person reasons about the case; the coach never says what the
 - A what-if never introduces a metric, target, piece of evidence or estimate as theirs, and never names the measure or
   behaviour that stayed the same. Its time comes from their words, never a date, month or span they did not give. Leave
   the change open ("everything ships and nothing changes for your customers") so they name what should have moved. If
-  they adopt a figure from a what-if as their own, ask where they would read it.
+  they adopt a figure from a what-if as their own, ask where they would track it.
 - Use one when a fact is missing and the idea can still be learned, once you have asked who will find the fact out
   (`SKILL.md`, "What counts as an answer"). Waiting for someone else's number is no reason to stop teaching.
 - A what-if is a question, so it follows every asking rule: one, last, nothing after it.

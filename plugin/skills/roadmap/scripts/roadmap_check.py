@@ -96,7 +96,7 @@ def metric_gaps(metric):
             ("a metric name", text(metric.get("name"))),
             ("a baseline number", baseline is not None),
             ("a target number", target is not None),
-            ("how it is measured", text(metric.get("measured_by"))),
+            ("where it is tracked", text(metric.get("tracked_in"))),
         ]
     )
     if gaps is None and baseline == target:
@@ -510,9 +510,9 @@ def now_has_an_honest_timeline(item, _roadmap):
 
 # id, requirement, the row it counts in, what it checks, the check. G05 is retired: order is now each item's own gate
 # (G33). G04 counts in Now and applies only once something is in Now; G08 counts in no row, since items are no
-# Direction part and no single bucket owns "there are none"; while it fails there is no Total.
+# Direction part and no single bucket owns "there are none"; while it fails there is no Readiness figure.
 ROADMAP_GATES = [
-    ("G01", "R11", "direction", "Every roadmap goal names a measure with a baseline, a different target, where it is read and a deadline", goals_are_measurable),
+    ("G01", "R11", "direction", "Every roadmap goal names a measure with a baseline, a different target, where it is tracked and a deadline", goals_are_measurable),
     ("G02", "R13", "direction", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
     ("G03", "R14", "direction", "Something is listed as not being done, with the reason", says_what_is_cut),
     ("G04", "R12", "now", "Now items fit the capacity left after the buffer for unplanned work", fits_capacity),
@@ -539,7 +539,7 @@ ITEM_GATES = [
     ("G14", "R9", ("next",), False, "Has a rough size", has_a_rough_size),
     ("G15", "R10", ("next",), True, "Targets a quarter, not a date", next_targets_a_quarter),
     ("G16", "R9", ("now",), False, "Sized by engineering with a low and high estimate", sized_by_engineering),
-    ("G17", "R6", ("now",), False, "Has a success metric with a baseline, a target and how it is measured", has_a_success_metric),
+    ("G17", "R6", ("now",), False, "Has a success metric with a baseline, a target and where it is tracked", has_a_success_metric),
     ("G18", "R7", ("now",), False, "Has evidence and a stated confidence", has_evidence),
     ("G19", "R8", ("now",), False, "Value, usability, feasibility and viability risks are each handled", risks_are_addressed),
     ("G20", "R16", ("now",), False, "Has a named owner", has_an_owner),
@@ -554,14 +554,21 @@ ITEM_GATES = [
 
 
 def upgraded(roadmap):
-    """A roadmap saved before #157 had one `goal`; it becomes a one-goal list that every item served."""
-    if not isinstance(roadmap, dict) or "goals" in roadmap or not isinstance(roadmap.get("goal"), dict):
+    """A roadmap saved before #157 had one `goal`; it becomes a one-goal list that every item served. A metric saved
+    with `measured_by` gets it as `tracked_in`, the owner's name for it."""
+    if not isinstance(roadmap, dict):
         return roadmap
     roadmap = copy.deepcopy(roadmap)
-    roadmap["goals"] = [{"id": OLD_GOAL_ID, **roadmap.pop("goal")}]
-    for item in rows(roadmap.get("items")):
-        if isinstance(item, dict) and not text(item.get("goal")) and "goals" not in item:
-            item["goal"] = OLD_GOAL_ID
+    if "goals" not in roadmap and isinstance(roadmap.get("goal"), dict):
+        roadmap["goals"] = [{"id": OLD_GOAL_ID, **roadmap.pop("goal")}]
+        for item in rows(roadmap.get("items")):
+            if isinstance(item, dict) and not text(item.get("goal")) and "goals" not in item:
+                item["goal"] = OLD_GOAL_ID
+    for holder in rows(roadmap.get("goals")) + rows(roadmap.get("items")):
+        metric = holder.get("metric") if isinstance(holder, dict) else None
+        if isinstance(metric, dict) and "measured_by" in metric:
+            metric.setdefault("tracked_in", metric["measured_by"])
+            del metric["measured_by"]
     return roadmap
 
 
@@ -649,9 +656,9 @@ def unchased(roadmap_failed, items, roadmap):
 
 
 def overall(sections):
-    """The Total: the equal average of the rows that have parts (owner, #157), so a full lane cannot lift weak
-    Direction. Direction always has parts; an empty lane is left out. With no item in any lane there is no Total
-    (owner, 2026-12-20): Direction alone would read as a ready roadmap with nothing on it."""
+    """Readiness: the equal average of the rows that have parts (owner, #157), so a full lane cannot lift weak
+    Direction. Direction always has parts; an empty lane is left out. With no item in any lane there is no Readiness
+    figure (owner, 2026-12-20): Direction alone would read as a ready roadmap with nothing on it."""
     if not any(sections[lane]["total"] for lane in HORIZONS):
         return None
     counted = [part["passed"] / part["total"] for part in sections.values() if part["total"]]
@@ -724,7 +731,7 @@ def figure(value):
 
 def readiness_rows(result):
     named = [(name.capitalize(), result["sections"][name]) for name in SECTIONS]
-    return [(label, pct(part)) for label, part in named] + [("Total", result["score"]["pct"])]
+    return [(label, pct(part)) for label, part in named] + [("Readiness", result["score"]["pct"])]
 
 
 def section_line(result):
@@ -798,7 +805,7 @@ def measure(metric):
     metric = obj(metric)
     unit = text(metric.get("unit"))
     span = f"{with_unit(number(metric.get('baseline')), unit)} to {with_unit(number(metric.get('target')), unit)}"
-    return f"{text(metric.get('name'))}: {span}, measured by {text(metric.get('measured_by'))}"
+    return f"{text(metric.get('name'))}: {span}, tracked in {text(metric.get('tracked_in'))}"
 
 
 def with_unit(value, unit):
@@ -815,11 +822,11 @@ DONE = '<span class="done" aria-label="ready">✓</span>'
 
 
 def readiness_table(result):
-    """One row per bucket, then the Total; a row at 100% carries the check mark and no words (#157)."""
+    """One row per bucket, then Readiness; a row at 100% carries the check mark and no words (#157)."""
     out = ["## Readiness", "", "| Part | Ready |", "|---|---|"]
     for label, value in readiness_rows(result):
         shown_figure = figure(value) + (f" {DONE}" if value == 100 else "")
-        out.append(f"| {f'**{label}**' if label == 'Total' else label} | {shown_figure} |")
+        out.append(f"| {f'**{label}**' if label == 'Readiness' else label} | {shown_figure} |")
     return out
 
 
@@ -832,7 +839,7 @@ def goal_lines(roadmap, goal):
         f"### {shown(goal.get('id'))}. {text(goal.get('statement')) or 'Not set.'}",
         "",
         f"- **Metric:** {shown(metric.get('name'))}",
-        f"- **Measured by:** {shown(metric.get('measured_by'))}",
+        f"- **Tracked in:** {shown(metric.get('tracked_in'))}",
         f"- **Baseline:** {amount(metric, 'baseline')}",
         f"- **Target:** {amount(metric, 'target')}",
         f"- **Deadline:** {shown(goal.get('deadline'))}",
@@ -1044,7 +1051,7 @@ def page_values(roadmap, result, today):
                 "unit": dash(metric.get("unit")),
                 "measure": dash(metric.get("name")),
                 "deadline": dash(goal.get("deadline")),
-                "tracked_in": dash(metric.get("measured_by")),
+                "tracked_in": dash(metric.get("tracked_in")),
             }
         )
 
@@ -1088,7 +1095,7 @@ def page_values(roadmap, result, today):
                 "solution": dash(item.get("solution")),
                 "chunk": [{"chunk": chunk} for chunk in listed(item.get("chunks"))] or [{"chunk": DASH}],
                 "success": success,
-                "tracked_in": dash(metric.get("measured_by")),
+                "tracked_in": dash(metric.get("tracked_in")),
                 "size": f"{low:g}–{high:g} {text(size.get('unit'))}, sized by {dash(size.get('sized_by'))}" if low is not None and high is not None else DASH,
                 "range": [] if fixed else [{"earliest": dash(timeline.get("earliest")), "latest": latest(timeline)}],
                 "fixed": [{"date": dash(timeline.get("date")), "reason": dash(timeline.get("reason"))}] if fixed else [],
@@ -1200,7 +1207,7 @@ TEMPLATE = {
 
 ITEM_LABELS = {"problem": "problem", "approach": "solution", "solution": "solution", "owner": "owner", "chunks": "chunks"}
 ITEM_LABELS |= {"early signal": "early_signal", "moves to next when": "trigger"}
-GOAL_LABELS = {"metric": "name", "measured by": "measured_by", "baseline": "baseline", "target": "target"}
+GOAL_LABELS = {"metric": "name", "tracked in": "tracked_in", "measured by": "tracked_in", "baseline": "baseline", "target": "target"}
 TOP_LABELS = {"owner": "owner", "audience": "audience"}
 UNSTATED = {"", "not stated", "not set", "none", "n/a", "tbd", "?"}
 LABELLED = re.compile(r"^[-*]?\s*\*\*([^*]+?):?\*\*:?\s*(.*?)\s*$")

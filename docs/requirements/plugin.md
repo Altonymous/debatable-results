@@ -151,6 +151,8 @@ change has no line.
   four rows is an idea on its map, met when the person's own item first needs it.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-20, content check, "Yes, Readiness"): the roadmap coach's overall figure is
+  called Readiness, in place of Total.
 
 ## R38
 

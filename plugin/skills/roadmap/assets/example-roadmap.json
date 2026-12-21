@@ -17,7 +17,7 @@
         "baseline": 41,
         "target": 48,
         "unit": "%",
-        "measured_by": "Weekly cohort report from product analytics"
+        "tracked_in": "Weekly cohort report from product analytics"
       },
       "deadline": "2027-06-30",
       "serves": [
@@ -32,7 +32,7 @@
         "baseline": 120,
         "target": 80,
         "unit": "tickets a month",
-        "measured_by": "Support desk report, monthly"
+        "tracked_in": "Support desk report, monthly"
       },
       "deadline": "2027-06-30",
       "serves": [
@@ -73,7 +73,7 @@
         "baseline": 20,
         "target": 10,
         "unit": "%",
-        "measured_by": "Authentication event log, weekly"
+        "tracked_in": "Authentication event log, weekly"
       },
       "evidence": [
         {
@@ -140,7 +140,7 @@
         "baseline": 48,
         "target": 60,
         "unit": "%",
-        "measured_by": "Product analytics funnel, weekly"
+        "tracked_in": "Product analytics funnel, weekly"
       },
       "evidence": [
         {

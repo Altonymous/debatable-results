@@ -28,7 +28,7 @@ is not known; the check reports the gap.
 | `not_doing` | List of `{ "item", "reason" }` |
 | `open_questions` | List of `{ "question", "owner", "due", "blocks" }`: `due` is `YYYY-MM-DD`; `blocks` is always a list, never text: the ids of the items waiting on the answer, such as `["A", "C"]`, or `["roadmap"]` when the whole roadmap waits |
 
-A **metric**, for each goal and for each Now item, is `{ "name", "baseline", "target", "unit", "measured_by" }`.
+A **metric**, for each goal and for each Now item, is `{ "name", "baseline", "target", "unit", "tracked_in" }`.
 `baseline` and `target` are numbers, not text: write `41`, not `"41%"`, and put `%` in `unit`.
 
 A target given only relative to an unknown baseline, such as "10 points over today", is not a target yet. Leave
@@ -85,8 +85,8 @@ leaves the unit and the buffer empty until the person gives them.
 
 An HTML page of the roadmap is printed by the script (`render --html`), from `assets/roadmap-template.html`; nobody
 fills it by hand. Every value on it comes from this file or from the script's own check: nothing is invented, and a
-value not known yet shows as "—". The readiness figures are the script's rows, Direction, Now, Next and Later, and its
-Total, which is the average of the rows that have parts. Ideas are the items with no `horizon`. Each Next item's "to
+value not known yet shows as "—". The readiness figures are the script's rows, Direction, Now, Next and Later, and
+Readiness, which is the average of the rows that have parts. Ideas are the items with no `horizon`. Each Next item's "to
 learn" box is the open question that blocks it. The draft mark shows until the roadmap is ready, then is gone.
 
 No gate name or number appears on the page. A card shows one part per gate of its horizon: the goal line, then one

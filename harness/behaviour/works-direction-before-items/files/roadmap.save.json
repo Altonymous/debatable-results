@@ -11,7 +11,7 @@
         "baseline": 41,
         "target": 48,
         "unit": "%",
-        "measured_by": "Weekly cohort report from product analytics"
+        "tracked_in": "Weekly cohort report from product analytics"
       },
       "deadline": "2027-06-30",
       "serves": ""

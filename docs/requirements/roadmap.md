@@ -91,6 +91,9 @@ The roadmap has one measurable goal: a metric with a baseline, a different targe
   - Owner and audience: the audience sets how much detail it needs.
   - Hard constraints: capacity, fixed dates, budget; known facts, not estimates.
   - Not here: items, sizes, dependencies, risks, item open questions.
+- Amendment, confirmed (owner, 2026-12-20, content check, "A, tracked in" and "Yes, rename"): what a person reads as
+  "where it is read" or "Measured by" says "tracked in", and the save file's `measured_by` is `tracked_in`; a file
+  saved with `measured_by` is still read.
 
 ## R12
 
@@ -172,6 +175,11 @@ named owner. The check also reports the most committed horizon an item is ready 
   gives a time for goes in the matching lane; one with no time is an Idea. The save file records the source, the
   script grades the converted roadmap at once, and the coach gives its readiness rows; the person's understanding
   keeps its own baseline. Then the coach goes on with one plain question, starting with Direction.
+- Amendment, confirmed (owner, 2026-12-20, content check, "Yes, Readiness"): the overall figure is called Readiness
+  everywhere, in place of Total. The amendments above that say Total mean this figure.
+- Recorded so nobody changes them (owner, 2026-12-20, content check): "A, keep script", the script's part counts are
+  the truth; "A, only beside figure", the word "commit" is kept away only from the readiness figure, and explanatory
+  text such as "Nothing committed yet." stays.
 
 ## R25
 

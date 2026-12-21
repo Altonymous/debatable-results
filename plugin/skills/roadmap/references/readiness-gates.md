@@ -5,11 +5,11 @@ explains it and is the fallback when code cannot be run. Gate numbers match the 
 
 ## The four rows
 
-The check reports readiness in four rows and a Total (R16, amendment confirmed, #157). Each row counts only its own
-bucket's parts. The Total is the equal average of the rows that have parts, rounded like the rows: Direction
+The check reports readiness in four rows and a Readiness figure (R16, amendment confirmed, #157). Each row counts only
+its own bucket's parts. Readiness is the equal average of the rows that have parts, rounded like the rows: Direction
 always counts, and a lane with nothing in it is left out, so a full lane cannot lift weak Direction. Until at least
-one item is in a lane there is no Total (R16, amendment confirmed, 2026-12-20): it shows "—", and the score records
-null, never 100%, while Direction still shows its own figure. Ready is not done: a plan for a risk counts.
+one item is in a lane there is no Readiness figure (R16, amendment confirmed, 2026-12-20): it shows "—", and the score
+records null, never 100%, while Direction still shows its own figure. Ready is not done: a plan for a risk counts.
 
 - **Direction:** what the roadmap needs before any item: vision, company goals, roadmap goals, timeframe, owner and
   audience, hard constraints, and the open questions that block the roadmap as a whole. Never items, sizes,
@@ -18,12 +18,12 @@ null, never 100%, while Direction still shows its own figure. Ready is not done:
 - **Next:** every gate of every Next item.
 - **Later:** every gate of every Later item.
 
-An item with no horizon is an Idea (#157): it meets no gate and counts in no row and not in the Total. It moves into
+An item with no horizon is an Idea (#157): it meets no gate and counts in no row and not in Readiness. It moves into
 a lane only when the person directs it.
 
 An item's open questions count against that item's row, not against Direction. A row with nothing in it yet shows
 "—". G08, that the roadmap has an item in a lane at all, counts in no row; it still blocks publishing, and while it
-fails there is no Total.
+fails there is no Readiness figure.
 
 ## Roadmap gates
 
@@ -31,7 +31,7 @@ These apply once, to the whole roadmap. All but G04 and G08 count in the Directi
 
 | Gate | Passes when | Typical question to ask |
 |---|---|---|
-| G01 | There is at least one roadmap goal, and each has an id, a statement, a measure with a baseline number, a different target number and where it is read, and a deadline | "What is that number today, and where do you read it?" |
+| G01 | There is at least one roadmap goal, and each has an id, a statement, a measure with a baseline number, a different target number and where it is tracked, and a deadline | "What is that number today, and where do you read it?" |
 | G02 | The roadmap has an owner and a review date or a review cadence in the person's words | "Who answers for this roadmap, and how will you keep looking at it?" |
 | G03 | At least one thing is listed as not being done, each with a reason | "What did you decide not to do this period, and why?" |
 | G04 | The upper size estimates of all Now items add up to no more than capacity minus the buffer, in the same unit. Counts in the Now row, and only once something is in Now | "How many person-weeks does the team have, and how much goes to unplanned work?" |
@@ -63,7 +63,7 @@ Idea, which meets no gate.
 | G14 | | yes | | It has a rough size: S, M or L, or a low and high estimate |
 | G15 | | yes | | It targets a quarter, written like 2027-Q2 |
 | G16 | | | yes | It has a low and high estimate with a unit, and the estimate came from the people building it |
-| G17 | | | yes | It has its own success measure: name, baseline number, different target number, where it is read |
+| G17 | | | yes | It has its own success measure: name, baseline number, different target number, where it is tracked |
 | G18 | | | yes | It has at least one piece of evidence and a stated confidence (low, medium or high) |
 | G19 | | | yes | All four risks say how they are handled: value, usability, feasibility, viability |
 | G20 | | | yes | It has one named owner |

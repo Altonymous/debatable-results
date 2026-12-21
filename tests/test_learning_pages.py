@@ -54,4 +54,4 @@ def test_the_stages_are_the_ones_both_scripts_record():
 
 def test_the_readiness_rows_are_the_scripts_rows_and_the_total():
     rows = [row[0] for row in table(PAGES["How-Readiness-Is-Judged"], "How readiness is judged")]
-    assert rows == [ROW_NAMES.get(name, name.capitalize()) for name in roadmap_check.SECTIONS] + ["Total"]
+    assert rows == [ROW_NAMES.get(name, name.capitalize()) for name in roadmap_check.SECTIONS] + ["Readiness"]

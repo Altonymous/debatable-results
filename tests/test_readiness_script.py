@@ -22,8 +22,8 @@ def test_a_day_is_a_real_calendar_date_written_in_full():
 
 
 def test_a_metric_reports_every_missing_part_and_a_target_that_moves_nothing():
-    assert rc.metric_gaps(None) == "a metric name, a baseline number, a target number, how it is measured"
-    full = {"name": "Activation", "baseline": 41, "target": 48, "measured_by": "weekly report"}
+    assert rc.metric_gaps(None) == "a metric name, a baseline number, a target number, where it is tracked"
+    full = {"name": "Activation", "baseline": 41, "target": 48, "tracked_in": "weekly report"}
     assert rc.metric_gaps(full) is None
     assert rc.metric_gaps({**full, "target": 41}) == "a target that differs from the baseline"
     assert rc.metric_gaps({**full, "baseline": "41%"}) == "a baseline number"
@@ -168,7 +168,7 @@ def test_the_goal_section_shows_every_part_of_every_goal_or_says_it_is_not_set(r
     for line in (
         "### activation. More new accounts reach their first successful sign-in and first project within a week.",
         "- **Metric:** Seven-day activation rate",
-        "- **Measured by:** Weekly cohort report from product analytics",
+        "- **Tracked in:** Weekly cohort report from product analytics",
         "- **Baseline:** 41%",
         "- **Target:** 48%",
         "- **Deadline:** 2027-06-30",
@@ -179,7 +179,7 @@ def test_the_goal_section_shows_every_part_of_every_goal_or_says_it_is_not_set(r
         assert line in page
     ready["goals"] = [{"id": "g", "statement": "More accounts activate.", "metric": {"name": "Activation", "baseline": None, "target": None}}]
     page = rc.render(ready)
-    for line in ("- **Measured by:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set", "- **Serves:** not set"):
+    for line in ("- **Tracked in:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set", "- **Serves:** not set"):
         assert line in page
 
 
@@ -287,7 +287,7 @@ def test_each_row_counts_only_its_own_bucket_and_now_can_pass_while_next_fails(r
     assert rc.section_line(result) == "Direction 100% ✓ · Now 100% ✓ · Next 90% · Later 100% ✓"
     assert rc.report(result).split("\n")[2] == rc.section_line(result)
     page = rc.render(ready)
-    assert f"| Now | 100% {rc.DONE} |" in page and "| Next | 90% |" in page and "| **Total** | 98% |" in page
+    assert f"| Now | 100% {rc.DONE} |" in page and "| Next | 90% |" in page and "| **Readiness** | 98% |" in page
 
 
 def test_a_row_with_nothing_in_it_shows_a_dash(ready):
@@ -328,6 +328,20 @@ def test_an_older_save_file_with_one_goal_is_read_as_a_one_goal_list(ready):
     assert "### goal-1. More new accounts" in rc.render(old)
 
 
+def test_a_metric_saved_as_measured_by_is_read_as_tracked_in(ready):
+    """Owner, content check: "Yes, rename"; a save file from before it still works."""
+    old = json.loads(json.dumps(ready))
+    for holder in [*old["goals"], *old["items"]]:
+        if "tracked_in" in holder.get("metric", {}):
+            holder["metric"]["measured_by"] = holder["metric"].pop("tracked_in")
+    assert "measured_by" in json.dumps(old)
+    upgraded = rc.upgraded(old)
+    assert "measured_by" not in json.dumps(upgraded) and "measured_by" in json.dumps(old)
+    assert rc.check(old) == rc.check(ready) and rc.render(old) == rc.render(ready)
+    newer = {"name": "Activation", "baseline": 41, "target": 48, "tracked_in": "new", "measured_by": "old"}
+    assert rc.upgraded({**ready, "goals": [{**ready["goals"][0], "metric": newer}]})["goals"][0]["metric"]["tracked_in"] == "new"
+
+
 def test_the_template_holds_every_direction_part_empty():
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
     roadmap = json.loads(out)
@@ -352,7 +366,7 @@ def test_an_empty_lane_is_left_out_of_the_total(ready):
     assert result["sections"]["now"]["total"] == result["sections"]["next"]["total"] == 0
     assert result["score"]["pct"] == round((100 * 12 / 13 + 100) / 2) and later == 100 and direction == 92
     assert rc.report(result).split("\n")[1].endswith(f" {result['score']['pct']}%")
-    assert f"| **Total** | {result['score']['pct']}% |" in rc.render(ready)
+    assert f"| **Readiness** | {result['score']['pct']}% |" in rc.render(ready)
 
 
 def perfect_direction_and(ready, items):
@@ -365,7 +379,7 @@ def assert_no_total(roadmap, tmp_path):
     result = rc.check(roadmap)
     assert result["score"]["pct"] is None and rc.pct(result["sections"]["direction"]) == 100
     assert rc.report(result).split("\n")[1].endswith(" —") and "Direction 100% ✓" in rc.section_line(result)
-    assert "| **Total** | — |" in rc.render(roadmap) and f"| Direction | 100% {rc.DONE} |" in rc.render(roadmap)
+    assert "| **Readiness** | — |" in rc.render(roadmap) and f"| Direction | 100% {rc.DONE} |" in rc.render(roadmap)
     path = tmp_path / "roadmap.json"
     path.write_text(json.dumps(roadmap), encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")

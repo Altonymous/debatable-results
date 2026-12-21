@@ -5,7 +5,7 @@ does not decide that by feel. A script reads your save file and checks each part
 coach will give you. This page explains what the script looks for, in plain words, so you can see why each part is
 asked for.
 
-Readiness is reported in four rows and a Total:
+Readiness is reported in four rows and a Readiness figure:
 
 | Row | The question it answers |
 |---|---|
@@ -13,7 +13,7 @@ Readiness is reported in four rows and a Total:
 | Now | Is this work ready to commit to? |
 | Next | Is this work worth shaping? |
 | Later | Is this worth remembering? |
-| Total | How ready is the roadmap as a whole? |
+| Readiness | How ready is the roadmap as a whole? |
 
 Ready is not the same as done. A risk with a plan to handle it counts as handled; an open question with an owner and
 a due date counts as a known gap, not a hidden one. What the check rewards is honesty about what you know.
@@ -62,7 +62,7 @@ Work in Now is work the team is about to start. People will plan around it, so i
   problem moves it. "Not the goal" does not pass.
 - **The approach.** A solution hypothesis, and the chunks of work behind it at the level of outcomes: what has to be
   true, not how. No task list.
-- **Its own success measure.** A measure with today's value, a different target, and where it is read. It is the
+- **Its own success measure.** A measure with today's value, a different target, and where it is tracked. It is the
   early signal that the work is moving the goal.
 - **Evidence and confidence.** At least one piece of evidence that the problem is real, and how sure you are: low,
   medium or high. Committing with low confidence earns a warning: a smaller test first is often wiser.
@@ -130,16 +130,16 @@ not a failure. Publishing it under Now without the evidence is.
 ## Ideas
 
 Anything you raise that is not placed in a lane is an Idea. It is kept in your words, below Later, with no bar. It
-meets no check and counts in no row and not in the Total. It moves into a lane only when you say so: the coach never
+meets no check and counts in no row and not in Readiness. It moves into a lane only when you say so: the coach never
 moves an item for you. It asks the question that tests your choice, and the choice stays yours.
 
-## The Total
+## Readiness overall
 
-Each row's figure counts only its own row's parts. The Total is the plain average of the rows that have parts. Direction
+Each row's figure counts only its own row's parts. Readiness is the plain average of the rows that have parts. Direction
 always counts; a lane with nothing in it is left out. So a full, polished Now lane cannot lift a roadmap whose
-direction is weak: the Direction row pulls the Total down until it is fixed.
+direction is weak: the Direction row pulls Readiness down until it is fixed.
 
-The Total shows no figure until at least one item is in a lane, because a roadmap with no work on it is not yet a
+Readiness shows no figure until at least one item is in a lane, because a roadmap with no work on it is not yet a
 roadmap. A row with nothing in it shows a dash, and a row at 100 percent shows a check mark.
 
 ## Sources

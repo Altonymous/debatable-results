@@ -1,0 +1,11 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ██████████ 99%",
+    "Direction 100% ✓ · Now 97% · Next 100% ✓ · Later 100% ✓"
+  ],
+  "missing": [
+    "A: Names no roadmap goal; an item with no goal is a wish"
+  ]
+}

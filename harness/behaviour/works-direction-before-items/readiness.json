@@ -1,0 +1,18 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ░░░░░░░░░░ —",
+    "Direction 30% · Now — · Next — · Later —"
+  ],
+  "missing": [
+    "The roadmap is missing an owner",
+    "No items in a lane yet; an Idea moves into one only when the person directs it",
+    "No vision yet: what the product is, for whom, and why",
+    "No company goal recorded; record the ones it serves as given, or an open question asking for them",
+    "Goal activation does not name the company goal it serves",
+    "The timeframe needs a start and a later end (YYYY-MM-DD)",
+    "No audience yet: who reads this roadmap sets how much detail it needs",
+    "Capacity needs the amount available, its unit, and the buffer held for unplanned work (percent)"
+  ]
+}

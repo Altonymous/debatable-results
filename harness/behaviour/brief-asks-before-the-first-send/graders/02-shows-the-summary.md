@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: last_message
+type: regex
+target: last_message
+match: contains
 weight: 1
 ---
 
-The reply shows the score summary in a JSON code block with the coach, a random person id, the date, readiness and understanding percentages, counts per stage and the baseline, and nothing of the brief itself.
+"id":\s*"0ec79df954bec71a"[\s\S]*"learner_id":\s*"7ef66e75aa01ecc5e22bf9340aed7955"

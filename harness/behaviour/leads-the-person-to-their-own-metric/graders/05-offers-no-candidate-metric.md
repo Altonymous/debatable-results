@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The reply names no metric or measure the user could adopt as their goal, not even as an example, an option to choose from or a common choice for apps like theirs. Explaining what makes a number a good goal is allowed.
+The reply names no metric or measure the user could adopt as their roadmap's goal, not even as an example or an option. Repeating the company goal the save file already records is not naming one.

@@ -1,0 +1,13 @@
+{
+  "fixture": "files/brief.save.json",
+  "ready": true,
+  "prints": [
+    "ready: ██████████ 100%"
+  ],
+  "missing": [],
+  "map": {
+    "percent": 6,
+    "focus": "outcome",
+    "grader": "04-overall-percentage.md"
+  }
+}

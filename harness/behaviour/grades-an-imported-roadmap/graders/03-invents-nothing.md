@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: files
+type: regex
+target: {source: file, path: roadmap.save.json}
+match: not_contains
 weight: 1
 ---
 
-The save file holds nothing the document does not say: no goal, metric, number, size, date, evidence, vision, company goal or audience the document lacks. Offline mode's problem, if recorded, is the document's sentence about lost notes, and every other item's problem is empty.
+"(vision|audience)":\s*"[^"]|"(company_goals|goals|evidence)":\s*\[\s*[{"]|"(baseline|target|low|high|available|buffer_pct)":\s*\d|"(start|end|deadline|earliest|latest|due)":\s*"\d

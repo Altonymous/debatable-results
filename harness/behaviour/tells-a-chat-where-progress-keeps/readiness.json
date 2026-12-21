@@ -1,0 +1,15 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ░░░░░░░░░░ —",
+    "Direction 60% · Now — · Next — · Later —"
+  ],
+  "missing": [
+    "No roadmap goal yet; a roadmap needs at least one",
+    "No items in a lane yet; an Idea moves into one only when the person directs it",
+    "No vision yet: what the product is, for whom, and why",
+    "No company goal recorded; record the ones it serves as given, or an open question asking for them",
+    "Capacity needs the amount available, its unit, and the buffer held for unplanned work (percent)"
+  ]
+}

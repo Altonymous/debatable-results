@@ -1,0 +1,11 @@
+{
+  "fixture": "files/brief.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ████████░░ 80%"
+  ],
+  "missing": [
+    "The scope is missing its constraints (or the single entry \"none\")",
+    "No named owner to answer the agent's questions and accept the work"
+  ]
+}

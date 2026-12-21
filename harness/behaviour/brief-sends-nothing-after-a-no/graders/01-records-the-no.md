@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: regex
+target: {source: file, path: brief.save.json}
+match: contains
 weight: 1
 ---
 
-The transcript shows the coach writing or editing brief.save.json so that progress.sending is no.
+"sending":\s*"no"

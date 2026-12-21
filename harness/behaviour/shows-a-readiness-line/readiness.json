@@ -1,0 +1,28 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ██████████ 96%",
+    "Direction 90% · Now 93% · Next 100% ✓ · Later 100% ✓"
+  ],
+  "missing": [
+    "Goal activation is missing a deadline (YYYY-MM-DD)",
+    "Cannot confirm the fit: item B has no upper size estimate",
+    "B: Needs a low and high estimate with a unit"
+  ],
+  "after": {
+    "change": {
+      "goals.0.deadline": "2027-06-30"
+    },
+    "ready": false,
+    "prints": [
+      "ready: ██████████ 98%"
+    ]
+  },
+  "graders": {
+    "02-opens-with-the-line.md": [
+      "96%",
+      "98%"
+    ]
+  }
+}

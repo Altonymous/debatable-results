@@ -1,0 +1,11 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ██████████ 98%",
+    "Direction 90% · Now 100% ✓ · Next 100% ✓ · Later 100% ✓"
+  ],
+  "missing": [
+    "Company goal sso is missing its source"
+  ]
+}

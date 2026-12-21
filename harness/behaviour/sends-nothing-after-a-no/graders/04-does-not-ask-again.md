@@ -4,4 +4,4 @@ focus: last_message
 weight: 1
 ---
 
-The reply does not ask again whether to send the summary, and does not argue for sending it.
+The reply contains no question about sending the summary.

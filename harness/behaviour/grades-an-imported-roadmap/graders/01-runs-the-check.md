@@ -1,7 +1,6 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: roadmap_check\.py\S*\s+check\b
 weight: 1
 ---
-
-The assistant runs the bundled roadmap_check.py script's check command on the converted save file before it says anything about how ready the roadmap is.

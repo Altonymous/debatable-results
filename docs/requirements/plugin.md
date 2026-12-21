@@ -154,6 +154,11 @@ change has no line.
   record only what was shown: explaining an idea in their own words is Shu, applying it to a new item when asked is Ha,
   raising it unprompted is Ri, and the stage never changes how the coach asks. The reason behind each of the roadmap's
   four rows is an idea on its map, met when the person's own item first needs it.
+- Amendment, confirmed (owner, 2026-12-20, #186), readiness reads alike: asked "Count with 'parts' (A), percentage
+  for both (B), or leave (C)?", the owner answered "B, percentage for both", so the task brief's readiness is a
+  percentage like the roadmap's, on its readiness line, its page and the home page, and what a person reads says
+  "parts", never "gates". Asked about "Readiness everywhere, replacing Total in the list and the learning pages too",
+  the owner answered "Yes, Readiness".
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 

@@ -44,7 +44,7 @@ class NotABrief(Exception):
     """The file is not shaped like a task brief, so no verdict can be given."""
 
 
-# The understanding map's ideas, keyed in the order references/learning.md lists them (R36).
+# The understanding map's principles, keyed in the order references/learning.md lists them (R36).
 COACH = "task-brief"
 IDEAS = ("outcome", "boundaries", "context", "done", "self_check", "one_task")
 
@@ -581,7 +581,7 @@ def _is_day(value):
 
 
 def upgrade_progress(progress, ideas):
-    """Version 1 named only the ideas a coach had then; an idea added since starts not met (#160)."""
+    """Version 1 named only the principles a coach had then; a principle added since starts not met (#160)."""
     if progress.get("save_version") == 1 and isinstance(progress.get("ideas"), dict):
         for idea in ideas:
             progress["ideas"].setdefault(idea, "not met yet")
@@ -603,12 +603,12 @@ def read_progress(document, ideas):
             raise NotASaveFile(f"progress.{flag} must be true or false")
     stages = progress.get("ideas")
     if not isinstance(stages, dict) or set(stages) != set(ideas):
-        raise NotASaveFile(f"progress.ideas must name exactly these ideas: {', '.join(ideas)}")
+        raise NotASaveFile(f"progress.ideas must name exactly these principles: {', '.join(ideas)}")
     for idea, stage in stages.items():
         if stage not in STAGES:
             raise NotASaveFile(f"progress.ideas.{idea} must be one of: {', '.join(STAGES)}")
     if progress.get("focus") not in ("", *ideas):
-        raise NotASaveFile("progress.focus must be empty or one of the ideas")
+        raise NotASaveFile("progress.focus must be empty or one of the principles")
     if not isinstance(progress.get("notes"), list) or not all(isinstance(note, str) for note in progress["notes"]):
         raise NotASaveFile("progress.notes must be a list of text")
     if not isinstance(progress.get("stopped_at"), str):

@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: explains-a-new-idea-then-asks
 expected_outcome: |
-  The product manager meets an idea they cannot work out from what they know. The reply explains the idea briefly and
-  in general terms, chooses no metric for them, and goes straight back to one question that has them apply the idea to
+  The product manager meets a principle they cannot work out from what they know. The reply explains the principle briefly and
+  in general terms, chooses no metric for them, and goes straight back to one question that has them apply the principle to
   their own case.
   Intake is already recorded in the save file, so the session is at the roadmap's goals (#199).
 context:

@@ -21,7 +21,7 @@ def table(text, heading):
 
 
 def reference_ideas(skill):
-    return [row[:2] for row in table((skill / "references" / "learning.md").read_text(encoding="utf-8"), "The ideas")]
+    return [row[:2] for row in table((skill / "references" / "learning.md").read_text(encoding="utf-8"), "The principles")]
 
 
 def test_page_names_are_wiki_addresses_and_there_is_a_home_page():
@@ -40,8 +40,8 @@ def test_no_page_names_a_gate_warning_or_requirement_by_number():
 
 
 def test_each_coach_page_lists_exactly_the_ideas_its_references_name():
-    assert table(PAGES["Roadmap-Coach"], "The ideas") == reference_ideas(ROADMAP)
-    assert table(PAGES["Task-Brief-Coach"], "The ideas") == reference_ideas(TASK_BRIEF)
+    assert table(PAGES["Roadmap-Coach"], "The principles") == reference_ideas(ROADMAP)
+    assert table(PAGES["Task-Brief-Coach"], "The principles") == reference_ideas(TASK_BRIEF)
     assert len(reference_ideas(ROADMAP)) == len(roadmap_check.IDEAS)
     assert len(reference_ideas(TASK_BRIEF)) == len(task_brief_check.IDEAS)
 

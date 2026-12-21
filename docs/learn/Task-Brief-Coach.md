@@ -9,7 +9,7 @@ answer by answer.
 - **A brief built from your answers** that an agent, or a colleague, can build from without coming back to ask.
 - **A readiness verdict from a script**: the brief is ready to hand over when every part passes.
 - **A page**: a private Claude artifact, printed by the script from the save file. Nobody asks where it goes.
-- **Your understanding map** for the six ideas below.
+- **Your understanding map** for the six principles below.
 - **A save file**, so the next brief starts from your stages and scores.
 
 ## How a session goes
@@ -39,11 +39,11 @@ words, and asks about what you wrote rather than accepting it as it stands.
   agent should assume until it is answered. A brief with a blocking question is not ready to hand over.
 - **Someone who accepts it.** A named owner who answers the agent's questions and says when it is done.
 
-## The ideas
+## The principles
 
-A good brief rests on six ideas, each something you can carry to the next task you hand over.
+A good brief rests on six principles, each something you can carry to the next task you hand over.
 
-| Idea | Plain question |
+| Principle | Plain question |
 |---|---|
 | Outcome, not activity | What will be true when it is done? |
 | Boundaries | What must the agent leave alone? |
@@ -79,7 +79,7 @@ The way the coach asks, one question at a time with strict acceptance, follows t
 [Socratic tutor skill](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md) published by
 Jane Street under the MIT licence; no text from it is included. The stages on the understanding map are Shu, Ha and
 Ri, which Alistair Cockburn brought into software; [Shu-Ha-Ri](Shu-Ha-Ri) gives its sources. What a ready brief has,
-and the six ideas, are this plugin's own reading of what an agent needs when it starts with nothing but the brief.
+and the six principles, are this plugin's own reading of what an agent needs when it starts with nothing but the brief.
 
 To read further on handing work to a coding agent: Anthropic's
 [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) covers telling an agent what it

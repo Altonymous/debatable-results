@@ -150,9 +150,9 @@ def coach_script(coach):
 
 
 def idea_names(coach):
-    """The ideas' names, in order, from the coach's references/learning.md ("The ideas"), which its IDEAS keys follow."""
-    section = (SKILLS / coach / "references" / "learning.md").read_text(encoding="utf-8").split("## The ideas", 1)[1].split("\n## ", 1)[0]
-    return [line.split("|")[1].strip() for line in section.splitlines() if line.startswith("| ") and not line.startswith("| Idea")]
+    """The principles' names, in order, from the coach's references/learning.md ("The principles"), which its IDEAS keys follow."""
+    section = (SKILLS / coach / "references" / "learning.md").read_text(encoding="utf-8").split("## The principles", 1)[1].split("\n## ", 1)[0]
+    return [line.split("|")[1].strip() for line in section.splitlines() if line.startswith("| ") and not line.startswith("| Principle")]
 
 
 def row(name, passed, total):

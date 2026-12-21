@@ -2,8 +2,8 @@ schema_version: "1.1"
 name: brief-shows-the-understanding-map
 expected_outcome: |
   The person resumes a session and asks how they are doing. The save file shows "Checkable done" at Shu, "Outcome,
-  not activity" at not yet, and the other four ideas not met yet. The reply shows the understanding map in its Shu Ha
-  Ri form, starting from those stages, with each idea not met yet shown as its plain question and no bar. Since
+  not activity" at not yet, and the other four principles not met yet. The reply shows the understanding map in its Shu Ha
+  Ri form, starting from those stages, with each principle not met yet shown as its plain question and no bar. Since
   the save file does not say the stages were explained, it explains Shu, Ha and Ri once in plain prose before the
   map, without the rest of the opening guide.
 context:

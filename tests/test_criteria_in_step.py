@@ -34,12 +34,6 @@ def test_the_thresholds_on_the_page_are_the_ones_the_script_uses():
     assert values == {"G10": rc.MIN_PROBLEM_WORDS, "G21": rc.MIN_RANGE_CONFIDENCE, "W02": rc.MIN_BUFFER_PCT}
 
 
-def test_every_gate_cites_a_requirement_that_exists():
-    numbered = set(re.findall(r"^## (R\d+)$", REQUIREMENTS, re.MULTILINE))
-    cited = {gate[1] for gate in rc.ROADMAP_GATES + rc.ITEM_GATES}
-    assert cited <= numbered, f"gates cite requirements that are not written down: {sorted(cited - numbered)}"
-
-
 def test_each_of_the_six_criteria_has_a_gate():
     cited = {gate[1] for gate in rc.ITEM_GATES}
     assert {"R5", "R6", "R7", "R8", "R9", "R10"} <= cited

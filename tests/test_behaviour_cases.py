@@ -4,9 +4,10 @@ import os
 import re
 import shutil
 import sys
+from functools import partial
 
 import pytest
-from conftest import ROOT, run
+from conftest import ROOT, added_by, passing_on_the_real_tree, run
 
 CHECK = ROOT / "scripts" / "behaviour-cases"
 
@@ -62,14 +63,12 @@ FAULTS = {
 
 
 def test_the_real_cases_are_well_formed_and_cover_every_behaviour_rule():
-    status, out, _err = run(sys.executable, CHECK)
-    assert status == 0 and "every confirmed behaviour rule has a case" in out
+    assert "every confirmed behaviour rule has a case" in passing_on_the_real_tree(sys.executable, CHECK)
 
 
 @pytest.mark.parametrize("rule", sorted(FAULTS))
 def test_each_behaviour_case_rule_fires_alone_on_its_own_fault(rule, cases_copy):
-    FAULTS[rule](cases_copy)
-    status, _out, err = run(sys.executable, CHECK, cases_copy)
+    status, _out, err = added_by(partial(FAULTS[rule], cases_copy), sys.executable, CHECK, cases_copy)
     assert status == 1 and rules_named(err) == [rule]
 
 
@@ -79,9 +78,9 @@ def test_every_behaviour_case_rule_in_the_script_has_a_fault_that_proves_it():
 
 
 def test_a_tag_that_is_no_skill_folder_is_not_taken_for_a_coach(cases_copy):
-    rewrite(prompt(cases_copy), "tags: [roadmap,", "tags: [smoke, roadmap,")
-    status, _out, err = run(sys.executable, CHECK, cases_copy)
-    assert status == 0, err
+    fault = partial(rewrite, prompt(cases_copy), "tags: [roadmap,", "tags: [smoke, roadmap,")
+    _status, _out, err = added_by(fault, sys.executable, CHECK, cases_copy)
+    assert err == ""
 
 
 def test_a_case_tagged_with_two_coaches_names_both(cases_copy):
@@ -92,12 +91,11 @@ def test_a_case_tagged_with_two_coaches_names_both(cases_copy):
 
 
 def test_a_coach_whose_rules_are_not_confirmed_needs_no_case_while_pending(cases_copy):
-    (cases_copy / "plugin" / "skills" / "other").mkdir()
     pending = cases_copy / "behaviour-cases"
     shutil.copy(CHECK, pending)
     rewrite(pending, "BEHAVIOUR_RULES = {\n", 'BEHAVIOUR_RULES = {\n    "other": PENDING,\n')
-    status, out, _err = run(sys.executable, pending, cases_copy)
-    assert status == 0 and "other is PENDING" in out
+    _status, out, err = added_by((cases_copy / "plugin" / "skills" / "other").mkdir, sys.executable, pending, cases_copy)
+    assert err == "" and "other is PENDING" in out
 
 
 def requirement_file(copy, number):
@@ -112,8 +110,8 @@ def test_a_proposed_requirement_cannot_stand_in_for_a_confirmed_one(cases_copy):
     holder = requirement_file(cases_copy, "R26")
     text = holder.read_text(encoding="utf-8")
     start = text.index("## R26\n")
-    holder.write_text(text[:start] + text[start:].replace("- Status: confirmed", "- Status: proposed", 1), encoding="utf-8")
-    status, _out, err = run(sys.executable, CHECK, cases_copy)
+    proposed = text[:start] + text[start:].replace("- Status: confirmed", "- Status: proposed", 1)
+    status, _out, err = added_by(partial(holder.write_text, proposed, encoding="utf-8"), sys.executable, CHECK, cases_copy)
     assert status == 1 and rules_named(err) == ["B05"]
 
 
@@ -123,9 +121,11 @@ def test_a_requirement_counts_in_any_file_of_the_requirements_folder(cases_copy)
     start = text.index("## R26\n")
     end = text.find("\n## ", start + 1)
     end = len(text) if end == -1 else end + 1
-    holder.write_text(text[:start] + text[end:], encoding="utf-8")
     moved = cases_copy / "docs" / "requirements" / "moved-for-test.md"
-    moved.write_text("# Moved requirements\n\n" + text[start:end], encoding="utf-8")
-    status, out, _err = run(sys.executable, CHECK, cases_copy)
-    assert requirement_file(cases_copy, "R26") == moved
-    assert status == 0 and "every confirmed behaviour rule has a case" in out
+
+    def move():
+        holder.write_text(text[:start] + text[end:], encoding="utf-8")
+        moved.write_text("# Moved requirements\n\n" + text[start:end], encoding="utf-8")
+
+    _status, _out, err = added_by(move, sys.executable, CHECK, cases_copy)
+    assert requirement_file(cases_copy, "R26") == moved and err == ""

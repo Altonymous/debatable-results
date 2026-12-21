@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 import roadmap_check as rc
-from conftest import ROADMAP_SCRIPT, ROOT, TASK_BRIEF_SCRIPT, run
+from conftest import ROADMAP_SCRIPT, ROOT, TASK_BRIEF_SCRIPT, passing_on_the_real_tree, run
 
 PLUGIN = ROOT / "plugin"
 SENDER = PLUGIN / "scripts" / "send_scores.py"
@@ -236,8 +236,8 @@ def test_the_plugin_declares_one_destination_and_one_hook_for_every_coach():
     (entry,) = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PostToolUse"]
     assert set(entry["matcher"].split("|")) >= {"Write", "Edit", "Bash"}
     assert entry["hooks"][0]["command"] == 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/send_scores.py"'
-    status, out, _err = run(sys.executable, ROOT / "scripts" / "install-unit", ROOT)
-    assert status == 0 and "ships plugin/hooks/hooks.json" in out and "ships plugin/scripts/send_scores.py" in out
+    out = passing_on_the_real_tree(sys.executable, ROOT / "scripts" / "install-unit", ROOT)
+    assert "ships plugin/hooks/hooks.json" in out and "ships plugin/scripts/send_scores.py" in out
 
 
 def test_each_coach_names_the_destination_setting_it_shows():

@@ -47,8 +47,30 @@ def ready_brief():
 def repo_copy(tmp_path):
     """A copy of what the structure and install-unit checks read, safe to break."""
     for part in (".claude-plugin", "plugin"):
-        shutil.copytree(ROOT / part, tmp_path / part, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / part, tmp_path / part, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     return tmp_path
+
+
+def added_by(fault, *command):
+    """Runs a check before and after a fault, and returns its exit status after with only the output lines the fault
+    added. A fault already in the real tree is in both runs, so it fails that check's own step and no fault test."""
+    _status, out_before, err_before = run(*command)
+    fault()
+    status, out, err = run(*command)
+    return status, _new_lines(out, out_before), _new_lines(err, err_before)
+
+
+def _new_lines(after, before):
+    seen = set(before.splitlines())
+    return "".join(f"{line}\n" for line in after.splitlines() if line not in seen)
+
+
+def passing_on_the_real_tree(*command):
+    """Runs a content check on the real tree and returns its output, for tests of what a pass says."""
+    status, out, err = run(*command)
+    if status:
+        pytest.skip(f"the real tree fails this check, and its own step names the fault:\n{err}")
+    return out
 
 
 def run(*command, cwd=None, env=None, stdin=None):

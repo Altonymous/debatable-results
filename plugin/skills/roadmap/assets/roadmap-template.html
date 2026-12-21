@@ -490,8 +490,10 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   .card .title .card-fig { margin-left: auto; padding-left: var(--space-4); white-space: nowrap; }
   .now .card-fig .done { color: var(--now); } .next .card-fig .done { color: var(--next); } .later .card-fig .done { color: var(--later); }
   /* A card reached from the open questions list is outlined, so the reader sees which one the question blocks. */
-  .card { scroll-margin-top: var(--space-4); }
-  .card:target { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* The link target sits inside the card's body: a browser opens a folded card to reach a target inside it, but not one that is the card itself. */
+  .card { position: relative; }
+  .card-anchor { position: absolute; top: 0; left: 0; scroll-margin-top: var(--space-4); }
+  .card:has(> .card-anchor:target) { outline: 2px solid var(--focus); outline-offset: 2px; }
   .card .id { color: var(--muted); font-weight: var(--fw-regular); margin-right: var(--space-1); }
   /* A card is as wide as its lane. Its fields sit in groups that belong together: why (the problem and how it
      moves the goal), what (the approach and its chunks) and how it is measured; on a Now card, the evidence and the
@@ -663,8 +665,9 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
       <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
     </summary>
     <div class="lane-cards">
-      <!-- REPEAT item --><details class="card" id="{{anchor}}" open>
+      <!-- REPEAT item --><details class="card" open>
         <summary class="title"><span class="id">{{id}}</span><span>{{title}}</span><span class="card-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></summary>
+        <span class="card-anchor" id="{{anchor}}"></span>
         <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal Link</span><!-- END goal-gap -->
           <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
         </div>
@@ -714,8 +717,9 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
       <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
     </summary>
     <div class="lane-cards">
-      <!-- REPEAT item --><details class="card" id="{{anchor}}" open>
+      <!-- REPEAT item --><details class="card" open>
         <summary class="title"><span class="id">{{id}}</span><span>{{title}}</span><span class="card-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></summary>
+        <span class="card-anchor" id="{{anchor}}"></span>
         <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal Link</span><!-- END goal-gap -->
           <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
         </div>
@@ -751,8 +755,9 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
       <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
     </summary>
     <div class="lane-cards">
-      <!-- REPEAT item --><details class="card" id="{{anchor}}" open>
+      <!-- REPEAT item --><details class="card" open>
         <summary class="title"><span class="id">{{id}}</span><span>{{title}}</span><span class="card-fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span></summary>
+        <span class="card-anchor" id="{{anchor}}"></span>
         <div class="serves"><span class="muted">Serves</span><!-- REPEAT goal-gap --><span class="chip gap">Goal Link</span><!-- END goal-gap -->
           <!-- REPEAT served --><span class="srv"><span class="tag {{hue}}">{{label}}</span><span>{{words}}</span></span><!-- END served -->
         </div>

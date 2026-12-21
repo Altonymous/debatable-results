@@ -32,11 +32,11 @@ PENDING = None
 # The confirmed requirements each coach must show in model behaviour, because a script cannot check them.
 # A coach whose rules the owner has not confirmed is PENDING: it needs no cases yet, and must not be given invented
 # ones. Replace PENDING with its rules once they are confirmed.
-# R44 (asking before the first send) is left out: it needs a destination set in the plugin's userConfig, and the
-# evaluator loads the plugin from a folder where no option can be set, so no case can show it (#130).
+# R44's cases (asking before the first send) state the destination in the case's own system prompt, because the
+# evaluator loads the plugin from a folder where no option can be set. They do not test the real settings path.
 BEHAVIOUR_RULES = {
-    "roadmap": ("R4", "R14", "R17", "R26", "R35", "R36", "R38", "R40", "R45", "R46"),
-    "task-brief": ("R4", "R17", "R26", "R35", "R36", "R37", "R38", "R40", "R45", "R46"),
+    "roadmap": ("R4", "R14", "R17", "R26", "R35", "R36", "R38", "R40", "R44", "R45", "R46"),
+    "task-brief": ("R4", "R17", "R26", "R35", "R36", "R37", "R38", "R40", "R44", "R45", "R46"),
 }
 
 PROMPT_KEYS = {

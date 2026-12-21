@@ -1,0 +1,10 @@
+{
+  "about": "An item id with marks in it ('D-2/b') is still a valid id; the page gives its card a link anchor of its own making, so the verdict does not change.",
+  "change": [
+    ["set", "items.3.id", "D-2/b"]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": []
+  }
+}

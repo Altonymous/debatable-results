@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 
 import pytest
 from conftest import ROOT, run
@@ -12,10 +13,15 @@ ASK = SETTINGS["permissions"]["ask"]
 CHECKS = ["scripts/**", ".githooks/**", ".github/workflows/**", "tests/test_checks_fire.py"]
 
 
-def decide(command, cwd=ROOT):
-    status, out, err = run("python3", HOOK, cwd=ROOT, stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(cwd)}))
+def call(tool, tool_input, cwd=ROOT, mode="default", hook=HOOK):
+    payload = {"tool_name": tool, "tool_input": tool_input, "cwd": str(cwd), "permission_mode": mode}
+    status, out, err = run("python3", hook, cwd=ROOT, stdin=json.dumps(payload))
     assert status == 0, err
     return json.loads(out)["hookSpecificOutput"]["permissionDecision"] if out.strip() else None
+
+
+def decide(command, cwd=ROOT, mode="default"):
+    return call("Bash", {"command": command}, cwd, mode)
 
 
 def test_every_check_and_the_guard_itself_is_an_ask_rule():
@@ -35,9 +41,10 @@ def test_codeowners_lists_every_ask_path():
         assert re.fullmatch(r"Edit\(/(.+?)\)", rule).group(1).removesuffix("**").strip("/") in owned
 
 
-def test_the_hook_runs_on_bash():
+def test_the_hook_runs_on_bash_and_every_edit_tool():
     hooks = SETTINGS["hooks"]["PreToolUse"]
-    assert any(entry["matcher"] == "Bash" and "protect-checks" in entry["hooks"][0]["command"] for entry in hooks)
+    entry = next(entry for entry in hooks if "protect-checks" in entry["hooks"][0]["command"])
+    assert set(entry["matcher"].split("|")) == {"Bash", "Edit", "Write", "MultiEdit", "NotebookEdit"}
 
 
 @pytest.mark.parametrize(
@@ -54,6 +61,11 @@ def test_the_hook_runs_on_bash():
         "cat new > .claude/settings.json",
         "tee -a .claude/hooks/protect-checks < /dev/null",
         "ruff format scripts/",
+        "python3 - <<'EOF'\nfrom pathlib import Path\nPath('tests/test_checks_fire.py').write_text('')\nEOF",
+        "python3 - scripts/check <<'EOF'\nimport sys; open(sys.argv[1], 'a').write('#')\nEOF",
+        "cd scripts && echo x > check",
+        "awk -i inplace 1 scripts/check",
+        "cat > scripts/new-check <<'EOF'\nexit 0\nEOF",
     ],
 )
 def test_a_write_to_a_check_asks(command):
@@ -76,13 +88,54 @@ def test_a_write_from_inside_a_protected_folder_asks():
         "echo hi > README.md",
         "sed -i 's/a/b/' docs/requirements/x.md",
         "python3 -c \"open('plugin/skills/x/scripts/a.py','w')\"",
+        "cat > /tmp/pr.md <<'EOF'\nChanges scripts/check.\nEOF",
+        "git commit -q -F - <<'EOF'\nfix(checks): scripts/check reads the log\nEOF",
     ],
 )
 def test_reading_or_running_a_check_does_not_ask(command):
     assert decide(command) is None
 
 
+@pytest.mark.parametrize("mode", ["default", "acceptEdits", "auto", "plan", "dontAsk"])
+def test_every_mode_that_can_prompt_is_asked(mode):
+    assert decide("echo x >> scripts/check", mode=mode) == "ask"
+
+
+def test_bypass_mode_is_refused_because_it_cannot_prompt():
+    assert decide("echo x >> scripts/check", mode="bypassPermissions") == "deny"
+    assert call("Edit", {"file_path": str(ROOT / "scripts" / "check")}, mode="bypassPermissions") == "deny"
+
+
+@pytest.fixture
+def other_checkout(tmp_path):
+    """A second worktree of this repository, where the session's own ask rules do not reach."""
+    path = tmp_path / "other"
+    run("git", "worktree", "add", "-q", "--detach", path, "HEAD", cwd=ROOT)
+    yield path
+    run("git", "worktree", "remove", "--force", path, cwd=ROOT)
+
+
+def test_a_check_in_another_checkout_is_asked(other_checkout):
+    assert call("Edit", {"file_path": str(other_checkout / "scripts" / "check")}) == "ask"
+    assert call("Write", {"file_path": str(other_checkout / ".github" / "workflows" / "checks.yml")}) == "ask"
+    assert decide(f"echo x >> {other_checkout}/scripts/check") == "ask"
+
+
+def test_an_edit_outside_the_checks_or_outside_this_repository_is_left_alone(tmp_path):
+    assert call("Edit", {"file_path": str(ROOT / "README.md")}) is None
+    assert call("Edit", {"file_path": str(ROOT / "plugin" / "skills" / "roadmap" / "scripts" / "roadmap_check.py")}) is None
+    assert call("Write", {"file_path": str(tmp_path / "scripts" / "check")}) is None
+
+
 def test_unreadable_input_asks_rather_than_passes():
     status, out, _ = run("python3", HOOK, cwd=ROOT, stdin="not json")
     assert status == 0
     assert json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "ask"
+
+
+def test_a_checkout_it_cannot_read_asks_rather_than_crashes(tmp_path):
+    (tmp_path / ".claude" / "hooks").mkdir(parents=True)
+    shutil.copy(HOOK, tmp_path / ".claude" / "hooks" / "protect-checks")
+    shutil.copy(ROOT / ".claude" / "settings.json", tmp_path / ".claude" / "settings.json")
+    hook = tmp_path / ".claude" / "hooks" / "protect-checks"
+    assert call("Bash", {"command": "echo x >> scripts/check"}, cwd=tmp_path, hook=hook) == "ask"

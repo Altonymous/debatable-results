@@ -60,6 +60,8 @@ def test_a_full_index_and_the_template_hold():
         (lambda i: i["documents"][0].update(page="../other/brief.md"), "I08"),
         (lambda i: i["documents"][0].update(page="/home/someone/brief.md"), "I08"),
         (lambda i: i["documents"][0].update(page="https://"), "I08"),
+        (lambda i: i["documents"][0].update(page="javascript:alert(1)"), "I08"),
+        (lambda i: i["documents"][0].update(page="data:text/html,x"), "I08"),
         (lambda i: i["documents"][0].update(updated="2026-02-30"), "I09"),
         (lambda i: i["documents"][0].update(updated="20 December"), "I09"),
     ],

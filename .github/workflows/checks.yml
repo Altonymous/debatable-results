@@ -19,7 +19,12 @@ jobs:
     name: checks
     # A skipped required job reports success, which is safe only because GitHub refuses to merge a draft, and marking
     # it ready starts a fresh run.
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # While the repository is private a push to main is skipped, since every run is billed: the pull request's run
+    # stands for the merged tree, and the merge is made only once its head is confirmed to sit on current main. Once
+    # it is public the minutes are free and outside pull requests arrive, so every push to main runs (#203).
+    if: >-
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event_name == 'push' && github.event.repository.private == false)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

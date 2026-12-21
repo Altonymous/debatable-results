@@ -870,7 +870,7 @@ def test_ci_checks_the_version_on_every_pull_request_and_release_tag():
 
 def test_ci_labels_an_open_issue_without_a_milestone_and_clears_it_once_one_is_set():
     workflow = (ROOT / ".github" / "workflows" / "issue-check.yml").read_text(encoding="utf-8")
-    assert "types: [opened, edited, milestoned, demilestoned]" in workflow
+    assert "types: [opened, edited, milestoned, demilestoned, assigned]" in workflow
     assert 'if [ "$STATE" = open ] && [ -z "$MILESTONE" ]' in workflow
     assert "--add-label needs-milestone" in workflow and "--remove-label needs-milestone" in workflow
     assert "MILESTONE: ${{ github.event.issue.milestone.title }}" in workflow
@@ -941,6 +941,16 @@ def test_an_issue_event_or_comment_starts_one_job_that_scans_its_text_and_checks
     assert len(checks) == 2 and all("github.event_name == 'issues'" in step for step in checks)
 
 
+def test_a_private_repository_runs_issue_check_only_when_an_issue_is_assigned():
+    issue_check = workflow_text("issue-check.yml")
+    job = issue_check.split("\njobs:\n", 1)[1].split("\n    steps:\n", 1)[0]
+    assert "github.event.repository.private == false || github.event.action == 'assigned'" in job
+    scan = next(step for step in issue_check.split("\n      - ")[1:] if step.startswith("name: scan"))
+    assert "github.event.action == 'assigned'" in scan
+    group = issue_check.split("\nconcurrency:\n", 1)[1].split("\njobs:", 1)[0]
+    assert "github.event.repository.private && github.event.action != 'assigned' && github.run_id || 'run'" in group
+
+
 def test_a_text_scan_is_never_cancelled_and_each_comment_or_review_waits_in_its_own_group():
     for name, keys in (
         ("issue-check.yml", ["github.event.issue.number", "github.event.comment.id"]),
@@ -963,7 +973,12 @@ def test_a_draft_skips_the_required_checks_and_marking_it_ready_runs_them(name):
     text = workflow_text(name)
     types = re.search(r"(?m)^  pull_request:\n    types: \[([^\]]*)\]", text).group(1).split(", ")
     assert "ready_for_review" in types and "synchronize" in types
-    assert "    if: github.event_name != 'pull_request' || !github.event.pull_request.draft\n" in text
+    if name == "checks.yml":
+        job = text.split("\njobs:\n", 1)[1].split("\n    steps:\n", 1)[0]
+        assert "(github.event_name == 'pull_request' && !github.event.pull_request.draft)" in job
+        assert "(github.event_name == 'push' && github.event.repository.private == false)" in job
+    else:
+        assert "    if: github.event_name != 'pull_request' || !github.event.pull_request.draft\n" in text
 
 
 def test_the_text_scan_still_runs_on_a_draft():

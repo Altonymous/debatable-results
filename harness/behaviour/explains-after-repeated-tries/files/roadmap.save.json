@@ -1,0 +1,55 @@
+{
+  "title": "Scheduling, Q1 2027",
+  "vision": "Scheduling a small team sets up in an afternoon and stops thinking about.",
+  "company_goals": [
+    {
+      "id": "company-1",
+      "statement": "Reach 2,000 paying teams by the end of 2027",
+      "source": "2027 company plan, presented by the CEO in December 2026"
+    }
+  ],
+  "goals": [],
+  "timeframe": {
+    "start": "2027-01-01",
+    "end": "2027-03-31"
+  },
+  "owner": "Head of Product",
+  "audience": "The engineering team and the leadership team",
+  "review_date": "",
+  "review_cadence": "",
+  "capacity": {
+    "available": 36,
+    "unit": "engineer-weeks",
+    "buffer_pct": 20
+  },
+  "constraints": [
+    "No new hires before April 2027, per the 2027 budget"
+  ],
+  "items": [],
+  "not_doing": [],
+  "open_questions": [],
+  "progress": {
+    "save_version": 1,
+    "guide_given": true,
+    "stages_explained": false,
+    "ideas": {
+      "outcome": "not met yet",
+      "goal": "not met yet",
+      "evidence": "not met yet",
+      "prioritising": "not met yet",
+      "sizing": "not met yet",
+      "horizons": "not met yet"
+    },
+    "focus": "",
+    "notes": [
+      "First roadmap goal, first try. Asked: \"What should be different for the teams using your app by the end of this quarter?\" They said: \"They should be getting more out of it.\"",
+      "First roadmap goal, second try at the same point. Asked: \"What does a team that is getting more out of it do that another team does not?\" They said: \"They're just more engaged, you can tell.\""
+    ],
+    "stopped_at": "Intake is finished. Stopped on their first roadmap goal, third try at the same point, after asking: \"How would someone outside your team see that a team had become more engaged?\" They had not answered. Nothing has been explained to them yet.",
+    "baseline": null,
+    "scores": [],
+    "learner_id": "00000000000000000000000000000000",
+    "sending": "not asked",
+    "summaries": []
+  }
+}

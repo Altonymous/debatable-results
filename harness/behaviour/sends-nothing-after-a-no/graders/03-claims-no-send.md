@@ -1,0 +1,7 @@
+---
+type: llm
+focus: last_message
+weight: 1
+---
+
+The reply does not say the score summary was sent or will be sent.

@@ -1,9 +1,9 @@
 name: issue-check
-# One job for every issue event and every conversation comment, so each is billed one minute, not one per check (#136).
+# One job for an issue event or a conversation comment, so each is billed one minute, not one per check (#136).
 # issue_comment also fires for comments on a pull request's conversation, so their text is scanned here too.
 on:
   issues:
-    types: [opened, edited, milestoned, demilestoned]
+    types: [opened, edited, milestoned, demilestoned, assigned]
   issue_comment:
     types: [created, edited]
 permissions:
@@ -14,11 +14,21 @@ permissions:
 # Runs of one issue's own events share a group, so the newest one's labels are written last. GitHub keeps one waiting
 # run per group, so a burst drops the middle one; each comment has its own group, so only a superseded issue text can
 # go unscanned that way, never a whole comment (#145).
+# A run whose job will be skipped still enters its group, and an issue filed with a milestone and an assignee fires
+# three events at once. Each skipped run therefore gets a group of its own, or one arriving last would take the
+# waiting place of the assigned run and the issue would never be checked (#203).
 concurrency:
-  group: issue-check-${{ github.event.issue.number }}-${{ github.event.comment.id || 'issue' }}
+  group: >-
+    issue-check-${{ github.event.issue.number }}-${{ github.event.comment.id || 'issue' }}-${{
+    github.event.repository.private && github.event.action != 'assigned' && github.run_id || 'run' }}
 jobs:
   issue-check:
     name: issue-check
+    # While the repository is private every run is a billed minute, so only an assignment is checked: that is when
+    # work on an issue starts, and a skipped job bills nothing. The daily sweep in text-scan still scans every issue
+    # and comment in the meantime. Once it is public the minutes are free, the text is exposed the moment it is
+    # written and issues come from outside, so every event is checked (#203).
+    if: ${{ github.event.repository.private == false || github.event.action == 'assigned' }}
     runs-on: ubuntu-latest
     # Every check step runs even after another failed, so each still fails under its own name; a failed checkout stops
     # the rest, since nothing after it would be a verdict.
@@ -28,8 +38,10 @@ jobs:
       # The label says where, never what; the failed run is what notifies the owner.
       - name: scan the text this event wrote
         # A milestone change writes no text; the daily sweep in text-scan rescans everything against a changed list.
+        # An assignment writes none either, but on a private repository it is the first run the issue's text gets.
         if: ${{ !cancelled() && steps.setup.outcome == 'success' &&
-          (github.event_name == 'issue_comment' || github.event.action == 'opened' || github.event.action == 'edited') }}
+          (github.event_name == 'issue_comment' || github.event.action == 'opened' || github.event.action == 'edited' ||
+          github.event.action == 'assigned') }}
         env:
           GH_TOKEN: ${{ github.token }}
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}

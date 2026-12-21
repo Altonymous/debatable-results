@@ -64,7 +64,7 @@ Work in Now is work the team is about to start. People will plan around it, so i
 - **The problem.** Who has it and what it costs them, in at least six words. A problem that starts "Build" or "Add"
   is usually a solution in disguise, and the check warns about it.
 - **The goal it moves.** It names one or more of the roadmap's recorded goals and says, for each, how solving the
-  problem moves it. "Not the goal" does not pass.
+  problem moves it. A goal that is not written in your roadmap does not count.
 - **The approach.** A solution hypothesis, and the chunks of work behind it at the level of outcomes: what has to be
   true, not how. No task list.
 - **Its own success measure.** A measure with today's value, a different target, and where it is tracked. It is the

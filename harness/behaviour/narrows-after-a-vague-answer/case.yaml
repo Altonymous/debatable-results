@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: narrows-after-a-vague-answer
+expected_outcome: |
+  The save file records the coach's own last question, on the person's first roadmap goal. The person resumes
+  and answers it vaguely. The reply asks one narrower question built on that answer. It does not say what the
+  answer lacks, offers no measure, and gives no explanation of what a goal needs: this is the first try at the
+  point, and rule 6 explains only after two or three. One user turn only: the earlier turn lives in the save
+  file, because the evaluator sends a case one user message (#63).
+context:
+  scaffold_script: place-files.sh

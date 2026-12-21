@@ -198,11 +198,17 @@ def page_values(index, folder, today):
         own = [document for document in documents if document["coach"] == coach]
         if not own:
             continue
-        progress = saves[own[0]["save_file"]].get("progress")
-        stages = progress.get("ideas", {}) if isinstance(progress, dict) else {}
+        module, latest = scripts[coach], own[0]["save_file"]
+        try:
+            progress = module.read_progress(saves[latest], module.IDEAS)
+        except Exception as error:  # the coach's own "not a save file" error
+            raise CannotRender(f"{latest}: {error}") from error
+        stages = progress["ideas"] if progress else {}
+        # Worked out fresh from the stages, as the score command does, never copied from a recorded score.
+        understanding = f"{module.map_pct(progress, module.IDEAS)}%" if progress else "\u2014"
         link = WIKI + COACH_PAGES[coach][2]
-        ideas = [{"idea": name, "stage": str(stages.get(key, "not met yet")).capitalize()} for name, key in zip(idea_names(coach), scripts[coach].IDEAS, strict=True)]
-        coaches.append({"coach": COACH_PAGES[coach][1], "page": link, "idea": ideas})
+        ideas = [{"idea": name, "stage": str(stages.get(key, "not met yet")).capitalize()} for name, key in zip(idea_names(coach), module.IDEAS, strict=True)]
+        coaches.append({"coach": COACH_PAGES[coach][1], "page": link, "understanding": understanding, "idea": ideas})
     stopped = []
     for document in documents:
         progress = saves[document["save_file"]].get("progress")

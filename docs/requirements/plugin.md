@@ -158,7 +158,9 @@ change has no line.
   for both (B), or leave (C)?", the owner answered "B, percentage for both", so the task brief's readiness is a
   percentage like the roadmap's, on its readiness line, its page and the home page, and what a person reads says
   "parts", never "gates". Asked about "Readiness everywhere, replacing Total in the list and the learning pages too",
-  the owner answered "Yes, Readiness".
+  the owner answered "Yes, Readiness". Asked "Show an overall understanding percentage on the home page (A), or stages
+  only (B)?", the owner answered "A, show percentage": the home page shows one understanding figure per coach, worked
+  out by the script from the save file's stages, never by the coach and never taken from a recorded score.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 

@@ -182,3 +182,21 @@ def test_a_save_file_with_no_page_yet_shows_no_link(home):
     page = home_page(home)
     roadmap_card = page.split("Sign-in and activation", 1)[1].split("</dl>", 1)[0]
     assert "Open the page" not in roadmap_card
+
+
+def understanding(page):
+    return re.findall(r'<section class="coach" aria-label="([^"]+)">.*?<span class="fig">([^<]+)</span>', page, flags=re.DOTALL)
+
+
+def test_each_coach_shows_its_understanding_worked_out_fresh_from_the_stages(home):
+    # The brief's stages are Shu (1 point) and Ha (2) out of 3 points for each of its 6 ideas: 3 of 18 is 17%.
+    # The roadmap's save file has no progress yet, so its figure is a dash, whatever any recorded score says.
+    assert understanding(home_page(home)) == [("Roadmap coach", "—"), ("Task-brief coach", "17%")]
+
+
+def test_a_recorded_score_does_not_change_the_understanding_figure(home):
+    path = home.parent / "brief.save.json"
+    brief = json.loads(path.read_text(encoding="utf-8"))
+    brief["progress"]["scores"] = [{"date": "2026-12-01", "readiness_pct": 10, "map_pct": 99, "with_coach": True}]
+    save(path, brief)
+    assert ("Task-brief coach", "17%") in understanding(home_page(home))

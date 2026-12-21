@@ -47,7 +47,10 @@ honest "I don't know"s are the coach working as intended, and they often leave a
 - **"park it"** (roadmap coach only): the current item stays as it is, in the lane you gave it or as an Idea, and the
   coach goes to the next.
 - **"skip"**: the current question becomes an open question, and the session goes on.
-- **"save"**: the save file, and what to do with it.
+- **"save"**: the save file, and what to do with it. In a claude.ai Project, the first time: download the file, then
+  open the Project's page and add the file to the Project's knowledge. After that: download the new file and replace
+  the one in the Project's knowledge. Once you have a home page, the coach hands over `home.index.json` too, and it
+  goes the same way. A new chat in that Project then picks up when you say "resume".
 - **"resume"**, with a save file: carry on where you stopped, with your stages as they were.
 
 ## Sources

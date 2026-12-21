@@ -84,7 +84,7 @@ def test_a_next_item_with_no_question_shows_the_empty_box_not_a_chip(ready):
     nxt = next(item for item in ready["items"] if item["horizon"] == "next")
     ready["open_questions"] = [entry for entry in ready["open_questions"] if nxt["id"] not in entry["blocks"]]
     shown = card(values(ready), nxt["id"])
-    assert shown["no-ask"] == [{}] and "To learn" not in [entry["chip"] for entry in shown["chip"]]
+    assert shown["no-ask"] == [{}] and "To Learn" not in [entry["chip"] for entry in shown["chip"]]
 
 
 def test_confidence_is_its_own_value_on_a_next_card(ready):

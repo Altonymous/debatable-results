@@ -98,24 +98,24 @@ made by the script, never taken from this file.
 
 | Part on the card | Gate | Now | Next | Later |
 |---|---|---|---|---|
-| Goal line (a "Goal link" chip when it fails) | G11 | yes | yes | yes |
+| Goal line (a "Goal Link" chip when it fails) | G11 | yes | yes | yes |
 | Problem | G10 | yes | yes | yes |
 | Approach | G13 | yes | yes | |
 | Chunks | G30 | yes | | |
 | Size | G16 | yes | | |
 | Size | G14 | | yes | |
 | Quarter | G15 | | yes | |
-| Success metric | G17 | yes | | |
+| Success Metric | G17 | yes | | |
 | Evidence | G18 | yes | | |
-| Early signal | G31 | | yes | |
-| To learn | G32 | | yes | |
+| Early Signal | G31 | | yes | |
+| To Learn | G32 | | yes | |
 | Risks | G19 | yes | | |
 | Owner | G20 | yes | | |
 | Dates | G21 | yes | | |
-| No date | G12 | | | yes |
+| No Date | G12 | | | yes |
 | Order | G33 | yes | yes | |
-| Questions owned | G34 | yes | yes | yes |
-| Answers in time | G35 | yes | yes | |
+| Questions Owned | G34 | yes | yes | yes |
+| Answers in Time | G35 | yes | yes | |
 
 ## Progress
 

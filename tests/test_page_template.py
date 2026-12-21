@@ -50,7 +50,7 @@ def lane(page, name):
 
 
 def cards(column):
-    return column.split('<div class="card" id="')[1:]
+    return column.split('<details class="card" id="')[1:]
 
 
 def card_of(page, item):
@@ -90,7 +90,7 @@ def test_the_example_roadmap_prints_every_section_and_its_figures(tmp_path, read
         shown = next(entry for entry in values[item["horizon"]][0]["item"] if entry["id"] == item["id"])
         assert card.startswith(f'{shown["anchor"]}"') and f'<span class="card-fig">{shown["figure"]}' in card
         assert chips(card) == [entry["chip"] for entry in shown["chip"]]
-        assert ("✓" in card.split("</div>", 1)[0]) == (item["passed"] == item["total"])
+        assert ("✓" in card.split("</summary>", 1)[0]) == (item["passed"] == item["total"])
     assert "next question" not in words
 
 
@@ -100,7 +100,7 @@ def test_a_question_links_only_to_an_item_on_the_page(tmp_path, ready):
     page, _ = page_of(tmp_path, ready)
     table = page.split('<details class="questions fold"', 1)[1]
     assert f'<a href="#item-{item["id"]}">{item["id"]}</a>, Roadmap, Z' in table
-    assert f'<div class="card" id="item-{item["id"]}">' in page
+    assert f'<details class="card" id="item-{item["id"]}" open>' in page
     assert re.findall(r'href="#([^"]+)"', table) == [f"item-{item['id']}"]
 
 

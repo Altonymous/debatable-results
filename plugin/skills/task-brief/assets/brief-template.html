@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<!-- TEMPLATE NOTE, removed from the printed page.
+Filled by scripts/task_brief_check.py render --html, never by hand. A name in double braces is a value the script
+fills, escaped. A block between "REPEAT name" and "END name" comments is copied once per entry the script gives it,
+and left out when it gives none, so an optional part is a block with one entry or none. Every value comes from the
+save file or check --json. The style block is the approved style guide's, copied unchanged.
+-->
+<style>
+  /* Tokens: light is the default; dark follows the reader's setting unless data-theme pins one.
+     data-theme also works on any element, so one page can show both themes side by side. */
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --now: #006549;
+    --next: #0068A7;
+    --later: #8A799E;
+    --now-bg: #BDE8D7;
+    --next-bg: #CAE3F9;
+    --later-bg: #E8DEF6;
+    --goal-1: #912061;
+    --goal-2: #1B6700;
+    --goal-3: #0554A3;
+    --goal-4: #D87A09;
+    --goal-5: #1BAAAA;
+    --goal-6: #B376DE;
+    --goal-7: #F2CF3B;
+    --goal-8: #FFBEBD;
+    --goal-9: #96DCFE;
+    --goal-ink: #FFFFFF;
+    --goal-ink-pale: #0B2E2F;
+    --co-1: #B45309;
+    --co-2: #0369A1;
+    --co-3: #9D174D;
+    --co-1-bg: #FDEBD3;
+    --co-2-bg: #DCEFFB;
+    --co-3-bg: #FADDE8;
+    --direction-bg: #FFFFFF;
+    --direction-track: #E7F1EE;
+    --tag-bg: #1F6358;
+    --tag-ink: #FFFFFF;
+    --bg: #F3F8F6;
+    --surface: #FFFFFF;
+    --sunk: #E7F1EE;
+    --line: #BFD3CE;
+    --line-strong: #6E8C87;
+    --text: #0B2E2F;
+    --muted: #4A6762;
+    --accent: #2F7A6E;
+    --accent-ink: #1F6358;
+    --ok-bg: #E6EEEB;
+    --ok-ink: #0B2E2F;
+    --gap-border: #6E8C87;
+    --slot-bg: #E3F4EF;
+    --slot-ink: #1F6358;
+    --bar-track: #DCE9E5;
+    --bar-fill: #2F7A6E;
+    --focus: #4B57B0;
+    --caution: #8A5A00;
+    --danger: #B3261E;
+    --mast-bg: #0B2E2F;
+    --mast-ink: #E6F4F0;
+    --mast-muted: #9FC9BE;
+    --mast-strong: #C9F7EA;
+    --mast-accent: #4FC2AA;
+    --mast-line: #2A5A57;
+    --mast-track: #174240;
+    --mast-slot: #1A4A45;
+    --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Noto Sans Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --fs-xs: 12.5px; --fs-sm: 13.5px; --fs-base: 15px; --fs-md: 18px; --fs-lg: 21.5px; --fs-xl: 26px; --fs-2xl: 31px;
+    --lh-body: 1.5; --lh-tight: 1.2;
+    --fw-regular: 400; --fw-medium: 500; --fw-strong: 650;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+    --radius-sm: 4px; --radius-md: 8px; --radius-pill: 999px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #04221A;
+      --next-bg: #0E1F2C;
+      --later-bg: #1E1A24;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --gap-border: #93A5A0;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+    }
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #04221A;
+      --next-bg: #0E1F2C;
+      --later-bg: #1E1A24;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --gap-border: #93A5A0;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-5) var(--space-6); background: var(--bg); color: var(--text);
+         font: var(--fs-base)/var(--lh-body) var(--font-sans); font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { body { padding: var(--space-4); } }
+  h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); font-weight: var(--fw-strong); letter-spacing: -0.01em; margin: 0 0 var(--space-1); }
+  h2 { font-size: var(--fs-lg); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: var(--space-6) 0 var(--space-3);
+       padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: var(--space-2); }
+  h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+  h3 { font-size: var(--fs-md); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: 0 0 var(--space-2); }
+  p { margin: 0 0 var(--space-3); }
+  code { font-family: var(--font-mono); font-size: 0.9em; background: var(--sunk); padding: 1px 5px; border-radius: var(--radius-sm); }
+  .muted { color: var(--muted); }
+  a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:visited { color: var(--accent); }
+  a:hover { color: var(--accent-ink); text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .slot { color: var(--slot-ink); background: var(--slot-bg); border-bottom: 1px dashed var(--accent);
+          border-radius: var(--radius-sm); padding: 0 3px; font-style: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .draft { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.6; padding: 1px 10px;
+           border: 1px solid var(--line-strong); color: var(--muted); background: var(--sunk); border-radius: var(--radius-pill);
+           margin-left: var(--space-2); vertical-align: middle; letter-spacing: 0; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+  .box .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); margin-bottom: var(--space-1); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .masthead { background: var(--mast-bg); color: var(--mast-ink);
+              margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) var(--space-6);
+              padding: var(--space-4) var(--space-6); }
+  @media (max-width: 600px) { .masthead { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-5); padding: var(--space-4); } }
+  .mast-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-6);
+              }
+  .masthead h1 { font-size: var(--fs-md); font-weight: var(--fw-strong); letter-spacing: 0; color: var(--mast-ink); margin: 0; }
+  .masthead .draft { color: var(--mast-strong); background: transparent; border-color: var(--mast-muted); }
+  .mast-top dl.meta { grid-column: 1; grid-row: 2; }
+  dl.meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--fs-sm); line-height: 1.35; }
+  dl.meta dt { color: var(--mast-muted); font-size: var(--fs-xs); }
+  dl.meta dd { margin: 0; color: var(--mast-ink); }
+  .masthead .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--mast-muted); margin-bottom: var(--space-2); }
+  .goal-statement { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.12; font-weight: var(--fw-strong); letter-spacing: -0.02em;
+                    color: var(--text); margin: 0 0 var(--space-5); text-wrap: balance; }
+  .masthead .slot { color: var(--mast-strong); background: var(--mast-slot); border-bottom-color: var(--mast-accent); }
+  .bar { height: 8px; background: var(--bar-track); border-radius: var(--radius-pill); margin-top: var(--space-2); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--bar-fill); border-radius: var(--radius-pill); }
+  .overall { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+             min-width: 220px; padding-left: var(--space-6); border-left: 1px solid var(--mast-line); }
+  .overall .label { margin: 0 0 var(--space-1); }
+  .overall .ov-fig { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; color: var(--mast-strong); white-space: nowrap; }
+  .overall .bar { width: 100%; height: 8px; margin-top: var(--space-3); }
+  @media (max-width: 700px) { .mast-top { grid-template-columns: 1fr; } .overall { grid-column: 1; grid-row: 4; min-width: 0; padding: var(--space-3) 0 0; border-left: 0; border-top: 1px solid var(--mast-line); } }
+  .masthead .overall .bar > span { background: var(--mast-accent); }
+  .done { font-weight: 700; margin-left: 6px; }
+  .masthead .done { color: var(--mast-accent); }
+  .masthead .bar { background: var(--mast-track); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-1) 6px; margin-top: var(--space-3); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); line-height: 1.5;
+          padding: 1px 9px 1px 7px; border-radius: var(--radius-pill); border: 1px solid; white-space: nowrap; }
+  .chip::before { font-size: 0.95em; line-height: 1; }
+  .chip.ok { color: var(--ok-ink); background: transparent; border-color: transparent; padding-left: 0; }
+  .chip.ok::before { content: "\2713"; content: "\2713" / "Ready: "; color: var(--ok-ink); font-weight: var(--fw-strong); }
+  .chip.gap { color: var(--muted); background: transparent; border-style: dashed; border-color: var(--gap-border); }
+  .chip.gap::before { content: "\25CB"; content: "\25CB" / "Not yet: "; color: var(--gap-border); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: var(--fw-medium); background: var(--sunk); border-bottom-color: var(--line-strong); }
+  tbody tr:last-child td, table tr:last-child td { border-bottom-color: var(--line); }
+  ul { padding-left: var(--space-5); margin: 0; } li { margin: var(--space-1) 0; }
+  footer { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+  .note { font-size: var(--fs-sm); margin: 0 0 var(--space-3); }
+  .box.parts, .box.outcome { margin-bottom: var(--space-3); }
+  .box.parts .chips { margin-top: 0; }
+  .outcome .goal-statement { margin-bottom: var(--space-4); }
+  .scope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (max-width: 900px) { .scope { grid-template-columns: 1fr; } }
+  table + .note { margin-top: var(--space-2); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-top">
+    <h1>{{title}}<!-- REPEAT draft --> <span class="draft">Draft: not ready to hand over</span><!-- END draft --></h1>
+    <dl class="meta">
+      <div><dt>Accepted by</dt><dd>{{owner}}</dd></div>
+      <div><dt>Serves</dt><dd>{{serves}}</dd></div>
+      <div><dt>Updated</dt><dd>{{updated}}</dd></div>
+    </dl>
+    <div class="overall" aria-label="Brief readiness">
+      <span class="label">Ready to hand over</span><span class="ov-fig">{{passed}} of {{total}}<!-- REPEAT ready --><span class="done" aria-label="ready">✓</span><!-- END ready --></span>
+      <div class="bar"><span style="width:{{pct}}%"></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="box parts" aria-label="Readiness parts">
+  <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
+</section>
+
+<section class="box outcome" aria-label="Outcome">
+  <div class="label">Outcome</div>
+  <p class="goal-statement">{{outcome}}</p>
+  <div class="label">Why</div>
+  <p>{{reason}}</p>
+</section>
+
+<h2>Scope</h2>
+<div class="scope">
+  <section class="box" aria-label="In scope">
+    <div class="label">In scope</div>
+    <ul><!-- REPEAT in-scope --><li>{{entry}}</li><!-- END in-scope --></ul>
+  </section>
+  <section class="box" aria-label="Out of scope">
+    <div class="label">Out of scope</div>
+    <ul><!-- REPEAT out-of-scope --><li>{{entry}}</li><!-- END out-of-scope --></ul>
+  </section>
+  <section class="box" aria-label="Constraints">
+    <div class="label">Constraints</div>
+    <ul><!-- REPEAT constraint --><li>{{entry}}</li><!-- END constraint --></ul>
+  </section>
+</div>
+
+<h2>Start here</h2>
+<table>
+  <tr><th style="width:35%">Read or run</th><th>Why</th></tr>
+  <!-- REPEAT context --><tr><td><code>{{source}}</code></td><td>{{why}}</td></tr>
+  <!-- END context --><!-- REPEAT no-context --><tr><td colspan="2" class="muted">—</td></tr><!-- END no-context -->
+</table>
+
+<h2>Checks</h2>
+<table>
+  <tr><th style="width:6%">Check</th><th style="width:10%">Kind</th><th>Run or do</th><th>Success looks like</th><th style="width:14%">Who</th></tr>
+  <!-- REPEAT check --><tr><td>{{id}}</td><td>{{kind}}</td><td>{{run}}</td><td>{{expect}}</td><td>{{by}}</td></tr>
+  <!-- END check --><!-- REPEAT no-check --><tr><td colspan="5" class="muted">—</td></tr><!-- END no-check -->
+</table>
+<!-- REPEAT no-command --><p class="note muted">No check can be a command the agent runs, because {{reason}}</p><!-- END no-command -->
+
+<h2>Done when</h2>
+<table>
+  <tr><th>Result</th><th style="width:16%">Shown by</th></tr>
+  <!-- REPEAT done --><tr><td>{{criterion}}</td><td>{{checked_by}}</td></tr>
+  <!-- END done --><!-- REPEAT no-done --><tr><td colspan="2" class="muted">—</td></tr><!-- END no-done -->
+</table>
+
+<h2>Open questions</h2>
+<table>
+  <tr><th>Question</th><th style="width:14%">Who</th><th style="width:11%">By</th><th style="width:9%">Blocks the work</th><th style="width:30%">Until then, assume</th></tr>
+  <!-- REPEAT question --><tr><td>{{question}}</td><td>{{owner}}</td><td>{{due}}</td><td>{{blocking}}</td><td>{{assumption}}</td></tr>
+  <!-- END question --><!-- REPEAT no-question --><tr><td colspan="5" class="muted">None open.</td></tr><!-- END no-question -->
+</table>
+
+<footer>Task brief: an agent starts from this page and nothing else. Each result names the checks that show it.</footer>
+</body>
+</html>

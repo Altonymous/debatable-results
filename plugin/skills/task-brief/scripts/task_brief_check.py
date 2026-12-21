@@ -6,7 +6,7 @@ code means the same brief always gets the same verdict, and nobody can talk thei
 
 Usage:
     task_brief_check.py check brief.json [--json]
-    task_brief_check.py render brief.json
+    task_brief_check.py render brief.json [--html [--date YYYY-MM-DD]]
     task_brief_check.py template [--from old.save.json]
     task_brief_check.py score brief.save.json [--document other.json] [--date YYYY-MM-DD]
 
@@ -17,12 +17,14 @@ Each gate cites the requirement it implements (R numbers, from docs/requirements
 """
 
 import argparse
+import html
 import json
 import re
 import secrets
 import sys
 import time
 from datetime import date
+from pathlib import Path
 
 CHECK_KINDS = ("command", "manual")
 
@@ -368,6 +370,106 @@ def render(brief):
     return "\n".join(out) + "\n"
 
 
+PAGE_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "brief-template.html"
+# The page's chips, one per gate in BRIEF_GATES order; references/brief-file.md ("The page") lists the same table.
+CHIPS = {
+    "G01": "Outcome",
+    "G02": "Scope",
+    "G03": "Start here",
+    "G04": "Checks complete",
+    "G05": "A check the agent runs",
+    "G06": "Done when",
+    "G07": "One task",
+    "G08": "Questions owned",
+    "G09": "Nothing blocking",
+    "G10": "Accepted by",
+}
+NOTE = re.compile(r"<!-- TEMPLATE NOTE.*?-->\n", re.DOTALL)
+PART = re.compile(r"<!-- REPEAT ([\w-]+) -->(.*?)<!-- END \1 -->|\{\{(\w+)\}\}", re.DOTALL)
+
+
+def fill(page, values):
+    """Copies each REPEAT block once per entry values[name] lists, and puts each {{name}} value in, escaped.
+
+    One pass, so text from the save file is never read again as a part of the template."""
+
+    def part(match):
+        if match.group(3):
+            return html.escape(str(values[match.group(3)]))
+        return "".join(fill(match.group(2), {**values, **entry}) for entry in values[match.group(1)])
+
+    return PART.sub(part, page)
+
+
+def dash(value):
+    return text(value) or "\u2014"
+
+
+def listing(values):
+    return [{"entry": "None" if value.lower() == "none" else value} for value in entries(values)] or [{"entry": "\u2014"}]
+
+
+def check_row(entry):
+    if entry.get("kind") == "command":
+        return {"id": dash(entry.get("id")), "kind": "Command", "run": dash(entry.get("command")), "expect": dash(entry.get("expect")), "by": "The agent"}
+    kind = "By hand" if entry.get("kind") == "manual" else "\u2014"
+    return {"id": dash(entry.get("id")), "kind": kind, "run": dash(entry.get("step")), "expect": dash(entry.get("observe")), "by": dash(entry.get("by"))}
+
+
+def page_values(brief, result, today):
+    """Every value on the HTML page, from the brief and its check result only."""
+    scope, score = obj(brief.get("scope")), result["score"]
+    failed = {entry["gate"] for entry in result["brief"]["failed"]}
+    context = [{"source": dash(entry.get("source")), "why": dash(entry.get("why"))} for entry in map(obj, rows(brief.get("context")))]
+    checks = [check_row(obj(entry)) for entry in rows(brief.get("checks"))]
+    done = [
+        {"criterion": dash(entry.get("criterion")), "checked_by": ", ".join(entries(entry.get("checked_by"))) or "\u2014"} for entry in map(obj, rows(brief.get("done")))
+    ]
+    questions = sorted(map(obj, rows(brief.get("open_questions"))), key=lambda entry: not blocks(entry))
+    question_rows = [
+        {
+            "question": dash(entry.get("question")),
+            "owner": dash(entry.get("owner")),
+            "due": dash(entry.get("due")),
+            "blocking": "Yes" if blocks(entry) else "No",
+            "assumption": "\u2014" if blocks(entry) else dash(entry.get("assumption")),
+        }
+        for entry in questions
+    ]
+    reason = text(brief.get("no_command_reason"))
+    return {
+        "title": result["title"],
+        "draft": [] if result["ready"] else [{}],
+        "owner": dash(brief.get("owner")),
+        "serves": dash(brief.get("serves")),
+        "updated": today,
+        "passed": score["passed"],
+        "total": score["total"],
+        "pct": round(100 * score["passed"] / score["total"]),
+        "ready": [{}] if result["ready"] else [],
+        "chip": [{"chip": CHIPS[gate], "state": "gap" if gate in failed else "ok"} for gate, *_rest in BRIEF_GATES],
+        "outcome": dash(brief.get("outcome")),
+        "reason": dash(brief.get("reason")),
+        "in-scope": listing(scope.get("in")),
+        "out-of-scope": listing(scope.get("out")),
+        "constraint": listing(scope.get("constraints")),
+        "context": context,
+        "no-context": [] if context else [{}],
+        "check": checks,
+        "no-check": [] if checks else [{}],
+        "no-command": [{"reason": reason}] if reason else [],
+        "done": done,
+        "no-done": [] if done else [{}],
+        "question": question_rows,
+        "no-question": [] if question_rows else [{}],
+    }
+
+
+def render_html(brief, today):
+    """The brief as one static HTML page, from assets/brief-template.html. The draft mark stays until it is ready."""
+    return fill(NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8")), page_values(brief, check(brief), today))
+
+
 TEMPLATE = {
     "title": "",
     "owner": "",
@@ -652,7 +754,10 @@ def main(argv=None):
     checking = commands.add_parser("check", help="apply the gates and print the verdict")
     checking.add_argument("file")
     checking.add_argument("--json", action="store_true", help="print the result as JSON")
-    commands.add_parser("render", help="print the brief as a Markdown page").add_argument("file")
+    rendering = commands.add_parser("render", help="print the brief as a Markdown page, or with --html as an HTML page")
+    rendering.add_argument("file")
+    rendering.add_argument("--html", action="store_true", help="print the HTML page instead")
+    rendering.add_argument("--date", help="the Updated date on the HTML page, YYYY-MM-DD; today by default")
     commands.add_parser("template", help="print an empty task brief file")
     add_commands(commands)
     args = parser.parse_args(argv)
@@ -665,6 +770,12 @@ def main(argv=None):
         if args.command == "summary":
             return summary_command(args, IDEAS, load)
         brief = load(args.file)
+        if args.command == "render" and args.html:
+            if args.date is not None and day(args.date) is None:
+                print("task_brief_check: --date needs a date like 2027-01-31", file=sys.stderr)
+                return 2
+            sys.stdout.write(render_html(brief, args.date or date.today().isoformat()))
+            return 0
         if args.command == "render":
             sys.stdout.write(render(brief))
             return 0

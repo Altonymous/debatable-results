@@ -11,6 +11,7 @@
        Box             .box, with a .label
        Top bar         .masthead, .mast-top, dl.meta
        Headline        .goal-statement
+       Lead sentence   .vision
        Panel steps     .panel-step, .step-head
        Pill            .tag, .tag.co, .hue-1 to .hue-9, .co-1 to .co-9
        Bar             .bar
@@ -271,6 +272,9 @@
   /* ---- Headline (.goal-statement): the one sentence a panel or box is about, set large. ---- */
   .goal-statement { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.12; font-weight: var(--fw-strong); letter-spacing: -0.02em;
                     color: var(--text); margin: 0 0 var(--space-5); text-wrap: balance; }
+
+  /* ---- Lead sentence (.vision): the one sentence a step is about, in regular weight, a size above body text. ---- */
+  .vision { font-size: var(--fs-xl); line-height: 1.3; color: var(--text); margin: 0; text-wrap: pretty; }
 
   /* ---- Panel steps (.panel-step, .step-head): a panel reads top-down in steps. Each step opens with its own
      heading, one size below the panel's name, and generous space sets the steps apart; no connectors or dividers.

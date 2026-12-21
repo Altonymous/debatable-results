@@ -212,6 +212,8 @@ change has no line.
   at its foot, the owner answered "leave it out". Shown the page ready and not ready, built only from the roadmap
   page's parts, the owner answered "Q1 approved"; headings, column heads and part names on it are in title case, as
   on the roadmap page.
+  Shown the Outcome sentence rendered as the bold headline and as the roadmap's lighter vision text, the owner
+  answered "B, lighter text".
 
 ## R38
 

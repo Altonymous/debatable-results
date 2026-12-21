@@ -303,6 +303,19 @@ line what to do with it: in Claude Code, nothing, as it stays in the folder; in 
 file in the Project's knowledge; in a chat outside a Project, download it and attach it next time.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-21, #223), saving in a claude.ai Project: in the owner's sitting of 2026-12-21
+  the coach said to replace a save file that was not there, and "resume" then found nothing; the owner said "The
+  instructions for that should have been more clear in the message". After the save file was added, "resume" gave no
+  home page link, because the home index was never handed over. Asked "Pull #223 into 1.0, with the save step handing
+  over both files and the plain download-and-add wording?", the owner answered "Yes". In a claude.ai Project the coach
+  tells a first save from a later one by whether it read a save file from the Project's knowledge this session, and
+  what it says is steps, not one line. A first save: "I've saved your progress in `roadmap.save.json`. To keep it:
+  1. Download the file below. 2. Open this Project's page and add the file to the Project's knowledge. Next time, start
+  a new chat in this Project and say "resume"." A later save: "I've saved your progress in `roadmap.save.json`.
+  Download it and replace the one in this Project's knowledge, so "resume" picks up from here." Each coach names its
+  own save file. When a home index exists, the coach hands over `home.index.json` with the save file and the same steps
+  name both: each is added when the coach did not read it from the Project's knowledge this session, and replaced when
+  it did. Claude Code and a chat outside a Project are unchanged.
 
 ## R41
 
@@ -363,6 +376,8 @@ a claude.ai Project with the save file in its knowledge, and how to add it there
 from the file without an attachment.
 
 - Status: confirmed (owner, 2026-12-20), on condition that the owner's real test of a resume in a claude.ai Project
-  passes; until then it is not verified. This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+  passes. This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Verified (owner's test, 2026-12-21, #129): with plugin v0.32.0, in a claude.ai Project, a new chat read the save
+  file from the Project's knowledge on "resume" with nothing attached.
 - Amendment, confirmed (owner, 2026-12-20, #199; see R38): the roadmap coach says this at the end of the session, with
   the line on what to do with the save file (R40), not in the opening guide.

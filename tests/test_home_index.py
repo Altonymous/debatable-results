@@ -89,3 +89,25 @@ def test_the_exit_status_says_holds_broken_or_unreadable(tmp_path):
 def test_the_template_command_prints_an_index_that_holds():
     status, out, _ = run(sys.executable, SCRIPT, "template")
     assert status == 0 and hi.problems(json.loads(out)) == []
+
+
+def test_look_says_what_is_in_the_folder_and_never_fails(tmp_path):
+    status, out, err = run(sys.executable, SCRIPT, "look", cwd=tmp_path)
+    assert status == 0 and err == ""
+    assert out.splitlines() == ["home-index: home.index.json: not here", "home-index: save files: none here"]
+    (tmp_path / "home.index.json").write_text(json.dumps(GOOD), encoding="utf-8")
+    (tmp_path / "roadmap.save.json").write_text("{not json", encoding="utf-8")
+    (tmp_path / "brief.save.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "notes.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "old.save.json").mkdir()
+    expected = ["home-index: home.index.json: here", "home-index: save files: brief.save.json, roadmap.save.json"]
+    status, out, _ = run(sys.executable, SCRIPT, "look", cwd=tmp_path)
+    assert status == 0 and out.splitlines() == expected
+    status, out, _ = run(sys.executable, SCRIPT, "look", tmp_path)
+    assert status == 0 and out.splitlines() == expected
+
+
+def test_look_exits_zero_when_the_folder_cannot_be_read(tmp_path):
+    status, out, err = run(sys.executable, SCRIPT, "look", tmp_path / "missing")
+    assert status == 0 and err == "" and out.startswith("home-index: cannot look in ")
+    assert run(sys.executable, SCRIPT, "look", tmp_path, "extra")[0] == 2

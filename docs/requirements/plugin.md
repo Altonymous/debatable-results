@@ -90,6 +90,11 @@ evidence or estimate. When the person does not know, the gap is recorded as an o
   goal in the person's words, says in one short sentence that it is noted, and starts intake; it does not test it,
   accept it, or decide whether it is a company goal or one of the roadmap's. The goal is tested when coaching reaches
   the roadmap goals, what they do not know about it waits until then, and the person may ask to work on it first.
+- Amendment, confirmed (owner, 2026-12-21, #241; see R35), a change is made as asked, for the roadmap coach: asked to
+  move two statements from the company goals to the roadmap goals, the coach reworded the goals and added item links
+  and open questions of its own, and the owner said "Don't modify the template.. just move them over."; the owner
+  confirmed the rule with "Yes, add #241". A change the person asks for in the save file is made as asked and no
+  further: nothing is reworded, and no link, item or open question is added that they did not give.
 
 ## R18
 
@@ -107,6 +112,20 @@ understanding wins. Each coach still ends in a document an agent or a person can
 when it is ready.
 
 - Status: confirmed (owner, 2026-12-19)
+- Amendment, confirmed (owner, 2026-12-21, #240), a person who asks to skip the coaching, for the roadmap coach: in
+  the owner's sitting a person with a roadmap asked "Could I skip the training and get to the roadmap fixes portion,
+  I'm in a hurry." The owner said "I think conversion to the roadmap format and the score is enough. After that it
+  shouldn't proceed with how to fix things." and "the score should show up in the template in the readiness stuff..
+  when it's populated it should be self-evident. No further action should be needed.. training should be the way to
+  improve it." Asked "Is that right: page carries the score and gaps, chat gives only the link and the stop line, and
+  the chat list appears only where no page can be made?", the owner answered "Yes, that's right". The coach takes
+  what they brought into the save file in their words, runs the check and publishes the page, the script's output
+  unchanged. Its reply lists nothing: the page's link, that its readiness and what is still missing are shown there,
+  that it has stopped as asked, and that "coach me" brings the coaching back. Only where no page can be made, the
+  reply shows in place of the link the script's readiness figures and its list of what is missing, as printed
+  (owner, shown both, "B, with missing list"). It gives no fix and no candidate answer, and asks no question. The
+  task-brief coach was not asked about and is unchanged. This is model behaviour: see `harness/behaviour/`, whose
+  case covers only the reply where no page can be made.
 
 ## R35
 
@@ -165,6 +184,15 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   person's home page created at the end?", the owner answered "Yes, confirm" (owner, 2026-12-21, #192): the link
   comes in one line of welcome back, before the guide (R38) or, in a resumed session, before the coach's question;
   and the task-brief coach first publishes a home page for a person with none when it finishes.
+- Amendment, confirmed (owner, 2026-12-21, #241), the page comes only from the template, for the roadmap coach: in
+  the owner's sitting the coach set about changing the page to show what was asked, and the owner said "Don't modify
+  the template.. just move them over." Asked "Add #241 to the 1.0.0 gate and confirm that rule as written?", with the
+  rule stated as "the page comes only from the script filling the shipped template; the coach never edits the template
+  or the page's markup; a change you ask for is made as asked and no further", the owner answered "Yes, add #241". A
+  request for a look the template does not have is answered by saying the page cannot show that. The script reads the
+  template only from the skill's own `assets/` and takes no template from the command line, so no other template can
+  be filled; that the coach leaves the template and the page's markup alone is model behaviour. The second half of the
+  rule is under R17. The task-brief coach was not asked about and is unchanged.
 
 ## R36
 
@@ -285,6 +313,14 @@ person can ask for it again ("how does this work?").
 - Amendment, confirmed (owner, 2026-12-21, #192), the learning pages' link in every guide: asked "Should both coaches'
   opening guides give the learning-page link?", the owner answered "yes". The task-brief coach's guide gives the link
   to its learning page too, inside its four to six sentences; the rest of its guide is unchanged.
+- Amendment, confirmed (owner, 2026-12-21, #236), looking at the folder: in the owner's sitting of 2026-12-21 the
+  coach looked for its files with `ls`, which fails on a file that is not there, and the app showed a failed step
+  above the guide on a first session. Asked "Confirm both amendments as written?", with this one stated as "R38:
+  before its first message the coach looks at the folder with the `look` command, which never fails on a missing
+  file.", the owner answered "Yes, confirm both". Before its first message, where it can run commands, the coach sees
+  what the folder holds with the `look` command of `plugin/scripts/home_index.py`, which names the home index and
+  every save file and exits 0 when it finds none. The command's exit status is enforced by its unit tests; that the
+  coach uses it is model behaviour.
 
 ## R39
 
@@ -358,6 +394,11 @@ sends only when it says yes. A "no" stops sending for that save file until the p
 
 - Status: confirmed (owner, 2026-12-20). The hook's half is enforced by `plugin/scripts/send_scores.py` and its unit
   tests; showing and asking is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-21, #228), write before saying: in the behaviour run of 2026-12-21 the
+  task-brief coach said a "no" was recorded while the save file still held `not asked`. Asked "Confirm both amendments
+  as written?", with this one stated as "R44: the coach writes your yes or no into the save file first, and only then
+  says it is recorded.", the owner answered "Yes, confirm both". The coach writes the answer into the save file first
+  and only then says it is recorded, in a resumed session too. Both coaches' `SKILL.md` say it in the same words.
 
 ## R45
 

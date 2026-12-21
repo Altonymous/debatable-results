@@ -1,13 +1,14 @@
 # Installing in an organisation and seeing a score in Grafana
 
-**The install and the score are two routes.** The organisation gets the coaches on claude.ai by Sync from GitHub, with
-a zip upload as the fallback (step 1). claude.ai sends no scores: they reach Grafana only from Claude Code, where the
-plugin's hook runs and `scripts/plugin-setup` has set the destination (steps 2 to 5). A claude.ai member who wants a
-score in Grafana pushes it themselves (R45, step 1).
+**The install and the score are two routes.** The organisation gets the coaches on claude.ai by uploading the plugin's
+zip into a marketplace of its own, since this repository is public and Sync from GitHub takes only a private or
+internal one (step 1). claude.ai sends no scores, and neither does a copy the organisation hands out (#238): they
+reach Grafana only from Claude Code, where the plugin's hook runs and `scripts/plugin-setup` has set the destination
+(steps 2 to 5). A claude.ai member who wants a score in Grafana pushes it themselves (R45, step 1).
 
-The owner's steps for #129, #138 and #171. #128's check is done and its result is in step 3. Every step that runs on
-this machine is a script that prints what it would do and changes nothing until it is run again with `--apply`. Steps
-in a web page (Grafana Cloud, claude.ai settings) are by hand, since no script here signs in to them.
+Every check these steps were written for has been run, on 2026-12-21, and each step says what was found. Every step
+that runs on this machine is a script that prints what it would do and changes nothing until it is run again with
+`--apply`. Steps in a web page (Grafana Cloud, claude.ai settings) are by hand, since no script here signs in to them.
 
 Where each route stands, from the platform docs:
 
@@ -17,47 +18,25 @@ Where each route stands, from the platform docs:
 | claude.ai chat | Yes | No | Hooks are ignored in chat (same page). The person pushes the summary themselves (R45, step 1). |
 | Cowork | Yes | No | Hooks load, but Cowork does not prompt for `userConfig` values, so there is no destination (same page). |
 
-So the end-to-end score test runs through Claude Code (#138); the claude.ai sync is how the organisation's members get
-the coaches.
+So the end-to-end score test runs through Claude Code; the upload is how the organisation's members get the coaches.
 
 ## 1. The coaches in the claude.ai organisation
 
 An Owner or Primary Owner of a Team or Enterprise organisation, with Skills enabled
-([manage plugins](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)). Sync from
-GitHub is the route in use: the owner's organisation has the coaches by it, checked on 2026-12-21 with the synced
-plugin at the version on main. The upload is the fallback and has not been tried.
+([manage plugins](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)).
 
-### Sync from GitHub (in use)
+| The repository the organisation installs from | Route |
+|---|---|
+| Public, as this one is | Upload the zip into a new empty marketplace |
+| Private or internal, such as a private mirror of this one (#178) | Sync from GitHub |
 
-1. **Organization settings > Plugins & skills > Marketplaces > Add > Sync from GitHub**. The Claude GitHub App must be
-   installed on the repository.
-2. Fill in the dialog:
-   - **Repository**: this repository. The dialog shows only private and internal repositories; to use a public one,
-     it says to fork it to a private repository first.
-   - **Marketplace name**: the name members see.
-   - **Sync automatically**: on. GitHub then tells claude.ai about every push through a webhook, so every merge to
-     main reaches members without another step.
-   - **Default access**: what members get, such as available to install or installed by default.
-3. The marketplace shows **Synced** with the commit it synced and the time. Check the commit is main's latest:
+> **Result of the check after going public (#171), 2026-12-21.** While this repository was private, Sync from GitHub
+> worked and the synced plugin showed the version on main. After `scripts/publish --in-place --apply` made it public,
+> the organisation's synced marketplace failed to sync; the error text was not captured. The owner switched to the
+> upload below, which showed the plugin at version 0.32.1 with 2 skills. Not verified: whether members kept the last
+> synced copy while the sync was failing, and a coach session from the uploaded copy.
 
-```bash
-git log -1 --format='%h %cd' origin/main
-```
-
-### After the repository is public (#171)
-
-This repository goes public as it is, by `scripts/publish --in-place`; no fresh repository takes its place. The admin
-page says a synced marketplace must come from a private or internal repository, and nobody has checked what happens to
-one whose repository becomes public. After going public, merge something to main and look at the marketplace's commit
-and time, as in step 3 above.
-
-> **Result of the check after going public (#171): not yet checked.** The owner replaces this line with what
-> happened: whether the marketplace still shows a new merge, and, if it does not, which route replaced it.
-
-If it stops syncing, the upload below needs no repository at all. A private repository the organisation syncs from
-instead is #178, and no release reaches one yet.
-
-### Upload (fallback)
+### Upload into a new empty marketplace (for a public repository)
 
 1. Make the zip. `scripts/plugin-zip` builds it from the committed plugin folder, with the manifest at its root, and
    refuses unless the folder has no uncommitted change and the zip holds exactly the files `scripts/install-unit` says
@@ -71,14 +50,48 @@ scripts/plugin-zip
 scripts/plugin-zip --apply
 ```
 
-2. **Organization settings > Plugins & skills > Marketplaces > Add > Upload a plugin**, and choose `plugin.zip` from
-   the checkout's root (the limit is 200 MB). An uploaded plugin does not update itself: repeat this after each
-   release.
+2. **Organization settings > Plugins & skills > Marketplaces > Add marketplace > New empty marketplace**, described
+   there as "A named marketplace your organization uploads plugins to", and give it the name members see. The dialog
+   has no "Upload a plugin" entry, whatever the linked page says; its other entries are Browse Anthropic sources, Sync
+   from GitHub and Sync from GitLab.
+3. Open the new marketplace and, on its Plugins list, choose **Add plugins** and pick `plugin.zip` from the checkout's
+   root. The names of the controls after that one were not written down.
+4. The Plugins list then shows the plugin with its version, its number of skills and its audience, such as
+   "Everyone · available". Check the version is main's:
+
+```bash
+git describe --tags --abbrev=0 origin/main
+```
+
+5. Remove any marketplace still synced from this repository, so members do not get two copies.
+
+An uploaded plugin does not update itself: repeat steps 1, 3 and 4 after each release.
+
+### Sync from GitHub (for a private or internal repository)
+
+This is how the organisation had the coaches until the repository went public. It applies again only to a private
+repository the organisation syncs from, and no release reaches one yet (#178).
+
+1. **Organization settings > Plugins & skills > Marketplaces > Add marketplace > Sync from GitHub**. The Claude GitHub
+   App must be installed on the repository.
+2. Fill in the dialog:
+   - **Repository**: the private repository. The dialog shows only private and internal repositories; to use a public
+     one, it says to fork it to a private repository first.
+   - **Marketplace name**: the name members see.
+   - **Sync automatically**: on. GitHub then tells claude.ai about every push through a webhook, so every merge to
+     main reaches members without another step.
+   - **Default access**: what members get, such as available to install or installed by default.
+3. The marketplace shows **Synced** with the commit it synced and the time. Check the commit is main's latest:
+
+```bash
+git log -1 --format='%h %cd' origin/main
+```
 
 ### Check it as a member
 
 1. Start a chat in claude.ai and ask for a roadmap: the roadmap coach should load. Ask it to check whether the roadmap
-   is ready, so it runs its readiness script in claude.ai's code-execution sandbox.
+   is ready, so it runs its readiness script in claude.ai's code-execution sandbox. This worked from the synced copy;
+   it has not been verified from the uploaded copy.
 2. Nothing is sent from chat. A member who wants a score in their Grafana downloads the save file and pushes its
    latest summary from a checkout of this repository, with the destination from step 2 set:
 
@@ -164,13 +177,13 @@ scripts/grafana-smoke --apply
 The record carries a random learner id, printed with it. It is a test record, so leave it out when counting first
 users' progress.
 
-## 4. Install the plugin in Claude Code with the destination set (#138)
+## 4. Install the plugin in Claude Code with the destination set (#138, done)
 
 `scripts/plugin-setup` adds this repository as a marketplace, installs the plugin from it, and saves the destination
 from step 2 through `claude plugin configure --values-stdin`, so the headers go to Claude Code's credential store and
 not into an argument, a file or the screen. Each step is skipped when already done. By default the source is this
-checkout's GitHub origin, which works while the repository is private as long as `git` can read it; `--source .`, run
-from the checkout's root, installs from this checkout instead.
+checkout's GitHub origin. To install from a checkout instead, pass its full path as `--source`: Claude Code refuses a
+bare `.`, and the dry run does not catch that (#237).
 
 ```bash
 scripts/plugin-setup
@@ -180,9 +193,12 @@ scripts/plugin-setup
 scripts/plugin-setup --apply
 ```
 
-## 5. Run a coach session and see its score arrive (#138)
+## 5. Run a coach session and see its score arrive (#138, done)
 
-This is the first run of the hook with stored settings; #128 ran the sender by hand.
+Run on 2026-12-21 and recorded on #138: Claude Code in a terminal, plugin v0.32.1 installed by step 4 from a checkout.
+The coach showed the summary, named the destination's host and asked; on "yes" the hook sent it, and the record was
+found with `{service_name="coach-scores"}`. A session that loads the organisation's copy instead has no destination
+and sends nothing (#238), so start the session where step 4's install is the one that loads.
 
 1. Start a new Claude Code session in any folder, so the plugin loads, and ask for a roadmap.
 2. Carry on until the coach scores the roadmap. The first time, it shows the summary and the destination's host and
@@ -196,12 +212,13 @@ scripts/grafana-smoke --look --save <folder>/<name>.save.json
 Without `--save` it looks for any score summary in the last day. Without the Loki settings it prints the query to run
 in Explore. If the coach says the summary was not sent, it shows the reason (the same status meanings as in step 3).
 
-## 6. Resume from a claude.ai Project's knowledge (#129, by hand)
+## 6. Resume from a claude.ai Project's knowledge (#129, done, by hand)
 
 R46 says a coach in a claude.ai Project finds a save file kept in the Project's knowledge, so "resume" needs no
-attachment. Nobody has checked that the file reaches the code-execution sandbox, where the coach's script opens it.
-No script can run this test: it happens in claude.ai's web pages, which nothing here signs in to. Do it as a member,
-in the organisation that has the coaches by step 1.
+attachment. It passed on 2026-12-21, with the copy the organisation then had by sync: once the save file was in the
+Project's knowledge, a new chat resumed from it with nothing attached, and the coach's script opened it (#129).
+No script can run this test: it happens in claude.ai's web pages, which nothing here signs in to. To run it again, do
+it as a member, in the organisation that has the coaches by step 1.
 
 1. Create a Project in claude.ai, start a chat in it, and ask for a roadmap. Answer a few questions until the coach
    has scored once and offered the save file. Download it.
@@ -224,16 +241,9 @@ list takes wildcards is not documented.
 That alone sends nothing: a skill in claude.ai cannot hold the token, so sending from claude.ai needs its own design
 (#138). Leave the allowlist unchanged until that design exists; R45's push in step 1 is the launch route.
 
-## 8. What to record
+## 8. Where the results are
 
-On **#138**: the route (Claude Code), how the plugin was installed (`scripts/plugin-setup --apply`, and from which
-source), the destination type (a Grafana Cloud OTLP gateway), what arrived and when, and anything that failed, with
-the `scripts/grafana-smoke --look` output and the Claude Code version (`claude --version`).
-
-On **#129**: pass or fail, and for a fail the coach's exact words or the script's error; whether the Project's
-knowledge had other files in it; and whether the coach said where it found the file. Then R46 is marked verified, or
-changed to "attach the save file each time" by a pull request.
-
-On **#171**: after the repository is public, whether the marketplace still syncs a new merge (commit and time). If it
-does not, whether the upload or a private repository (#178) replaces it. Either way, the result goes in the marked
-line in step 1.
+Each check's run is on its issue: the gateway and JSON on #128, the Claude Code install and the score on #138, the
+Project resume on #129, and the synced marketplace after going public on #171, with its result in step 1. Still open:
+a release reaching a private repository the organisation syncs from (#178), a score destination for the
+organisation's copy (#238), and `scripts/plugin-setup` taking a bare `.` in its dry run (#237).

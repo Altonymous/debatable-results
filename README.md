@@ -33,15 +33,13 @@ The **PRD coach** is next. The others are open issues labelled `later`.
 The repository is a plugin marketplace; the plugin is the `plugin/` folder, exactly what an installer receives.
 Nothing is packaged or built.
 
-- **For yourself:** in Claude Code, add a marketplace by this repository's address, then install the plugin. This
-  route has not been run end to end yet (#138).
-- **For an organization on claude.ai:** an owner adds the repository under Organization settings by Sync from GitHub.
-  This is the route in use, and it works while the repository is private; whether it still syncs once the repository
-  is public is not yet checked (#171). The fallback is to upload the zip `scripts/plugin-zip` makes, which has not
-  been tried.
+- **For yourself:** in Claude Code, add a marketplace by this repository's address, then install the plugin.
+- **For an organization on claude.ai:** an owner makes a new empty marketplace under Organization settings and adds
+  the zip `scripts/plugin-zip` makes to it, again after each release. Sync from GitHub takes only a private or
+  internal repository, and stopped syncing when this one became public.
 
 The steps are in `docs/org-install.md`. On claude.ai the coaches work but send no scores; scores are sent only from
-Claude Code.
+Claude Code with a destination set, which the organization's copy does not have (#238).
 
 ## Use
 
@@ -63,7 +61,7 @@ high as it will go.
 |---|---|
 | Codebase | The readiness verdict is code: each coach's `*_check.py`, standard library only, same file in, same verdict out |
 | Static analysis | Lint and format, `skill-structure`, `requirement-scope`, `install-unit`, `private-scan`, `pr-rules` |
-| Verification | Unit tests and the harness cases. The behaviour cases are written but not yet run (#10), and no Claude Code install has sent a score end to end (#138) |
+| Verification | Unit tests and the harness cases. The behaviour cases are written but not yet run (#10) |
 | Prose | The interview in `SKILL.md`, the rules in `CLAUDE.md` and the requirements |
 | Human review | The owner confirms requirements and merges, never on a red check |
 

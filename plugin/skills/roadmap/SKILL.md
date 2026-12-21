@@ -298,8 +298,8 @@ The home page lists their documents from every coach, printed from the home inde
 file (`references/checking.md`). A person with no home index gets one at that same moment (R35, amendment confirmed,
 #199): create it with this roadmap as its entry, publish the home page by the plugin's command with its output
 unchanged, and show both links once, in that message. If a home index already sits beside the save file, link the
-home page at the start with a one-line welcome back. At the end, add or update this roadmap's entry and refresh the
-page from the index, publishing its output unchanged.
+home page at the start with a one-line welcome back, as every coach does (R35, amendment confirmed, #192). At the
+end, add or update this roadmap's entry and refresh the page from the index, publishing its output unchanged.
 
 The first time they meet an idea on the map, add one line pointing to
 https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach, where each idea is explained.

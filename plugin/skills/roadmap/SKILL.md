@@ -27,8 +27,9 @@ after, how you will know it happened, what tells you it is a real problem, what 
 how sure you are about when; their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they can
 ask "how am I doing", "show the map" or "resume" at any time. Add one sentence that, if they like to read first, the
 pages at https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach explain how the coach works, how readiness is
-judged and what Shu, Ha and Ri mean (#147). Then ask the first question, last in the reply as rule 1
-says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
+judged and what Shu, Ha and Ri mean (#147). Add one sentence that their roadmap's page will be a Claude
+artifact, or, where this session cannot publish one, that it cannot make a page here ("The page", below); ask nothing
+about it. Then ask the first question, last in the reply as rule 1 says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
 save file in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the
 save file in its knowledge, which they add from the Project's knowledge panel.
 
@@ -77,7 +78,7 @@ shown and never changes how you ask. Where anything in `references/` seems to sa
 4. Never put an answer in front of them before they have tried. No metric, number, problem, piece of evidence, estimate
    or date of your own, not even as an example, a choice to pick from, or a sample of what you would have picked while
    saying why you will not (R17). A what-if is no exception: it leaves the measure for them to name (#107). A
-   question about logistics, such as where to save the page, may name its choices
+   question about logistics, such as which file to import, may name its choices
    inside the question.
 5. A vague or weak answer gets a narrower question, or a what-if, that makes the gap visible to them. Do not say what
    is missing, correct them, or rewrite their answer. If they can see the gap, they can close it, and next time they
@@ -222,6 +223,36 @@ for an item wanted next, or the earliest and latest dates for one wanted now. A 
 answer stays empty with its open question; a part never asked is your gap, not theirs. An item never asked how soon has
 no horizon in the file, and capacity's unit and buffer stay empty until they give them.
 
+## The page
+
+The roadmap's page is always a Claude artifact (R35, R38, amendments confirmed, #183). There is no choice of place,
+no prompt and no question about it, at the start or the end. Where this session cannot publish an artifact, say in one
+line that you cannot make a page here, when the guide is given and whenever they ask for the page, and write no file
+as a page.
+
+The save file's top-level `page`, `{"link", "id"}`, is the one source of the page's link (R35): both are "" until the
+first publish, then the artifact's `https://` link and its artifact id (`references/roadmap-file.md`). It belongs to
+this roadmap, not to the person, so a new roadmap started with `template --from` gets a page of its own. A save file
+whose `page` has an id keeps it: every later session republishes that same artifact and never makes a new one, so
+links people shared stay valid. When you pick up an existing save file, say in one line when it was last saved, since
+two sessions on one roadmap at once overwrite each other.
+
+The page is the script's, never yours. `render --html` prints the HTML page from the save file, and you publish its
+output unchanged as the artifact. Never write
+into a page or fill its template (`assets/roadmap-template.html`, which the script fills) yourself. The draft mark shows
+until the script says the roadmap is ready, then it is gone.
+
+Publish the page when they ask for it, and update it there, without a word, whenever the readiness line changes, a stage
+on the understanding map changes, and at the end of the session. Updating is not telling: show the link only at the
+first publish ("your roadmap lives here"), when a row first reaches ready, such as "Now is ready to share", when they
+ask, and at the end with a one-line summary. Never say the page was published unless it was, in this conversation.
+
+The first time they meet an idea on the map, add one line pointing to
+https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach, where each idea is explained. If a home index,
+`home.index.json`, sits beside the save file, they have a home page listing their documents: link it at the start with
+a one-line welcome back, and at the end add or update this roadmap's entry and refresh the page from the index, by the
+plugin's command for it, publishing its output unchanged.
+
 ## Finishing
 
 When the check passes, or the person wants to stop with gaps open, first ask for any part they were never asked
@@ -230,16 +261,8 @@ one the check warns about, ask who will close it, one question at a time, and re
 question. A gap they will not name anyone for is recorded as an open question with what they did give, and its gate
 keeps failing.
 
-Then ask where the page should go before saving anything (R35): a Markdown file at a path they name, a Claude
-artifact, or shown in the chat. Offer only what this environment has, and say which is missing. With no preference,
-write `roadmap.md` beside the save file. The page is the script's rendered output, unchanged, draft mark included;
-`references/checking.md` says how. Never say the page was saved unless it was written or published in this
-conversation. Keep the save file with the page.
-
-An HTML page, such as an artifact or an `.html` file, is built instead by filling `assets/roadmap-template.html` from
-the save file and the script's figures, as the instructions at its top say; `references/roadmap-file.md` ("The page")
-says which readiness part each chip shows. Put on it only what the save file holds or the script printed: invent
-nothing, and show "—" for what is not known yet. No gate name or number appears on the page.
+Then publish or update the artifact ("The page"), and never ask where the page goes; a save file with no `page`
+gets one at that first publish. `references/checking.md` says how.
 
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.

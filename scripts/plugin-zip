@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the zip the owner uploads to claude.ai's organisation plugin settings (docs/org-install.md, step 5).
+"""Makes the zip the owner uploads to claude.ai's organisation plugin settings (docs/org-install.md, step 1).
 
 The zip is the plugin folder as committed, with the plugin manifest at its root. Before writing it, the script
 refuses unless the plugin folder has no uncommitted change and the committed files are exactly the ones

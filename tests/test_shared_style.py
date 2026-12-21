@@ -215,7 +215,8 @@ def test_every_render_script_puts_the_sheet_into_its_template_once(script):
 
 
 def assert_one_self_contained_page(page):
-    assert page.count(SHEET.strip()) == 1 and SLOT not in page and page.count("<style") == 2
+    # The sheet, plus at most the one block of layout a template may add after it.
+    assert page.count(SHEET.strip()) == 1 and SLOT not in page and page.count("<style") in (1, 2)
     assert not re.search(r"<link\b|<script\b|@import|url\(", page, flags=re.IGNORECASE)
     assert not re.search(r"""\ssrc\s*=""", page)
 

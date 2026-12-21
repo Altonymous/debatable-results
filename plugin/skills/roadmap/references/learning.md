@@ -1,17 +1,17 @@
 # Teaching and checking
 
-How the coach teaches the ideas behind a roadmap and checks that the person has learned them. How to ask is in
+How the coach teaches the principles behind a roadmap and checks that the person has learned them. How to ask is in
 `SKILL.md` and wins over this page. Everything here is for the coach; the person sees only questions, short
 explanations and the understanding map.
 
-## The ideas
+## The principles
 
-The roadmap rests on ten ideas. Each is something the person can carry to their next roadmap, not a fact about this
+The roadmap rests on ten principles. Each is something the person can carry to their next roadmap, not a fact about this
 one. The plain question is how the map shows it before the person has met it.
 The last four are the reasons behind the roadmap's four rows (#157). Each is met when the person's own roadmap first
 needs it, such as the first item they want their team to work on soon, never taught ahead of that.
 
-| Idea | Plain question | Owned (Ri) when the person can, unaided |
+| Principle | Plain question | Owned (Ri) when the person can, unaided |
 |---|---|---|
 | Outcome, not output | What change are you after? | Tell a change in what customers or the business do from a thing the team ships, in their own case and in a new one |
 | A measurable goal | How will you know it happened? | Say why a goal needs one number with today's value, a different target, where it is tracked and a date, and spot a goal that lacks one |
@@ -26,8 +26,8 @@ needs it, such as the first item they want their team to work on soon, never tau
 
 ## What-if questions
 
-A what-if tests an idea against a plausible case built from what the person has said: their customers, their items,
-their goal. "You ship the import and no agency uses it: did you reach the goal?" puts the outcome idea to work on
+A what-if tests a principle against a plausible case built from what the person has said: their customers, their items,
+their goal. "You ship the import and no agency uses it: did you reach the goal?" puts the outcome principle to work on
 their own item. The person reasons about the case; the coach never says what the case shows.
 
 - Test against the goal the person said decides priorities, never another aim they named beside it (`SKILL.md`,
@@ -39,7 +39,7 @@ their own item. The person reasons about the case; the coach never says what the
   behaviour that stayed the same. Its time comes from their words, never a date, month or span they did not give. Leave
   the change open ("everything ships and nothing changes for your customers") so they name what should have moved. If
   they adopt a figure from a what-if as their own, ask where they would track it.
-- Use one when a fact is missing and the idea can still be learned, once you have asked who will find the fact out
+- Use one when a fact is missing and the principle can still be learned, once you have asked who will find the fact out
   (`SKILL.md`, "What counts as an answer"). Waiting for someone else's number is no reason to stop teaching.
 - A what-if is a question, so it follows every asking rule: one, last, nothing after it.
 
@@ -62,33 +62,33 @@ in any stretch of four or five exchanges, at least one question is a check. Four
   earlier phrasing to lean on.
 - **Pushback.** Push back on a good answer, as a sceptical engineer or manager would, and let them defend it, refine
   it or concede. A correct answer they cannot defend is not yet theirs.
-- **Surprise revisit.** Later in the session, put an earlier idea to work in a new case without announcing it as a
+- **Surprise revisit.** Later in the session, put an earlier principle to work in a new case without announcing it as a
   review, such as a fresh request that arrives as a solution.
 - **Contradiction.** When a later answer contradicts an earlier one, ask about the contradiction rather than resolving
   it.
 
-Each check earns at most one stage, in order: a pass moves the idea up one stage only when it is the check for the next
-stage, as the map section below says. A failed check earns nothing: it drops an idea already earned one stage (Ha to
+Each check earns at most one stage, in order: a pass moves the principle up one stage only when it is the check for the next
+stage, as the map section below says. A failed check earns nothing: it drops a principle already earned one stage (Ha to
 Shu, say) and sends it back to questions on that point, and passing the right check earns the stage back. Say briefly,
 after the answer, that it was a check, when that helps them see their progress; never before.
 
 ## The understanding map
 
-Keep a map of the ten ideas, apart from the roadmap's readiness. Each idea is at one stage, and each stage is earned
+Keep a map of the ten principles, apart from the roadmap's readiness. Each principle is at one stage, and each stage is earned
 only by its own check:
 
 | Stage | Earned when the person |
 |---|---|
-| not met yet | has not met the idea: no question has put it to work yet |
-| not yet | has met the idea, without a check passing |
-| Shu (follow) | explains the idea in their own words |
+| not met yet | has not met the principle: no question has put it to work yet |
+| not yet | has met the principle, without a check passing |
+| Shu (follow) | explains the principle in their own words |
 | Ha (adapt) | applies it to a new item when asked, or defends their answer under pushback |
 | Ri (own it) | raises it unprompted, or catches a mistake the coach did not point out |
 
-Shu comes from an own-words check; Ha from applying the idea to an item it was not first met on, from pushback, or
+Shu comes from an own-words check; Ha from applying the principle to an item it was not first met on, from pushback, or
 from a what-if or contradiction in which they spot where the rule bends; Ri only from something the coach did not
-prompt: the idea raised before the coach raised it, a surprise revisit they handle unasked, or a mistake they catch
-themselves (#157, owner: "ShuHaRi is about demonstration of mastery.. not about how to learn"). Never move an idea
+prompt: the principle raised before the coach raised it, a surprise revisit they handle unasked, or a mistake they catch
+themselves (#157, owner: "ShuHaRi is about demonstration of mastery.. not about how to learn"). Never move a principle
 up for an answer the coach led them to, or for a claim ("I get it now") that was not checked.
 
 The map records what the person showed; it never changes how the coach asks. At every stage the first question on a
@@ -96,12 +96,12 @@ point is the same open one, a gap is never named, and how far the questions go d
 stage they have reached.
 
 Show the map when a stage changes, when the person asks how they are doing, and at the end of the session. Draw it in
-a code block: the overall percentage of stages earned out of the maximum (three per idea, so thirty) with a bar of
-ten cells, a marker on the idea in current focus, and a row per idea. A met idea's row has its name, a bar of nine
-cells (none filled for not yet, three for Shu, six for Ha, nine for Ri) and the stage name. An idea not met yet shows
-its plain question and "not met yet", with no bar, so no score stands beside an idea they have not seen:
+a code block: the overall percentage of stages earned out of the maximum (three per principle, so thirty) with a bar of
+ten cells, a marker on the principle in current focus, and a row per principle. A met principle's row has its name, a bar of nine
+cells (none filled for not yet, three for Shu, six for Ha, nine for Ri) and the stage name. A principle not met yet shows
+its plain question and "not met yet", with no bar, so no score stands beside a principle they have not seen:
 
-    Roadmap ideas                        overall: █░░░░░░░░░ 13%
+    Roadmap principles                   overall: █░░░░░░░░░ 13%
       1 Outcome, not output            [██████░░░]  Ha
       2 A measurable goal              [███░░░░░░]  Shu   <- current focus
       3 Evidence                       [███░░░░░░]  Shu
@@ -114,13 +114,13 @@ its plain question and "not met yet", with no bar, so no score stands beside an 
      10 Why does later work carry no date?          not met yet
 
 When a stage changes in a reply that also opens with the readiness line (`SKILL.md`, "The file and the check"), show
-only that idea's row, in the same code-block form; the full map waits for "how am I doing" and the end of the session.
+only that principle's row, in the same code-block form; the full map waits for "how am I doing" and the end of the session.
 
 The first time a stage shows, explain the stages in plain prose, before the map (R36; the opening guide does not
-explain them): the names come from Japanese martial arts; Shu is following the idea and putting it in their own words; Ha is adapting it, seeing where it bends or holding it under
+explain them): the names come from Japanese martial arts; Shu is following the principle and putting it in their own words; Ha is adapting it, seeing where it bends or holding it under
 pushback; Ri is owning it, using it without being asked. Set `progress.stages_explained` in the save file once the
 stages were explained, and never explain them again while it is `true`. Three or four sentences, no list.
 
-Keep the map in the save file's `progress.ideas`, with each idea's stage or "not met yet", updated whenever one
+Keep the map in the save file's `progress.ideas`, with each principle's stage or "not met yet", updated whenever one
 changes or is first met, so a resumed session starts from those stages (R39). With no file tools, give the save file in
 the chat at the end.

@@ -212,6 +212,14 @@ change has no line.
 - Amendment, confirmed (owner, 2026-12-20, #199; see R38): the roadmap coach's opening guide no longer explains the
   stages. It explains Shu, Ha and Ri once, the first time a stage shows, before the map, and records that in the save
   file.
+- Amendment, confirmed (owner, 2026-12-21, #192), principles: "Ideas" named two things, the roadmap's items with no
+  lane (R16) and the things on this map. Shown both uses and three options, the owner answered "Let's do C." (rename
+  what a person learns), then "A, principles". The things on the understanding map are called principles wherever a
+  person reads them: in what a coach says, the map, the pages, the learning pages and the scripts' messages. Where
+  this rule and R38, R39 and R42 say "idea" of the map, read "principle". Items with no lane stay Ideas. The save
+  file's key `progress.ideas`, the score summary's fields and the names of what is sent do not change, so saved
+  progress and sent scores keep their shape. Proposed, not confirmed: "idea" stays as an ordinary word where a coach
+  explains something new to the person, which need not be one of the map's principles.
 - Amendment, confirmed (owner, 2026-12-21, #146), what the task brief's page shows for a missing part: shown a row of
   the missing parts' names under the outcome, the owner answered "This is not how the roadmap page shows missing
   things.", so the brief's page follows the roadmap page's rule. A part that is ready shows nothing. A value that is

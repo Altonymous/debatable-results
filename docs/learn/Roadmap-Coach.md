@@ -12,7 +12,7 @@ answer.
   explains it.
 - **A page** you can share: a private Claude artifact, printed by the script from the save file. Nobody asks where it
   goes; where a session cannot publish an artifact, the coach says it cannot make a page there.
-- **Your understanding map**, showing where you stand on the ten ideas below.
+- **Your understanding map**, showing where you stand on the ten principles below.
 - **A save file** that holds all of it, so the next session, or the next roadmap, starts where you left off.
 
 ## How a session goes
@@ -51,13 +51,13 @@ grades the result at once, and that is your roadmap's starting readiness.
 **Finishing.** Before it calls the draft ready, the coach asks for any part it never asked about. It asks who will close
 each gap nobody is chasing, publishes or updates the page, and records your score.
 
-## The ideas
+## The principles
 
-A good roadmap rests on ten ideas. Each is something you can carry to your next roadmap, not a fact about this one.
+A good roadmap rests on ten principles. Each is something you can carry to your next roadmap, not a fact about this one.
 The last four are the reasons behind the four readiness rows; you meet each when your own roadmap first needs it.
-The plain question is how the map shows the idea before you have met it.
+The plain question is how the map shows the principle before you have met it.
 
-| Idea | Plain question |
+| Principle | Plain question |
 |---|---|
 | Outcome, not output | What change are you after? |
 | A measurable goal | How will you know it happened? |

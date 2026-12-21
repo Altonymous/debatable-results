@@ -1,7 +1,7 @@
 # Scoring and the understanding map
 
 A coaching session measures two different things, and keeps them apart: how ready your document is, and how well you
-understand the ideas behind it. A full document you were led through is worth less than a short one you understood,
+understand the principles behind it. A full document you were led through is worth less than a short one you understood,
 so neither figure stands in for the other.
 
 ## Readiness: a script decides
@@ -38,21 +38,21 @@ unaided.
 
 The latest score can be sent to a destination you choose in the plugin's settings. The coach shows you exactly what
 would be sent and asks first. The summary holds the coach's name, a random id that names no one, the date, the two
-figures, how many ideas sit at each stage, your baseline, and whether the document was built with the coach. It holds
+figures, how many principles sit at each stage, your baseline, and whether the document was built with the coach. It holds
 nothing of the document itself.
 
 ## The understanding map
 
-The understanding map records where you stand on each of the ideas behind a coach's document. The ideas for each
+The understanding map records where you stand on each of the principles behind a coach's document. The principles for each
 coach are on its page: [Roadmap coach](Roadmap-Coach) and [Task-brief coach](Task-Brief-Coach).
 
-Each idea sits at one stage:
+Each principle sits at one stage:
 
 | Stage | What it records |
 |---|---|
-| not met yet | No question has put the idea to work yet |
-| not yet | You have met the idea, and no check has passed |
-| Shu | You explained the idea in your own words |
+| not met yet | No question has put the principle to work yet |
+| not yet | You have met the principle, and no check has passed |
+| Shu | You explained the principle in your own words |
 | Ha | You applied it to a new case when asked, saw where it bends, or held it under pushback |
 | Ri | You used it unprompted, or caught a mistake nobody pointed out |
 
@@ -60,7 +60,7 @@ Each idea sits at one stage:
 
 The map looks like this:
 
-    Roadmap ideas                        overall: █░░░░░░░░░ 13%
+    Roadmap principles                   overall: █░░░░░░░░░ 13%
       1 Outcome, not output            [██████░░░]  Ha
       2 A measurable goal              [███░░░░░░]  Shu   <- current focus
       3 Evidence                       [███░░░░░░]  Shu
@@ -72,9 +72,9 @@ The map looks like this:
       9 What must you learn before it starts?       not met yet
      10 Why does later work carry no date?          not met yet
 
-Each met idea has a bar of nine cells: none filled for not yet, three for Shu, six for Ha, nine for Ri. An idea you
+Each met principle has a bar of nine cells: none filled for not yet, three for Shu, six for Ha, nine for Ri. A principle you
 have not met shows only its plain question, with no bar, so no score stands beside something you have not seen. The
-overall figure is the stages earned out of the most there are, three per idea: thirty for the roadmap's ten ideas and
+overall figure is the stages earned out of the most there are, three per principle: thirty for the roadmap's ten principles and
 eighteen for the task brief's six.
 
 The coach shows the map when a stage changes, when you ask "how am I doing", and at the end of the session.
@@ -86,10 +86,10 @@ announced in advance:
 
 - **Own words:** say why something is so, without the coach's phrasing to lean on.
 - **Pushback:** defend a good answer against a sceptical engineer or manager, refine it, or concede.
-- **A new case:** put an idea you have met to work on a different item or request.
+- **A new case:** put a principle you have met to work on a different item or request.
 - **Contradiction:** a later answer of yours disagrees with an earlier one, and the coach asks about that.
 
-Each check moves an idea up one stage at most. A failed check drops an idea one stage and sends it back to questions
+Each check moves a principle up one stage at most. A failed check drops a principle one stage and sends it back to questions
 on that point; passing the right check earns the stage back. Saying "I get it now" earns nothing, and neither does an
 answer the coach led you to. The map measures you, not the file.
 

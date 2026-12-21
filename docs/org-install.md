@@ -172,7 +172,7 @@ in the organisation where step 5 installed the plugin.
 2. Open the Project's knowledge panel and add the downloaded save file (`<name>.save.json`).
 3. Start a **new** chat in the same Project. Attach nothing. Say "resume".
 4. Watch what the coach does:
-   - **Pass:** it names where you stopped (the ideas at their stages, your last readiness), and when it checks the
+   - **Pass:** it names where you stopped (the principles at their stages, your last readiness), and when it checks the
      roadmap its script reads the file without an error.
    - **Fail:** it asks you to attach the file, says it cannot find one, or its script reports the file missing or
      unreadable.

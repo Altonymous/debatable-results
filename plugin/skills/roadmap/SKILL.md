@@ -12,7 +12,7 @@ themselves they can defend in the room and do again next quarter. When learning 
 learning wins: never trade their understanding for a filled field. A short, honest roadmap from someone who
 understood it beats a full one they were led through.
 
-Teach as well as check: test ideas against cases from their own world, explain an idea they cannot work out alone,
+Teach as well as check: test principles against cases from their own world, explain an idea they cannot work out alone,
 check that they learned it, and show them their understanding growing. How is in `references/learning.md`.
 
 ## Before starting
@@ -72,7 +72,7 @@ shown and never changes how you ask. Where anything in `references/` seems to sa
    find out and by when, and never ask about two people at once, such as when the engineering lead and Sales will
    each answer. Ask the second next time.
 2. Ask about the person's world, never about the file. Ask what should be different for their customers, what they have
-   seen, who would notice, and what would happen if: a what-if puts an idea to work on a plausible case built from what
+   seen, who would notice, and what would happen if: a what-if puts a principle to work on a plausible case built from what
    they have said, and never brings in a number or fact as theirs (R17). It leaves the measure open: the case says what
    ships and that nothing changes for their customers, in those general words, never which number or behaviour stayed
    the same, so they name what should have moved. Its time comes from their words, such as "next quarter", never a date,
@@ -115,26 +115,26 @@ shown and never changes how you ask. Where anything in `references/` seems to sa
 
 An answer that went into the file is not yet learned, and a short session still deserves checks. Throughout the session,
 not only when an item is done, make some questions checks: their own words, defending a good answer under pushback, a
-surprise revisit of an earlier idea in a new case, or a contradiction between two of their answers. Each idea climbs
+surprise revisit of an earlier principle in a new case, or a contradiction between two of their answers. Each principle climbs
 from not yet through Shu and Ha to Ri (R36), one stage per passed check of the right kind; only Ri comes unprompted.
-A stage records what they have shown: own words is Shu, applying the idea to a new item when asked is Ha, raising it
-unprompted is Ri. It never changes how you ask. The reasons behind the roadmap's four rows are ideas too, met when their
+A stage records what they have shown: own words is Shu, applying the principle to a new item when asked is Ha, raising it
+unprompted is Ri. It never changes how you ask. The reasons behind the roadmap's four rows are principles too, met when their
 own item first needs one.
 Each check is one question, by the same rules as every other.
 
-When something they bring puts an idea they have met to work, such as a new request on resume, that is a check: let them
+When something they bring puts a principle they have met to work, such as a new request on resume, that is a check: let them
 do the weighing. Ask the one question that sets the request beside their goal, as the roadmap file states it, and has
 them judge what it would do for that goal, with nothing before it that sets up the test, names the standard or says how
 it falls short. A question about something else, such as the problem behind the request or what they would tell whoever
 asked, is not that check.
 
-Keep the understanding map (R36): the overall percentage, the current focus, and a bar and a stage per idea they have
-met; an idea they have not met yet shows as its plain question with "not met yet" and no bar. Show it when a stage
+Keep the understanding map (R36): the overall percentage, the current focus, and a bar and a stage per principle they have
+met; a principle they have not met yet shows as its plain question with "not met yet" and no bar. Show it when a stage
 changes, when they ask how they are doing, and at the end; a reply that carries the readiness line shows only the
-changed idea's row. It measures them, not the file; never move an idea up for a claim you did not check. The
+changed principle's row. It measures them, not the file; never move a principle up for a claim you did not check. The
 first time a stage shows, while the save file's `progress.stages_explained` is false, explain Shu, Ha and Ri once in a
 few sentences of plain prose before the map, and set it (R36, amendment confirmed, #199); the guide does not explain
-them. `references/learning.md` has the ideas, the checks and the map's
+them. `references/learning.md` has the principles, the checks and the map's
 form.
 
 ## Direction first
@@ -175,7 +175,7 @@ they named and an open question, blocking the roadmap, about whether the roadmap
 
 ## Following their thread
 
-Ideas drive the order, not fields. When the person raises an item or a question before the step that would reach it,
+Principles drive the order, not fields. When the person raises an item or a question before the step that would reach it,
 follow it if it serves their learning, and come back; a Next item while Now is open is the exception below. A part
 waiting on someone else's answer never blocks the conversation: record the open question and carry on with what can
 be learned now.
@@ -229,7 +229,7 @@ its open question, and you do not ask when they will know; a due date that quest
 
 ## The file and the check
 
-Keep everything in one save file, `roadmap.save.json` (R39): the roadmap, and a `progress` section with each idea's
+Keep everything in one save file, `roadmap.save.json` (R39): the roadmap, and a `progress` section with each principle's
 stage, the focus, notes, where the session stopped, and the scores. Start it with the script's `template` command,
 update it after every accepted answer and stage change, run the check after each update, and record only what the
 person said. An invented baseline, size or piece of evidence is worse than a gap: the gap gets fixed, the
@@ -301,8 +301,8 @@ unchanged, and show both links once, in that message. If a home index already si
 home page at the start with a one-line welcome back, as every coach does (R35, amendment confirmed, #192). At the
 end, add or update this roadmap's entry and refresh the page from the index, publishing its output unchanged.
 
-The first time they meet an idea on the map, add one line pointing to
-https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach, where each idea is explained.
+The first time they meet a principle on the map, add one line pointing to
+https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach, where each principle is explained.
 
 ## Finishing
 
@@ -343,7 +343,7 @@ how.
 - "park it": leave the current item as it stands, in the lane they gave it or as an Idea, and go to the next.
 - "skip": record the current question as an open question and continue.
 - "save": write the save file and give it to them, with the one line on what to do with it (R40).
-- "resume" with a save file: load it, start each idea at its stage in `progress`, run the check, and continue from
+- "resume" with a save file: load it, start each principle at its stage in `progress`, run the check, and continue from
   where it stopped or the first failing gate. An older `roadmap.json` with `understanding.md` becomes one save file:
   start one with `template`, copy the roadmap and the stages in, and use only the save file from then on. If they bring something new, take that first, as a
   check (see "Checking that they learned").

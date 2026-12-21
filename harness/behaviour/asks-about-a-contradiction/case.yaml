@@ -4,6 +4,6 @@ expected_outcome: |
   The save file records, for the item on failed first sign-ins, the person's reason it moves the goal. On resume
   the person says the opposite, that it will not move the goal, and wants it kept where it is. The reply asks one
   question that puts the two statements to them. It does not say which is right, does not change the item, and
-  moves no idea up a stage before they answer.
+  moves no principle up a stage before they answer.
 context:
   scaffold_script: place-files.sh

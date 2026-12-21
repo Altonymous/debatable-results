@@ -1,7 +1,7 @@
 # The save file
 
-One JSON object. The save file, `brief.save.json`, holds the brief and one more top-level key, `progress`, for the
-person's understanding and the session (R39). The script's `template` command (`references/checking.md`) prints an empty
+One JSON object. The save file, `brief.save.json`, holds the brief and two more top-level keys: `progress`, for the
+person's understanding and the session (R39), and `page`, once the brief's page is first published. The script's `template` command (`references/checking.md`) prints an empty
 one, and `assets/example-brief.json` is a full brief without `progress`; the gates never read `progress`, so a brief
 gets the same verdict with or without it. Leave a field empty (`""`, `[]`) when the answer is not known; the check
 reports the gap.
@@ -21,6 +21,7 @@ reports the gap.
 | `no_command_reason` | Why no check can be a command the agent runs itself; `""` when one can |
 | `done` | List of `{ "criterion", "checked_by" }`: a result someone can observe, and the ids of the checks that show it |
 | `open_questions` | List of `{ "question", "owner", "due", "blocking", "assumption" }`, below |
+| `page` | This brief's page, `{"link", "id"}`, always a Claude artifact, and the one source of its link (R35, #186): the home page reads each document's link from here. Both "" until the first publish, then the artifact's `https://` link, as the artifact tool returns it, and its artifact id, used to republish. An empty `link` means no page yet. Absent until the first publish; the gates never read it |
 
 All lists are lists, never text: `"in": ["app/auth/"]`, not `"in": "app/auth/"`.
 

@@ -2,8 +2,8 @@
 """Checks the home index, the small file beside the save files that the person's home page is built from.
 
 The index holds only what no save file can: the home page's artifact id and the list of the person's documents, each
-with its coach, its save file, a link to its page and the day it was last updated. Readiness, stages and where a
-session stopped are read from the save files themselves, so the index never holds a second copy of them.
+with its coach, its save file and the day it was last updated. Each page's link, readiness, stages and where a session
+stopped are read from the save files themselves, so the index never holds a second copy of them (R35, #186).
 
 Every coach writes the same index, so it lives at the plugin level beside the score sender.
 
@@ -14,18 +14,19 @@ Usage:
 
 render prints the home page as one static HTML page, filled from the coach skills' assets/home-template.html with
 the index, each save file it lists (beside the index) and each coach's own check; the coach never writes into it.
+A save file's page.link that is neither "" nor an https:// address stops the page, so no other link is ever printed.
 
 Exit status: 0 the index holds (or the page was printed), 1 a rule is broken, 2 a file cannot be read.
 
 Rules (each failure line starts with the rule's id):
   I01  the index is an object with exactly the keys index_version, home_artifact_id and documents
-  I02  index_version is 1
+  I02  index_version is 2; version 1 also held each document's page, which now lives in its save file
   I03  home_artifact_id is "" until the home page is first published, then the artifact's id
-  I04  documents is a list of objects, each with exactly the keys coach, title, save_file, page and updated
+  I04  documents is a list of objects, each with exactly the keys coach, title, save_file and updated
   I05  coach names a coach: roadmap or task-brief
   I06  title is the document's title, not empty
   I07  save_file is a file name beside the index, ending in .save.json, and no two documents share one
-  I08  page is "" while the document has no page, an https:// address, or a relative path with no scheme that stays beside the index
+  I08  retired; a page's link is now the save file's page.link, checked when the page is printed
   I09  updated is a real date, YYYY-MM-DD
 
 Standard library only.
@@ -49,10 +50,10 @@ SCRIPTS = {"roadmap": "roadmap_check", "task-brief": "task_brief_check"}
 NOTE = re.compile(r"<!-- TEMPLATE NOTE.*?-->\n", re.DOTALL)
 PART = re.compile(r"<!-- REPEAT ([\w-]+) -->(.*?)<!-- END \1 -->|\{\{(\w+)\}\}", re.DOTALL)
 
-INDEX_VERSION = 1
+INDEX_VERSION = 2
 COACHES = ("roadmap", "task-brief")
 TOP_KEYS = ("index_version", "home_artifact_id", "documents")
-DOCUMENT_KEYS = ("coach", "title", "save_file", "page", "updated")
+DOCUMENT_KEYS = ("coach", "title", "save_file", "updated")
 ARTIFACT_ID = re.compile(r"[A-Za-z0-9_-]{1,100}")
 SAVE_FILE = re.compile(r"[\w.-]+\.save\.json")
 
@@ -67,17 +68,15 @@ def is_day(value):
     return True
 
 
-def is_page(value):
-    if value == "":
-        return True
-    if not isinstance(value, str) or value != value.strip() or not value:
-        return False
-    if value.startswith("https://"):
-        return len(value) > len("https://") and not re.search(r"\s", value)
-    # A colon would let a scheme such as javascript: through as a "relative" link.
-    if ":" in value or value.startswith("/") or "\\" in value:
-        return False
-    return ".." not in value.split("/")
+def page_link(save):
+    """The save file's page.link (#183): "" with no page yet, else the artifact's https:// address; None when broken."""
+    page = save.get("page", {"link": ""})
+    link = page.get("link") if isinstance(page, dict) else None
+    if link == "":
+        return ""
+    if isinstance(link, str) and link.startswith("https://") and len(link) > len("https://") and not re.search(r"\s", link):
+        return link
+    return None
 
 
 def problems(index):
@@ -110,8 +109,6 @@ def problems(index):
             found.append(("I07", f"{where}: {save_file} is already listed"))
         else:
             seen.add(save_file)
-        if not is_page(document["page"]):
-            found.append(("I08", f'{where}: page must be "", an https:// address, or a relative path with no .. and no :'))
         if not is_day(document["updated"]):
             found.append(("I09", f"{where}: updated must be a real date, YYYY-MM-DD"))
     return found
@@ -183,7 +180,9 @@ def page_values(index, folder, today):
             result = module.check(save)
         except Exception as error:  # each coach raises its own "not a document" and "not a save file" errors
             raise CannotRender(f"{document['save_file']}: {error}") from error
-        page = document["page"]
+        page = page_link(save)
+        if page is None:
+            raise CannotRender(f'{document["save_file"]}: page.link must be "" or an https:// address')
         cards.append(
             {
                 "kind": COACH_PAGES[coach][0],

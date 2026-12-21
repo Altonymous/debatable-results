@@ -116,6 +116,11 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   used to republish; the link is `link`, and an empty one means no page yet. The coach's text no longer names
   `render`'s Markdown page as a destination; the script keeps the command. The task-brief coach and the home page
   were not asked about and are unchanged.
+- Amendment, confirmed (owner, 2026-12-20, #186, "A.", asked whether the task brief's page, written for a coding
+  agent, is an artifact only or is also shown as text in the chat; other places wait for a later milestone, #188): the
+  task-brief coach's page and the home page are always a Claude artifact too, and where none can be published the coach
+  says so in one line and hands over only the save file. This replaces the last sentence of the amendment above.
+  Proposed, not confirmed: the brief's save file carries the same `page` of `{"link", "id"}`.
 
 ## R36
 

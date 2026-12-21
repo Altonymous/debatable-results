@@ -98,14 +98,14 @@ def home(tmp_path, ready_brief):
     progress = json.loads(run(sys.executable, TASK_BRIEF_SCRIPT, "template")[1])["progress"]
     progress["ideas"] |= {"outcome": "Shu", "done": "Ha"}
     progress["stopped_at"] = "Asked who accepts the work."
-    save(tmp_path / "brief.save.json", ready_brief | {"progress": progress})
+    save(tmp_path / "brief.save.json", ready_brief | {"progress": progress, "page": {"link": "https://claude.ai/artifact/x", "id": "x"}})
     save(tmp_path / "roadmap.save.json", roadmap)
     index = {
-        "index_version": 1,
+        "index_version": 2,
         "home_artifact_id": "",
         "documents": [
-            {"coach": "roadmap", "title": roadmap["title"], "save_file": "roadmap.save.json", "page": "", "updated": "2026-12-19"},
-            {"coach": "task-brief", "title": ready_brief["title"], "save_file": "brief.save.json", "page": "https://claude.ai/artifact/x", "updated": DAY},
+            {"coach": "roadmap", "title": roadmap["title"], "save_file": "roadmap.save.json", "updated": "2026-12-19"},
+            {"coach": "task-brief", "title": ready_brief["title"], "save_file": "brief.save.json", "updated": DAY},
         ],
     }
     return save(tmp_path / "home.index.json", index)
@@ -159,12 +159,26 @@ def test_the_home_page_prints_nothing_when_a_file_is_missing_or_the_index_is_bro
     (home.parent / "roadmap.save.json").unlink()
     assert run(sys.executable, HOME_INDEX_SCRIPT, "render", home, "--date", DAY)[0] == 2
     index = json.loads(home.read_text(encoding="utf-8"))
-    save(home, index | {"index_version": 2})
+    save(home, index | {"index_version": 1})
     status, out, _ = run(sys.executable, HOME_INDEX_SCRIPT, "render", home)
     assert status == 1 and out == ""
 
 
 def test_an_empty_index_prints_an_empty_home_page(tmp_path):
-    index = save(tmp_path / "home.index.json", {"index_version": 1, "home_artifact_id": "", "documents": []})
+    index = save(tmp_path / "home.index.json", {"index_version": 2, "home_artifact_id": "", "documents": []})
     page = home_page(index)
     assert "No documents yet." in page and not LEFT_OVER.search(page)
+
+
+@pytest.mark.parametrize("link", ["javascript:alert(1)", "brief.md", "http://example.com", "https://", "https://a b", 7])
+def test_a_page_link_that_is_not_an_https_address_stops_the_home_page(home, link):
+    path = home.parent / "brief.save.json"
+    save(path, json.loads(path.read_text(encoding="utf-8")) | {"page": {"link": link, "id": "x"}})
+    status, out, err = run(sys.executable, HOME_INDEX_SCRIPT, "render", home, "--date", DAY)
+    assert status == 2 and out == "" and "page.link" in err
+
+
+def test_a_save_file_with_no_page_yet_shows_no_link(home):
+    page = home_page(home)
+    roadmap_card = page.split("Sign-in and activation", 1)[1].split("</dl>", 1)[0]
+    assert "Open the page" not in roadmap_card

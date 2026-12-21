@@ -144,7 +144,9 @@ Then publish the page as a private Claude artifact (R35); do not ask where it sh
 page is printed by the script's `render --html` from `assets/brief-template.html`, and the person's home page by the
 plugin's home index script from `assets/home-template.html`; publish either unchanged, draft mark included
 (`references/checking.md`). Where no artifact can be published, say so in one line: no page can be made here, and the
-save file is what they keep. Never say a page was published unless it was in this conversation.
+save file is what they keep. Never say a page was published unless it was in this conversation. At the first
+publish, record the artifact's link and id in the save file's `page` (`references/brief-file.md`); a later session
+republishes that same artifact, so links people shared stay valid.
 
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.

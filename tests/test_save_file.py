@@ -1,7 +1,7 @@
 """The save file (R39, R41): one file holds the document and the person's progress, and the script keeps the scores.
 
-Each coach's readiness script carries the same save-file block, because claude.ai copies only a skill's own folder and
-the scripts import only the standard library.
+Each coach's readiness script carries the same save-file block and imports only the standard library, so a coach runs
+from its own script alone.
 """
 
 import copy

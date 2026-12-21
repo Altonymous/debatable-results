@@ -1398,8 +1398,8 @@ def imported(path, source):
 
 
 # ---- Save file (R39, R41, R42, R44) ------------------------------------------------------------------------------
-# The document plus one top-level "progress" key; the gates never read it. claude.ai copies only a skill's own folder
-# and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
+# The document plus one top-level "progress" key; the gates never read it. Each coach's script carries this block and
+# imports only the standard library, so a coach runs from its own script alone; a test keeps the copies identical.
 
 SAVE_VERSION = 2
 SUMMARY_SCHEMA = 2

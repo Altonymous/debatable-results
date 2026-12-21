@@ -378,19 +378,22 @@ PAGE_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "brief-templ
 # One stylesheet for every coach page, so the pages cannot drift apart in look. It ships in the roadmap skill's assets.
 PAGE_STYLE = PAGE_TEMPLATE.parent.parent.parent / "roadmap" / "assets" / "page-style.html"
 STYLE_SLOT = "<!-- SHARED STYLE -->"
-# The page's chips, one per gate in BRIEF_GATES order; references/brief-file.md ("The page") lists the same table.
+# The names of the parts, one per gate in BRIEF_GATES order; references/brief-file.md ("The page") lists the same table.
 CHIPS = {
     "G01": "Outcome",
     "G02": "Scope",
-    "G03": "Start here",
-    "G04": "Checks complete",
-    "G05": "A check the agent runs",
-    "G06": "Done when",
-    "G07": "One task",
-    "G08": "Questions owned",
-    "G09": "Nothing blocking",
-    "G10": "Accepted by",
+    "G03": "Start Here",
+    "G04": "Checks Complete",
+    "G05": "A Check the Agent Runs",
+    "G06": "Done When",
+    "G07": "One Task",
+    "G08": "Questions Owned",
+    "G09": "Nothing Blocking",
+    "G10": "Accepted By",
 }
+# Where a failing part's name shows as a chip, when no empty value on the page already reads "none recorded" for it.
+# G02 and G10 fail only on an empty value, so they never need one; G09 shows as the "Yes" beside its question.
+NAMED_UNDER = {"G01": "outcome-chip", "G07": "outcome-chip", "G03": "start-chip", "G04": "check-chip", "G05": "check-chip", "G06": "done-chip", "G08": "question-chip"}
 NOTE = re.compile(r"<!-- TEMPLATE NOTE.*?-->\n", re.DOTALL)
 PART = re.compile(r"<!-- REPEAT ([\w-]+) -->(.*?)<!-- END \1 -->|\{\{(\w+)\}\}", re.DOTALL)
 
@@ -414,65 +417,90 @@ def page_template():
     return page.replace(STYLE_SLOT, PAGE_STYLE.read_text(encoding="utf-8").strip(), 1)
 
 
-def dash(value):
-    return text(value) or "\u2014"
+def one(flag):
+    return [{}] if flag else []
+
+
+def cells(*pairs):
+    """Each value with its has-/no- flags, so an empty one can show "none recorded" in its place."""
+    values = {}
+    for name, value in pairs:
+        values |= {name: value, f"has-{name}": one(value), f"no-{name}": one(not value)}
+    return values
+
+
+def gap(*rows_of_cells):
+    """True when any of these values reads "none recorded" on the page."""
+    return any(flag for row in rows_of_cells for name, flag in row.items() if name.startswith("no-"))
 
 
 def listing(values):
-    return [{"entry": "None" if value.lower() == "none" else value} for value in entries(values)] or [{"entry": "\u2014"}]
+    return [{"entry": "None" if value.lower() == "none" else value} for value in entries(values)]
 
 
 def check_row(entry):
-    if entry.get("kind") == "command":
-        return {"id": dash(entry.get("id")), "kind": "Command", "run": dash(entry.get("command")), "expect": dash(entry.get("expect")), "by": "The agent"}
-    kind = "By hand" if entry.get("kind") == "manual" else "\u2014"
-    return {"id": dash(entry.get("id")), "kind": kind, "run": dash(entry.get("step")), "expect": dash(entry.get("observe")), "by": dash(entry.get("by"))}
+    kind = text(entry.get("kind")).lower()
+    command = kind == "command"
+    return cells(
+        ("id", text(entry.get("id"))),
+        ("kind", {"command": "Command", "manual": "By hand"}.get(kind, "")),
+        ("run", text(entry.get("command" if command else "step"))),
+        ("expect", text(entry.get("expect" if command else "observe"))),
+        ("by", "The agent" if command else text(entry.get("by"))),
+    )
+
+
+def question_row(entry):
+    # A blocking question has nothing to assume, so its dash is a value, not a gap.
+    assumption = "\u2014" if blocks(entry) else text(entry.get("assumption"))
+    row = cells(("question", text(entry.get("question"))), ("owner", text(entry.get("owner"))), ("due", text(entry.get("due"))), ("assumption", assumption))
+    return row | {"blocking": "Yes" if blocks(entry) else "No"}
 
 
 def page_values(brief, result, today):
     """Every value on the HTML page, from the brief and its check result only."""
     scope, score = obj(brief.get("scope")), result["score"]
     failed = {entry["gate"] for entry in result["brief"]["failed"]}
-    context = [{"source": dash(entry.get("source")), "why": dash(entry.get("why"))} for entry in map(obj, rows(brief.get("context")))]
+    outcome = cells(("outcome", text(brief.get("outcome"))), ("reason", text(brief.get("reason"))))
+    lists = {name: listing(scope.get(key)) for name, key in (("in-scope", "in"), ("out-of-scope", "out"), ("constraint", "constraints"))}
+    context = [cells(("source", text(entry.get("source"))), ("why", text(entry.get("why")))) for entry in map(obj, rows(brief.get("context")))]
     checks = [check_row(obj(entry)) for entry in rows(brief.get("checks"))]
     done = [
-        {"criterion": dash(entry.get("criterion")), "checked_by": ", ".join(entries(entry.get("checked_by"))) or "\u2014"} for entry in map(obj, rows(brief.get("done")))
+        cells(("criterion", text(entry.get("criterion"))), ("checked_by", ", ".join(entries(entry.get("checked_by"))))) for entry in map(obj, rows(brief.get("done")))
     ]
-    questions = sorted(map(obj, rows(brief.get("open_questions"))), key=lambda entry: not blocks(entry))
-    question_rows = [
-        {
-            "question": dash(entry.get("question")),
-            "owner": dash(entry.get("owner")),
-            "due": dash(entry.get("due")),
-            "blocking": "Yes" if blocks(entry) else "No",
-            "assumption": "\u2014" if blocks(entry) else dash(entry.get("assumption")),
-        }
-        for entry in questions
-    ]
+    questions = [question_row(entry) for entry in sorted(map(obj, rows(brief.get("open_questions"))), key=lambda entry: not blocks(entry))]
     reason = text(brief.get("no_command_reason"))
+    shown_in_place = {
+        "G01": gap(outcome),
+        "G03": not context or gap(*context),
+        "G04": not checks or gap(*checks),
+        "G06": not done or gap(*done),
+        "G08": gap(*questions),
+    }
+    named = {place: [] for place in NAMED_UNDER.values()}
+    for gate, place in NAMED_UNDER.items():
+        if gate in failed and not shown_in_place.get(gate):
+            named[place].append({"chip": CHIPS[gate]})
     return {
         "title": result["title"],
-        "draft": [] if result["ready"] else [{}],
-        "owner": dash(brief.get("owner")),
-        "serves": dash(brief.get("serves")),
+        "draft": one(not result["ready"]),
         "updated": today,
         "pct": percent(score),
-        "ready": [{}] if result["ready"] else [],
-        "chip": [{"chip": CHIPS[gate], "state": "gap" if gate in failed else "ok"} for gate, *_rest in BRIEF_GATES],
-        "outcome": dash(brief.get("outcome")),
-        "reason": dash(brief.get("reason")),
-        "in-scope": listing(scope.get("in")),
-        "out-of-scope": listing(scope.get("out")),
-        "constraint": listing(scope.get("constraints")),
+        "ready": one(result["ready"]),
+        **cells(("owner", text(brief.get("owner"))), ("serves", text(brief.get("serves")))),
+        **outcome,
+        **lists,
+        **{f"{flag}-{name}": one(bool(listed) == (flag == "has")) for name, listed in lists.items() for flag in ("has", "no")},
         "context": context,
-        "no-context": [] if context else [{}],
+        "no-context": one(not context),
         "check": checks,
-        "no-check": [] if checks else [{}],
+        "no-check": one(not checks),
         "no-command": [{"reason": reason}] if reason else [],
         "done": done,
-        "no-done": [] if done else [{}],
-        "question": question_rows,
-        "no-question": [] if question_rows else [{}],
+        "no-done": one(not done),
+        "question": questions,
+        "no-question": one(not questions),
+        **named,
     }
 
 
@@ -497,8 +525,8 @@ TEMPLATE = {
 
 
 # ---- Save file (R39, R41, R42, R44) ------------------------------------------------------------------------------
-# The document plus one top-level "progress" key; the gates never read it. claude.ai copies only a skill's own folder
-# and these scripts import only the standard library, so each coach carries this block; a test keeps the copies identical.
+# The document plus one top-level "progress" key; the gates never read it. Each coach's script carries this block and
+# imports only the standard library, so a coach runs from its own script alone; a test keeps the copies identical.
 
 SAVE_VERSION = 2
 SUMMARY_SCHEMA = 2

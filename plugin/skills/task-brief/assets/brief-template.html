@@ -9,17 +9,11 @@ Filled by scripts/task_brief_check.py render --html, never by hand. A name in do
 fills, escaped. A block between "REPEAT name" and "END name" comments is copied once per entry the script gives it,
 and left out when it gives none, so an optional part is a block with one entry or none. Every value comes from the
 save file or check --json. The script puts the plugin's shared stylesheet (the roadmap skill's
-assets/page-style.html) in at the SHARED STYLE comment; the style block below holds only layout that is this page's own.
+assets/page-style.html) in at the SHARED STYLE comment. This page has no style of its own: every part is a shared one.
+A value that is missing prints "none recorded" where it would be. A chips row names a missing part only when no
+empty value on the page already shows it.
 -->
 <!-- SHARED STYLE -->
-<style>
-  /* Layout that is the task-brief page's own. Tokens and every shared part come from the sheet above. */
-  .box.parts, .box.outcome { margin-bottom: var(--space-3); }
-  .box.parts .chips { margin-top: 0; }
-  .outcome .goal-statement { margin-bottom: var(--space-4); }
-  .scope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-  @media (max-width: 900px) { .scope { grid-template-columns: 1fr; } }
-</style>
 </head>
 <body>
 
@@ -27,8 +21,8 @@ assets/page-style.html) in at the SHARED STYLE comment; the style block below ho
   <div class="mast-top">
     <h1>{{title}}<!-- REPEAT draft --> <span class="draft">Draft: not ready to hand over</span><!-- END draft --></h1>
     <dl class="meta">
-      <div><dt>Accepted by</dt><dd>{{owner}}</dd></div>
-      <div><dt>Serves</dt><dd>{{serves}}</dd></div>
+      <div><dt>Accepted By</dt><dd><!-- REPEAT has-owner -->{{owner}}<!-- END has-owner --><!-- REPEAT no-owner --><span class="chip gap">none recorded</span><!-- END no-owner --></dd></div>
+      <div><dt>Serves</dt><dd><!-- REPEAT has-serves -->{{serves}}<!-- END has-serves --><!-- REPEAT no-serves --><span class="chip gap">none recorded</span><!-- END no-serves --></dd></div>
       <div><dt>Updated</dt><dd>{{updated}}</dd></div>
     </dl>
     <div class="overall" aria-label="Brief readiness">
@@ -38,62 +32,72 @@ assets/page-style.html) in at the SHARED STYLE comment; the style block below ho
   </div>
 </header>
 
-<section class="box parts" aria-label="Readiness parts">
-  <div class="chips"><!-- REPEAT chip --><span class="chip {{state}}">{{chip}}</span> <!-- END chip --></div>
+<section class="panel" aria-label="Outcome">
+  <section class="panel-step" aria-label="Outcome">
+    <h3 class="step-head">Outcome</h3>
+    <p class="vision"><!-- REPEAT has-outcome -->{{outcome}}<!-- END has-outcome --><!-- REPEAT no-outcome --><span class="chip gap">none recorded</span><!-- END no-outcome --></p>
+  </section>
+  <section class="panel-step" aria-label="Why">
+    <h3 class="step-head">Why</h3>
+    <p><!-- REPEAT has-reason -->{{reason}}<!-- END has-reason --><!-- REPEAT no-reason --><span class="chip gap">none recorded</span><!-- END no-reason --></p>
+  </section>
+  <div class="chips"><!-- REPEAT outcome-chip --><span class="chip gap">{{chip}}</span> <!-- END outcome-chip --></div>
 </section>
 
-<section class="box outcome" aria-label="Outcome">
-  <div class="label">Outcome</div>
-  <p class="goal-statement">{{outcome}}</p>
-  <div class="label">Why</div>
-  <p>{{reason}}</p>
-</section>
+<details class="card" open>
+  <summary class="title"><span>Scope</span></summary>
+  <div class="fields">
+    <dl class="grp">
+      <div class="f"><dt>In Scope</dt><dd><!-- REPEAT has-in-scope --><ul><!-- REPEAT in-scope --><li>{{entry}}</li><!-- END in-scope --></ul><!-- END has-in-scope --><!-- REPEAT no-in-scope --><span class="chip gap">none recorded</span><!-- END no-in-scope --></dd></div>
+    </dl>
+    <dl class="grp">
+      <div class="f"><dt>Out of Scope</dt><dd><!-- REPEAT has-out-of-scope --><ul><!-- REPEAT out-of-scope --><li>{{entry}}</li><!-- END out-of-scope --></ul><!-- END has-out-of-scope --><!-- REPEAT no-out-of-scope --><span class="chip gap">none recorded</span><!-- END no-out-of-scope --></dd></div>
+    </dl>
+    <dl class="grp">
+      <div class="f"><dt>Constraints</dt><dd><!-- REPEAT has-constraint --><ul><!-- REPEAT constraint --><li>{{entry}}</li><!-- END constraint --></ul><!-- END has-constraint --><!-- REPEAT no-constraint --><span class="chip gap">none recorded</span><!-- END no-constraint --></dd></div>
+    </dl>
+  </div>
+</details>
 
-<h2>Scope</h2>
-<div class="scope">
-  <section class="box" aria-label="In scope">
-    <div class="label">In scope</div>
-    <ul><!-- REPEAT in-scope --><li>{{entry}}</li><!-- END in-scope --></ul>
-  </section>
-  <section class="box" aria-label="Out of scope">
-    <div class="label">Out of scope</div>
-    <ul><!-- REPEAT out-of-scope --><li>{{entry}}</li><!-- END out-of-scope --></ul>
-  </section>
-  <section class="box" aria-label="Constraints">
-    <div class="label">Constraints</div>
-    <ul><!-- REPEAT constraint --><li>{{entry}}</li><!-- END constraint --></ul>
-  </section>
-</div>
-
-<h2>Start here</h2>
+<details class="fold" open>
+<summary><h2>Start Here</h2></summary>
 <table>
-  <tr><th style="width:35%">Read or run</th><th>Why</th></tr>
-  <!-- REPEAT context --><tr><td><code>{{source}}</code></td><td>{{why}}</td></tr>
-  <!-- END context --><!-- REPEAT no-context --><tr><td colspan="2" class="muted">—</td></tr><!-- END no-context -->
+  <tr><th style="width:35%">Read or Run</th><th>Why</th></tr>
+  <!-- REPEAT context --><tr><td><!-- REPEAT has-source --><code>{{source}}</code><!-- END has-source --><!-- REPEAT no-source --><span class="chip gap">none recorded</span><!-- END no-source --></td><td><!-- REPEAT has-why -->{{why}}<!-- END has-why --><!-- REPEAT no-why --><span class="chip gap">none recorded</span><!-- END no-why --></td></tr>
+  <!-- END context --><!-- REPEAT no-context --><tr><td colspan="2"><span class="chip gap">none recorded</span></td></tr><!-- END no-context -->
 </table>
+<div class="chips"><!-- REPEAT start-chip --><span class="chip gap">{{chip}}</span> <!-- END start-chip --></div>
+</details>
 
-<h2>Checks</h2>
+<details class="fold" open>
+<summary><h2>Checks</h2></summary>
 <table>
-  <tr><th style="width:6%">Check</th><th style="width:10%">Kind</th><th>Run or do</th><th>Success looks like</th><th style="width:14%">Who</th></tr>
-  <!-- REPEAT check --><tr><td>{{id}}</td><td>{{kind}}</td><td>{{run}}</td><td>{{expect}}</td><td>{{by}}</td></tr>
-  <!-- END check --><!-- REPEAT no-check --><tr><td colspan="5" class="muted">—</td></tr><!-- END no-check -->
+  <tr><th style="width:6%">Check</th><th style="width:10%">Kind</th><th style="width:36%">Run or Do</th><th>Success Looks Like</th><th style="width:14%">Who</th></tr>
+  <!-- REPEAT check --><tr><td><!-- REPEAT has-id -->{{id}}<!-- END has-id --><!-- REPEAT no-id --><span class="chip gap">none recorded</span><!-- END no-id --></td><td><!-- REPEAT has-kind -->{{kind}}<!-- END has-kind --><!-- REPEAT no-kind --><span class="chip gap">none recorded</span><!-- END no-kind --></td><td><!-- REPEAT has-run -->{{run}}<!-- END has-run --><!-- REPEAT no-run --><span class="chip gap">none recorded</span><!-- END no-run --></td><td><!-- REPEAT has-expect -->{{expect}}<!-- END has-expect --><!-- REPEAT no-expect --><span class="chip gap">none recorded</span><!-- END no-expect --></td><td><!-- REPEAT has-by -->{{by}}<!-- END has-by --><!-- REPEAT no-by --><span class="chip gap">none recorded</span><!-- END no-by --></td></tr>
+  <!-- END check --><!-- REPEAT no-check --><tr><td colspan="5"><span class="chip gap">none recorded</span></td></tr><!-- END no-check -->
 </table>
-<!-- REPEAT no-command --><p class="note muted">No check can be a command the agent runs, because {{reason}}</p><!-- END no-command -->
+<!-- REPEAT no-command --><p class="note muted">No check can be a command the agent runs, because {{reason}}</p><!-- END no-command --><div class="chips"><!-- REPEAT check-chip --><span class="chip gap">{{chip}}</span> <!-- END check-chip --></div>
+</details>
 
-<h2>Done when</h2>
+<details class="fold" open>
+<summary><h2>Done When</h2></summary>
 <table>
-  <tr><th>Result</th><th style="width:16%">Shown by</th></tr>
-  <!-- REPEAT done --><tr><td>{{criterion}}</td><td>{{checked_by}}</td></tr>
-  <!-- END done --><!-- REPEAT no-done --><tr><td colspan="2" class="muted">—</td></tr><!-- END no-done -->
+  <tr><th>Result</th><th style="width:16%">Shown By</th></tr>
+  <!-- REPEAT done --><tr><td><!-- REPEAT has-criterion -->{{criterion}}<!-- END has-criterion --><!-- REPEAT no-criterion --><span class="chip gap">none recorded</span><!-- END no-criterion --></td><td><!-- REPEAT has-checked_by -->{{checked_by}}<!-- END has-checked_by --><!-- REPEAT no-checked_by --><span class="chip gap">none recorded</span><!-- END no-checked_by --></td></tr>
+  <!-- END done --><!-- REPEAT no-done --><tr><td colspan="2"><span class="chip gap">none recorded</span></td></tr><!-- END no-done -->
 </table>
+<div class="chips"><!-- REPEAT done-chip --><span class="chip gap">{{chip}}</span> <!-- END done-chip --></div>
+</details>
 
-<h2>Open questions</h2>
+<details class="fold" open>
+<summary><h2>Open Questions</h2></summary>
 <table>
-  <tr><th>Question</th><th style="width:14%">Who</th><th style="width:11%">By</th><th style="width:9%">Blocks the work</th><th style="width:30%">Until then, assume</th></tr>
-  <!-- REPEAT question --><tr><td>{{question}}</td><td>{{owner}}</td><td>{{due}}</td><td>{{blocking}}</td><td>{{assumption}}</td></tr>
+  <tr><th>Question</th><th style="width:14%">Who</th><th style="width:11%">By</th><th style="width:9%">Blocks the Work</th><th style="width:30%">Until Then, Assume</th></tr>
+  <!-- REPEAT question --><tr><td><!-- REPEAT has-question -->{{question}}<!-- END has-question --><!-- REPEAT no-question --><span class="chip gap">none recorded</span><!-- END no-question --></td><td><!-- REPEAT has-owner -->{{owner}}<!-- END has-owner --><!-- REPEAT no-owner --><span class="chip gap">none recorded</span><!-- END no-owner --></td><td><!-- REPEAT has-due -->{{due}}<!-- END has-due --><!-- REPEAT no-due --><span class="chip gap">none recorded</span><!-- END no-due --></td><td>{{blocking}}</td><td><!-- REPEAT has-assumption -->{{assumption}}<!-- END has-assumption --><!-- REPEAT no-assumption --><span class="chip gap">none recorded</span><!-- END no-assumption --></td></tr>
   <!-- END question --><!-- REPEAT no-question --><tr><td colspan="5" class="muted">None open.</td></tr><!-- END no-question -->
 </table>
+<div class="chips"><!-- REPEAT question-chip --><span class="chip gap">{{chip}}</span> <!-- END question-chip --></div>
+</details>
 
-<footer>Task brief: an agent starts from this page and nothing else. Each result names the checks that show it.</footer>
 </body>
 </html>

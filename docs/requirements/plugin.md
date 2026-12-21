@@ -160,9 +160,14 @@ person can ask for it again ("how does this work?").
   roadmap's page will live (R35) and links the learning pages. Amendment, confirmed (owner, 2026-12-20, #141, option
   "A"): the guide shows the valid places from what the session can reach, marks the default, and leaves picking
   optional; it then asks the first coaching question in the same reply. If the person ignores the choices the default
-  stands, and they can change it any time; with only one place available the coach states it. Proposed, not
-  confirmed: the choices are named in one sentence of the prose guide, never as a list or a choice prompt, in every
-  environment, since a prompt would hold back the first coaching question and the guide has no list.
+  stands, and they can change it any time; with only one place available the coach states it. Amendment, confirmed
+  (owner, 2026-12-20, #183, "B, button prompt"): where the session has a choice-prompt tool, such as Claude Code's
+  AskUserQuestion, the coach shows the valid places as a real choice prompt, with the default marked, so coaching
+  starts one step later there; where it has none, as in a claude.ai chat, the prose sentence stands and coaching
+  starts in reply one. Only reachable places are offered, one place is stated with no prompt, and the place is never
+  asked again at the end. Proposed, not confirmed: the rule keys on whether the tool is available, not on the
+  product's name; the prompt comes first, alone, before any text, and the guide and the first coaching question follow
+  in the same reply once it is answered.
 
 ## R39
 

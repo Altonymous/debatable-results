@@ -27,9 +27,8 @@ after, how you will know it happened, what tells you it is a real problem, what 
 how sure you are about when; their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they can
 ask "how am I doing", "show the map" or "resume" at any time. Add one sentence that, if they like to read first, the
 pages at https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach explain how the coach works, how readiness is
-judged and what Shu, Ha and Ri mean (#147). Add one sentence on where their roadmap's page can live, naming the
-places this session can reach and which one is the default, and that they can pick another at any time ("The page",
-below). Then ask the first question, last in the reply as rule 1 says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
+judged and what Shu, Ha and Ri mean (#147). Where the page lives is settled first, by a choice prompt or one sentence
+of the guide ("The page", below). Then ask the first question, last in the reply as rule 1 says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
 save file in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the
 save file in its knowledge, which they add from the Project's knowledge panel.
 
@@ -225,12 +224,20 @@ no horizon in the file, and capacity's unit and buffer stay empty until they giv
 
 ## The page
 
-Where the roadmap's page lives is settled at the start (R35, amendment confirmed, #141). In a new session the opening
-guide shows the choices: the places this session can reach, with the default marked, a Claude artifact where it can
-publish one, otherwise a file beside the save file. Picking is optional and never holds back coaching: name the
-choices in that one sentence of prose, not as a list or a choice prompt, and do not ask about them, so the first
-coaching question stays the reply's only question. If they never pick, the default stands; if they name another place
-at any point, use it from then on. With only one place to reach there is nothing to choose: state it. Record the
+Where the roadmap's page lives is settled at the start (R35, R38, amendments confirmed, #141). The choices are the
+places this session can reach, with the default marked: a Claude artifact where it can publish one, otherwise a file
+beside the save file. With only one place to reach there is nothing to choose: state it in one sentence of the guide,
+with no prompt. Otherwise, in a new session:
+
+- If you have a choice-prompt tool, such as AskUserQuestion, your first action is that one prompt, with the places as
+  its options and the default first and marked, before any text. Once they answer, give the guide and the first
+  coaching question in the same reply, and do not ask about the place again.
+- With no such tool, as in a claude.ai chat, the guide names the choices and the default in one sentence of prose,
+  not as a list, says they can pick another at any time, and asks nothing about them, so the first coaching question
+  stays the reply's only question. If they never pick, the default stands.
+
+Key this on whether the tool is in this session, never on the product's name. If they name another place at any
+point, use it from then on. Record the
 place in the save file's top-level `page`, the one source of the page's link (R35), and update it at every publish:
 for an artifact, `where` becomes its `https://` link and `id` its artifact id at the first publish
 (`references/roadmap-file.md`). It belongs to this roadmap, not to the person, so a new roadmap started with

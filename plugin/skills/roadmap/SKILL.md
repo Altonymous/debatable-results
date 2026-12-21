@@ -282,7 +282,8 @@ two sessions on one roadmap at once overwrite each other.
 
 The page is the script's, never yours. `render --html` prints the HTML page from the save file, and you publish its
 output unchanged as the artifact. Never write
-into a page or fill its template (`assets/roadmap-template.html`, which the script fills) yourself. The draft mark shows
+into a page or fill its template (`assets/roadmap-template.html`, which the script fills and styles from
+`assets/page-style.html`, the look every coach page shares) yourself. The draft mark shows
 until the script says the roadmap is ready, then it is gone.
 
 Unasked, the page is first published when intake is finished ("Direction first"), in the message that starts coaching

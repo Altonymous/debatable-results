@@ -920,6 +920,9 @@ def render(roadmap):
 
 
 PAGE_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "roadmap-template.html"
+# One stylesheet for every coach page, so the pages cannot drift apart in look. It ships in this skill's assets.
+PAGE_STYLE = PAGE_TEMPLATE.parent / "page-style.html"
+STYLE_SLOT = "<!-- SHARED STYLE -->"
 NOTE = re.compile(r"<!-- TEMPLATE NOTE.*?-->\n", re.DOTALL)
 PART = re.compile(r"<!-- REPEAT ([\w-]+) -->(.*?)<!-- END \1 -->|\{\{(\w+)\}\}", re.DOTALL)
 # The chips each lane's cards show, in order, by gate; the goal line stands for G11. references/roadmap-file.md
@@ -968,6 +971,12 @@ def fill(page, values):
         return "".join(fill(match.group(2), {**values, **entry}) for entry in values[match.group(1)])
 
     return PART.sub(part, page)
+
+
+def page_template():
+    """The page's template with the plugin's shared stylesheet put in at its slot, so the printed page is one file."""
+    page = NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8"))
+    return page.replace(STYLE_SLOT, PAGE_STYLE.read_text(encoding="utf-8").strip(), 1)
 
 
 def dash(value):
@@ -1271,8 +1280,8 @@ def page_values(roadmap, result, today):
 
 
 def render_html(roadmap, today):
-    """The roadmap as one static HTML page, from assets/roadmap-template.html. The draft mark stays until it is ready."""
-    return fill(NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8")), page_values(roadmap, check(roadmap), today))
+    """The roadmap as one static HTML page, from assets/roadmap-template.html and the shared stylesheet. The draft mark stays until it is ready."""
+    return fill(page_template(), page_values(roadmap, check(roadmap), today))
 
 
 TEMPLATE = {

@@ -44,6 +44,9 @@ sys.dont_write_bytecode = True  # importing a coach's script must not leave a ca
 
 SKILLS = Path(__file__).resolve().parent.parent / "skills"
 PAGE_TEMPLATE = SKILLS / "task-brief" / "assets" / "home-template.html"
+# One stylesheet for every coach page, so the pages cannot drift apart in look. It ships in the roadmap skill's assets.
+PAGE_STYLE = SKILLS / "roadmap" / "assets" / "page-style.html"
+STYLE_SLOT = "<!-- SHARED STYLE -->"
 WIKI = "https://github.com/Altonymous/debatable-results/wiki/"
 COACH_PAGES = {"roadmap": ("Roadmap", "Roadmap coach", "Roadmap-Coach"), "task-brief": ("Task brief", "Task-brief coach", "Task-Brief-Coach")}
 SCRIPTS = {"roadmap": "roadmap_check", "task-brief": "task_brief_check"}
@@ -129,6 +132,12 @@ def fill(page, values):
         return "".join(fill(match.group(2), {**values, **entry}) for entry in values[match.group(1)])
 
     return PART.sub(part, page)
+
+
+def page_template():
+    """The page's template with the plugin's shared stylesheet put in at its slot, so the printed page is one file."""
+    page = NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8"))
+    return page.replace(STYLE_SLOT, PAGE_STYLE.read_text(encoding="utf-8").strip(), 1)
 
 
 def coach_script(coach):
@@ -225,7 +234,7 @@ def page_values(index, folder, today):
 
 
 def render(index, folder, today):
-    return fill(NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8")), page_values(index, folder, today))
+    return fill(page_template(), page_values(index, folder, today))
 
 
 def template():

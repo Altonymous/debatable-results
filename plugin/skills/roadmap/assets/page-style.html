@@ -1,0 +1,487 @@
+<style>
+  /* The one stylesheet every coach page shares. Each render script puts it into the page it prints, at the
+     template's "SHARED STYLE" comment, so a printed page is one file. A template adds only layout of its own after
+     it, and tests/test_shared_style.py refuses a template that declares a token, a colour or a shared part.
+     The look is the approved roadmap page's.
+
+     Parts, in the order they appear below. Search for the name to find its rules and its markup.
+       Tokens          colours (light and dark), type, space and radius: every value a page may use
+       Page frame      body, h1 to h3, p, code, a, ul, .muted, p.note, footer
+       Draft mark      .draft
+       Box             .box, with a .label
+       Top bar         .masthead, .mast-top, dl.meta
+       Headline        .goal-statement
+       Panel steps     .panel-step, .step-head
+       Pill            .tag, .tag.co, .hue-1 to .hue-9, .co-1 to .co-9
+       Bar             .bar
+       Readiness       .overall with .ov-fig, .panel-fig, .lane-fig, .card-fig, .done
+       Panel           .panel, .panel-head, .panel-fig, .panel-bar
+       Lane            .board, details.col (.now, .next, .later), .lane-head, .lane-fig, .lane-bar, .lane-cards
+       Print           folded parts print open
+       Card            .card, .title, .id, .card-fig
+       Card anchor     .card-anchor
+       Fields          .fields, dl.grp, .f, .wide, dl.facts: label (dt) above value (dd)
+       Question box    .learn, .q, .who
+       Chip            .chips, .chip.gap ("none recorded" and missing parts), .chip.ok
+       Fold heading    details.fold, details.panel-step
+       Table           table, th, td
+     Focus and link-target outlines sit with the part they belong to, and so do the narrow-width rules. */
+
+  /* Tokens: light is the default; dark follows the reader's setting unless data-theme pins one.
+     data-theme also works on any element, so one page can show both themes side by side. */
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --now: #006549;
+    --next: #0068A7;
+    --later: #8A799E;
+    --now-bg: #BDE8D7;
+    --next-bg: #CAE3F9;
+    --later-bg: #E8DEF6;
+    --goal-1: #912061;
+    --goal-2: #1B6700;
+    --goal-3: #0554A3;
+    --goal-4: #D87A09;
+    --goal-5: #1BAAAA;
+    --goal-6: #B376DE;
+    --goal-7: #F2CF3B;
+    --goal-8: #FFBEBD;
+    --goal-9: #96DCFE;
+    --goal-ink: #FFFFFF;
+    --goal-ink-pale: #0B2E2F;
+    --co-1: #B45309;
+    --co-2: #0369A1;
+    --co-3: #9D174D;
+    --co-1-bg: #FDEBD3;
+    --co-2-bg: #DCEFFB;
+    --co-3-bg: #FADDE8;
+    --direction-bg: #FFFFFF;
+    --direction-track: #E7F1EE;
+    --tag-bg: #1F6358;
+    --tag-ink: #FFFFFF;
+    --bg: #F3F8F6;
+    --surface: #FFFFFF;
+    --sunk: #E7F1EE;
+    --line: #BFD3CE;
+    --line-strong: #6E8C87;
+    --text: #0B2E2F;
+    --muted: #4A6762;
+    --accent: #2F7A6E;
+    --accent-ink: #1F6358;
+    --ok-bg: #E6EEEB;
+    --ok-ink: #0B2E2F;
+    --gap-border: #6E8C87;
+    --slot-bg: #E3F4EF;
+    --slot-ink: #1F6358;
+    --bar-track: #DCE9E5;
+    --bar-fill: #2F7A6E;
+    --focus: #4B57B0;
+    --caution: #8A5A00;
+    --danger: #B3261E;
+    --mast-bg: #0B2E2F;
+    --mast-ink: #E6F4F0;
+    --mast-muted: #9FC9BE;
+    --mast-strong: #C9F7EA;
+    --mast-accent: #4FC2AA;
+    --mast-line: #2A5A57;
+    --mast-track: #174240;
+    --mast-slot: #1A4A45;
+    --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Noto Sans Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    --fs-xs: 12.5px; --fs-sm: 13.5px; --fs-base: 15px; --fs-md: 18px; --fs-lg: 21.5px; --fs-xl: 26px; --fs-2xl: 31px;
+    --lh-body: 1.5; --lh-tight: 1.2;
+    --fw-regular: 400; --fw-medium: 500; --fw-strong: 650;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+    --radius-sm: 4px; --radius-md: 8px; --radius-pill: 999px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #04221A;
+      --next-bg: #0E1F2C;
+      --later-bg: #1E1A24;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --gap-border: #93A5A0;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+    }
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+      --now: #53CDAB;
+      --next: #4299DC;
+      --later: #C5B6D8;
+      --now-bg: #04221A;
+      --next-bg: #0E1F2C;
+      --later-bg: #1E1A24;
+      --goal-1: #AF3E7C;
+      --goal-2: #308319;
+      --goal-3: #1D6EC9;
+      --goal-4: #E58212;
+      --goal-5: #1DB4B4;
+      --goal-6: #BD7FE8;
+      --goal-7: #F2CF3B;
+      --goal-8: #FFBEBD;
+      --goal-9: #96DCFE;
+      --goal-ink: #FFFFFF;
+      --goal-ink-pale: #0B100F;
+      --co-1: #D9903A;
+      --co-2: #3FA0DD;
+      --co-3: #E36A8C;
+      --co-1-bg: #4A3318;
+      --co-2-bg: #173A52;
+      --co-3-bg: #4F2233;
+      --direction-bg: #20322E;
+      --direction-track: #0B100F;
+      --tag-bg: #4FC2AA;
+      --tag-ink: #0B100F;
+      --bg: #0B100F;
+      --surface: #20322E;
+      --sunk: #1A2321;
+      --line: #5C6B67;
+      --line-strong: #93A5A0;
+      --text: #E6EDEB;
+      --muted: #AABAB5;
+      --accent: #4FC2AA;
+      --accent-ink: #C9F7EA;
+      --ok-bg: #3A4C47;
+      --ok-ink: #E6EDEB;
+      --gap-border: #93A5A0;
+      --slot-bg: #1F4540;
+      --slot-ink: #C9F7EA;
+      --bar-track: #202A28;
+      --bar-fill: #4FC2AA;
+      --focus: #C9F7EA;
+      --caution: #E8C26A;
+      --danger: #F2877E;
+      --mast-bg: #0B2E2F;
+      --mast-ink: #E6F4F0;
+      --mast-muted: #9FC9BE;
+      --mast-strong: #C9F7EA;
+      --mast-accent: #4FC2AA;
+      --mast-line: #2A5A57;
+      --mast-track: #174240;
+      --mast-slot: #1A4A45;
+  }
+
+  * { box-sizing: border-box; }
+
+  /* ---- Page frame: the page's own margins, headings, text, links, lists and footer. ---- */
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: var(--space-5) var(--space-6); background: var(--bg); color: var(--text);
+         font: var(--fs-base)/var(--lh-body) var(--font-sans); font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { body { padding: var(--space-4); } }
+  h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); font-weight: var(--fw-strong); letter-spacing: -0.01em; margin: 0 0 var(--space-1); }
+  h2 { font-size: var(--fs-lg); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: var(--space-6) 0 var(--space-3);
+       padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: var(--space-2); }
+  /* The dot echoes the plugin icon's trail of dots. */
+  h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+  h3 { font-size: var(--fs-md); line-height: var(--lh-tight); font-weight: var(--fw-strong); margin: 0 0 var(--space-2); }
+  p { margin: 0 0 var(--space-3); }
+  code { font-family: var(--font-mono); font-size: 0.9em; background: var(--sunk); padding: 1px 5px; border-radius: var(--radius-sm); }
+  .muted { color: var(--muted); }
+  /* A quiet line of explanation under a heading or a table. */
+  p.note { font-size: var(--fs-sm); margin: 0 0 var(--space-3); }
+
+  a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:visited { color: var(--accent); }
+  a:hover { color: var(--accent-ink); text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+  /* ---- Draft mark: the pill beside the page's title. ---- */
+  .draft { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.6; padding: 1px 10px;
+           border: 1px solid var(--line-strong); color: var(--muted); background: var(--sunk); border-radius: var(--radius-pill);
+           margin-left: var(--space-2); vertical-align: middle; letter-spacing: 0; }
+
+  /* ---- Box: a plain bordered surface with a small label, for a block that is not a panel, a lane or a card. ---- */
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+  .box .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); margin-bottom: var(--space-1); }
+  /* Text only a screen reader gets. */
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---- Top bar (.masthead): the page's one bold element. It keeps the icon's deep teal in both themes, so a coach
+     page is recognisable at a glance. .mast-top holds the title (h1, with the draft mark), the details under it
+     (dl.meta, each dt/dd pair in its own div) and, at the right, the page's readiness figure (.overall). ---- */
+  .masthead { background: var(--mast-bg); color: var(--mast-ink);
+              margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) var(--space-6);
+              padding: var(--space-4) var(--space-6); }
+  @media (max-width: 600px) { .masthead { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-5); padding: var(--space-4); } }
+  /* Title and overall readiness share the first line; the details sit under the title. */
+  .mast-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-6);
+              }
+  .masthead h1 { font-size: var(--fs-md); font-weight: var(--fw-strong); letter-spacing: 0; color: var(--mast-ink); margin: 0; }
+
+  .masthead .draft { color: var(--mast-strong); background: transparent; border-color: var(--mast-muted); }
+  /* Each detail is a dt/dd pair in its own div, so the row wraps pair by pair instead of squeezing the readiness figure. */
+  .mast-top dl.meta { grid-column: 1; grid-row: 2; }
+  .masthead .chip.gap { color: var(--mast-muted); border-color: var(--mast-muted); }
+  .masthead .chip.gap::before { color: var(--mast-muted); }
+  dl.meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--fs-sm); line-height: 1.35; }
+  dl.meta dt { color: var(--mast-muted); font-size: var(--fs-xs); }
+  dl.meta dd { margin: 0; color: var(--mast-ink); }
+  .masthead .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--mast-muted); margin-bottom: var(--space-2); }
+  .panel .label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); margin-bottom: var(--space-2); }
+
+  /* ---- Headline (.goal-statement): the one sentence a panel or box is about, set large. ---- */
+  .goal-statement { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.12; font-weight: var(--fw-strong); letter-spacing: -0.02em;
+                    color: var(--text); margin: 0 0 var(--space-5); text-wrap: balance; }
+
+  /* ---- Panel steps (.panel-step, .step-head): a panel reads top-down in steps. Each step opens with its own
+     heading, one size below the panel's name, and generous space sets the steps apart; no connectors or dividers.
+     A step that folds is a details element; see "Fold heading". ---- */
+  .panel-bar + .panel-step { padding-top: var(--space-5); }
+  .panel-step + .panel-step { margin-top: var(--space-7); }
+  .step-head { font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; color: var(--text); margin: 0 0 var(--space-3); padding: 0; border: 0; }
+  .step-head::before { content: none; }
+
+  /* ---- Pill (.tag): a short label that ties one thing to another, such as a card to the goal it serves. Plain, it
+     is solid teal. .tag.co is the outlined kind, for something inherited rather than the page's own. ---- */
+  .tag { display: inline-block; flex: none; font-size: var(--fs-xs); font-weight: 700; line-height: 1.55; padding: 0 6px;
+         border-radius: var(--radius-sm); background: var(--tag-bg); color: var(--tag-ink); white-space: nowrap; }
+  .tag.co { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  /* The outlined kind gets its own colours, from a second set that never matches a solid pill's look: square,
+     pale fill, coloured edge, dark text. Look N (.co-1 to .co-9): 1-3 one colour, 4-9 an edge of one
+     colour on the pale fill of another. Beyond 9 the label keeps the plain outline. */
+  .co-1 { --ca: var(--co-1); --cb: var(--co-1-bg); } .co-2 { --ca: var(--co-2); --cb: var(--co-2-bg); } .co-3 { --ca: var(--co-3); --cb: var(--co-3-bg); }
+  .co-4 { --ca: var(--co-1); --cb: var(--co-2-bg); } .co-5 { --ca: var(--co-2); --cb: var(--co-3-bg); } .co-6 { --ca: var(--co-3); --cb: var(--co-1-bg); }
+  .co-7 { --ca: var(--co-1); --cb: var(--co-3-bg); } .co-8 { --ca: var(--co-2); --cb: var(--co-1-bg); } .co-9 { --ca: var(--co-3); --cb: var(--co-2-bg); }
+  .tag.co[class*="co-"] { padding: 3px 8px; line-height: 1.3; border-radius: var(--radius-sm); background: var(--cb); color: var(--text);
+                          box-shadow: inset 0 0 0 2px var(--ca); }
+  /* A solid pill can take one of nine colours (.hue-1 to .hue-9), in three lightness steps of three hues: the steps
+     keep them apart for colour-blind readers, the hues keep them apart for everyone else. 1-3 take white text, 4-9
+     dark text. The label's text always names the thing, so colour is never the only cue. Beyond 9 a label stays the
+     neutral teal. */
+  .hue-1 { --a: var(--goal-1); --i: var(--goal-ink); }
+  .hue-2 { --a: var(--goal-2); --i: var(--goal-ink); }
+  .hue-3 { --a: var(--goal-3); --i: var(--goal-ink); }
+  .hue-4 { --a: var(--goal-4); --i: var(--goal-ink-pale); }
+  .hue-5 { --a: var(--goal-5); --i: var(--goal-ink-pale); }
+  .hue-6 { --a: var(--goal-6); --i: var(--goal-ink-pale); }
+  .hue-7 { --a: var(--goal-7); --i: var(--goal-ink-pale); }
+  .hue-8 { --a: var(--goal-8); --i: var(--goal-ink-pale); }
+  .hue-9 { --a: var(--goal-9); --i: var(--goal-ink-pale); }
+  .tag[class*="hue-"] { padding: 2px 9px; line-height: 1.35; border-radius: var(--radius-pill); background: var(--a); color: var(--i);
+                        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--a) 65%, #000); }
+
+  /* ---- Bar (.bar > span): a readiness track; the span's width is the percentage. ---- */
+  .bar { height: 8px; background: var(--bar-track); border-radius: var(--radius-pill); margin-top: var(--space-2); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--bar-fill); border-radius: var(--radius-pill); }
+
+  /* ---- Readiness figure. The page's overall figure (.overall: a .label, the .ov-fig and a .bar) sits top right of
+     the top bar, so a reader sees at once whether the whole document is ready. A panel has its own figure in its
+     head, each lane its own, each card its own. .done is the check mark beside a figure that is complete. ---- */
+  /* Overall readiness spans both lines of the top row as one block, set apart by a rule, so it balances the title
+     and details instead of sitting in the corner. */
+  .overall { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+             min-width: 220px; padding-left: var(--space-6); border-left: 1px solid var(--mast-line); }
+  .overall .label { margin: 0 0 var(--space-1); }
+  .overall .ov-fig { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; color: var(--mast-strong); white-space: nowrap; }
+  .overall .bar { width: 100%; height: 8px; margin-top: var(--space-3); }
+  @media (max-width: 700px) { .mast-top { grid-template-columns: 1fr; } .overall { grid-column: 1; grid-row: 3; min-width: 0; padding: var(--space-3) 0 0; border-left: 0; border-top: 1px solid var(--mast-line); } }
+  .masthead .overall .bar > span { background: var(--mast-accent); }
+
+  /* ---- Panel (.panel): a full-width block on the plain card surface, with a hairline, a top rule in the brand teal
+     and its readiness in its head (.panel-head: an h2 and a .panel-fig; then a .bar.panel-bar). It is the base the
+     tinted lanes rest on. ---- */
+  .panel { margin: 0 0 var(--space-5); background: var(--direction-bg); border: 1px solid var(--line);
+               border-radius: var(--radius-md); position: relative; padding: calc(var(--space-3) + 5px) var(--space-5) var(--space-5); }
+  /* The top rule is its own solid strip, not a thick border, so it never blends into the hairline at a rounded corner. */
+  .panel::before, .col::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+                                            border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--rule-top, var(--accent)); }
+  .panel::before { top: -1px; left: -1px; right: -1px; }
+  @media (max-width: 600px) { .panel { padding: var(--space-3) var(--space-3) var(--space-4); } }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-1); }
+  .panel-head h2 { margin: 0; padding: 0; border: 0; display: block; font-size: var(--fs-xl); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; color: var(--accent-ink); }
+  .panel-head h2::before { content: none; }
+  .panel-fig { font-size: var(--fs-lg); font-weight: 700; line-height: 1.1; color: var(--text); white-space: nowrap; }
+  .panel-fig .done { color: var(--accent-ink); }
+  .bar.panel-bar { height: 6px; margin: var(--space-2) 0 0; background: var(--direction-track); }
+  .panel-bar > span { background: var(--accent); }
+  .done { font-weight: 700; margin-left: 6px; }
+  .masthead .done { color: var(--mast-accent); }
+  .masthead .bar { background: var(--mast-track); }
+
+
+  /* ---- Lane (details.col inside .board): a full-width band that folds. Lanes are stacked, and the lane's own head
+     (summary: a .lane-head with an h3 > span name and a .lane-fig, then a .bar.lane-bar) is the control, so a folded
+     lane still shows how ready it is. Its cards sit in .lane-cards. A plain .col is neutral; .now, .next and .later
+     give a lane one flat colour of its own. ---- */
+  .board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  details.col > summary { list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
+  details.col > summary::-webkit-details-marker { display: none; }
+  details.col > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  details.col > summary h3 { display: flex; align-items: center; gap: var(--space-2); }
+  /* The arrow says the part folds: it points right when folded and down when open. */
+  details.col > summary h3::before, details.fold > summary h2::before, details.panel-step > summary h3::before {
+    content: ""; flex: none; width: 9px; height: 9px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+    border-radius: 0; background: none; transform: rotate(-45deg); opacity: .75; }
+  details.col[open] > summary h3::before, details.fold[open] > summary h2::before, details.panel-step[open] > summary h3::before { transform: translateY(-3px) rotate(45deg); }
+  details.col.now > summary h3 { color: var(--now); } details.col.next > summary h3 { color: var(--next); } details.col.later > summary h3 { color: var(--later); }
+  details.col:not([open]) > summary .lane-bar { margin-bottom: var(--space-1); }
+  .lane-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .lane-cards > .card { margin-bottom: 0; }
+  /* ---- Print: every folded part prints open. ---- */
+  @media print { details > * { display: revert !important; } }
+  /* Each lane is one flat colour: the fill, the top rule, the name and the bar. Cards sit on the plain surface with
+     no tint and no stripe, so a lane is one colour, never layered shades of it. */
+  .col { background: var(--sunk); border-radius: var(--radius-md);
+         position: relative; padding: calc(var(--space-3) + 5px) var(--space-3) var(--space-3); min-width: 0; }
+  .col h3 { margin: var(--space-1) 0 var(--space-3); padding: 0 var(--space-1); }
+  .col h3 > span:first-child { font-size: var(--fs-xl); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+  .col > .card:last-child { margin-bottom: 0; }
+  /* Each lane carries its own readiness, so the figure sits beside the cards it counts. */
+  .lane-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: var(--space-1) 0 var(--space-2); padding: 0 var(--space-1); }
+  .lane-head h3 { margin: 0; padding: 0; }
+  .lane-fig { font-size: var(--fs-lg); font-weight: 700; line-height: 1.1; color: var(--text); white-space: nowrap; }
+  .lane-fig .done { margin-left: 6px; }
+  .col.now { background: var(--now-bg); --rule-top: var(--now); } .col.now h3 > span:first-child, .now .lane-fig .done { color: var(--now); }
+  .col.next { background: var(--next-bg); --rule-top: var(--next); } .col.next h3 > span:first-child, .next .lane-fig .done { color: var(--next); }
+  .col.later { background: var(--later-bg); --rule-top: var(--later); } .col.later h3 > span:first-child, .later .lane-fig .done { color: var(--later); }
+  .bar.lane-bar { height: 6px; margin: 0 var(--space-1) var(--space-3); }
+  .lane-bar { background: var(--surface); } .lane-bar > span { background: var(--accent); }
+  .now .lane-bar > span { background: var(--now); } .next .lane-bar > span { background: var(--next); } .later .lane-bar > span { background: var(--later); }
+
+  /* ---- Card (.card): one thing on the plain surface, as wide as what holds it. Its .title is its heading: one size
+     below a lane's name, with an optional quiet .id before the words and the card's own figure (.card-fig) at the
+     right. A card that folds is a details element whose summary is the .title, so a folded card still shows its
+     title and how ready it is. ---- */
+  .card { background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+  .card .title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; letter-spacing: -0.005em; display: flex; align-items: baseline; gap: var(--space-2);
+                 border-radius: var(--radius-sm); }
+  .card summary.title { list-style: none; cursor: pointer; }
+  .card summary.title::-webkit-details-marker { display: none; }
+  .card summary.title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .card summary.title::before { content: ""; flex: none; align-self: center; width: 8px; height: 8px; border-right: 2.5px solid currentColor;
+                                border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); opacity: .6; }
+  details.card[open] > .title::before { transform: translateY(-3px) rotate(45deg); }
+  .card .title .id { margin-right: 0; }
+  .card .title .card-fig { margin-left: auto; padding-left: var(--space-4); white-space: nowrap; }
+  .now .card-fig .done { color: var(--now); } .next .card-fig .done { color: var(--next); } .later .card-fig .done { color: var(--later); }
+  /* ---- Card anchor (.card-anchor): an empty span, first in the card's body, carrying the id a link points at. A
+     card reached by a link is outlined, so the reader sees which one was meant. The target sits inside the card's
+     body because a browser opens a folded card to reach a target inside it, but not one that is the card itself. ---- */
+  .card { position: relative; }
+  .card-anchor { position: absolute; top: 0; left: 0; scroll-margin-top: var(--space-4); }
+  .card:has(> .card-anchor:target) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .card .id { color: var(--muted); font-weight: var(--fw-regular); margin-right: var(--space-1); }
+  /* ---- Fields in a card: the label (dt) sits above its value (dd). .fields is a row of up to three groups
+     (dl.grp, .wide for one that spans two), each group a stack of fields (.f), with a hairline between groups and
+     between rows. dl.facts closes the card with its short facts on one line. A missing value shows the gap chip
+     where the value would be. ---- */
+  .card .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-3); }
+  .card .fields + .fields { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  .card .fields > .wide { grid-column: span 2; }
+  .card dl.grp { display: block; margin: 0; padding: 0 var(--space-5); border-left: 1px solid var(--line); }
+  .card dl.grp:first-child { padding-left: 0; border-left: 0; }
+  .card dl.grp .f + .f { margin-top: var(--space-3); }
+  .card dt { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 2px; } .card dd { margin: 0; }
+  .card dl.facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); margin: var(--space-3) 0 0;
+                   padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  @media (max-width: 800px) {
+    .card .fields { grid-template-columns: minmax(0, 1fr); }
+    .card .fields > .wide { grid-column: auto; }
+    .card dl.grp { padding: 0; border-left: 0; }
+    .card dl.grp + dl.grp { margin-top: var(--space-3); }
+  }
+
+  /* ---- Question box (.learn): what is not known yet takes the dashed edge of a missing part. A .label, then each
+     question (.q) with who finds out and by when (.who). As a details element it folds: its label is the control. ---- */
+  .learn { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px dashed var(--gap-border); border-radius: var(--radius-md); font-size: var(--fs-base); }
+  .learn .label { font-size: var(--fs-sm); color: var(--muted); margin-bottom: 2px; }
+  .learn .who { display: block; color: var(--muted); margin-top: 2px; }
+  .learn .q { display: block; } .learn .q + .q { margin-top: var(--space-2); }
+  details.learn > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); }
+  details.learn > summary::-webkit-details-marker { display: none; }
+  details.learn > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  details.learn > summary::before { content: ""; flex: none; width: 6px; height: 6px; border-right: 2px solid currentColor;
+                                    border-bottom: 2px solid currentColor; transform: rotate(-45deg); opacity: .75; }
+  details.learn[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+  details.learn:not([open]) > summary { margin-bottom: 0; }
+
+  /* ---- Chip (.chip, in a .chips row): the state of one part. A missing part is a hollow, dashed chip (.chip.gap),
+     either "none recorded" where its value would be or the part's name. It is quiet: "not yet", not an error. A
+     ready part named in a list of parts is .chip.ok. State is told by edge and glyph, never by colour alone
+     (WCAG 1.4.1). The alt text after "/" is what a screen reader says. ---- */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-1) 6px; margin-top: var(--space-3); }
+  .chips:empty { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); line-height: 1.5;
+          padding: 1px 9px 1px 7px; border-radius: var(--radius-pill); border: 1px solid; white-space: nowrap; }
+  .chip::before { font-size: 0.95em; line-height: 1; }
+  .chip.ok { color: var(--ok-ink); background: transparent; border-color: transparent; padding-left: 0; }
+  .chip.ok::before { content: "\2713"; content: "\2713" / "Ready: "; color: var(--ok-ink); font-weight: var(--fw-strong); }
+  .chip.gap { color: var(--muted); background: transparent; border-style: dashed; border-color: var(--gap-border); }
+  .chip.gap::before { content: "\25CB"; content: "\25CB" / "Not yet: "; color: var(--gap-border); }
+
+  /* ---- Fold heading (details.fold > summary > h2): a full-width section that folds, its heading the control, with
+     the same plain heading as a panel's steps. A panel step folds the same way (details.panel-step > summary > h3). ---- */
+  details.fold { margin-top: var(--space-6); }
+  details.fold > summary { list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
+  details.panel-step > summary { list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
+  details.panel-step > summary::-webkit-details-marker { display: none; }
+  details.panel-step > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  details.panel-step > summary h3 { display: flex; align-items: center; gap: var(--space-2); }
+  details.panel-step:not([open]) > summary h3 { margin-bottom: 0; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  details.fold > summary h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-lg); font-weight: 700; line-height: 1.2;
+                              color: var(--text); margin: 0 0 var(--space-3); padding: 0; border: 0; }
+  details.fold:not([open]) > summary h2 { margin-bottom: 0; }
+
+  /* ---- Table. ---- */
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: var(--fw-medium); background: var(--sunk); border-bottom-color: var(--line-strong); }
+  tbody tr:last-child td, table tr:last-child td { border-bottom-color: var(--line); }
+  table + p.note { margin-top: var(--space-2); }
+
+
+  ul { padding-left: var(--space-5); margin: 0; } li { margin: var(--space-1) 0; }
+  footer { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+</style>

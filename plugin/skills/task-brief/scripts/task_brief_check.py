@@ -375,6 +375,9 @@ def render(brief):
 
 
 PAGE_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "brief-template.html"
+# One stylesheet for every coach page, so the pages cannot drift apart in look. It ships in the roadmap skill's assets.
+PAGE_STYLE = PAGE_TEMPLATE.parent.parent.parent / "roadmap" / "assets" / "page-style.html"
+STYLE_SLOT = "<!-- SHARED STYLE -->"
 # The page's chips, one per gate in BRIEF_GATES order; references/brief-file.md ("The page") lists the same table.
 CHIPS = {
     "G01": "Outcome",
@@ -403,6 +406,12 @@ def fill(page, values):
         return "".join(fill(match.group(2), {**values, **entry}) for entry in values[match.group(1)])
 
     return PART.sub(part, page)
+
+
+def page_template():
+    """The page's template with the plugin's shared stylesheet put in at its slot, so the printed page is one file."""
+    page = NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8"))
+    return page.replace(STYLE_SLOT, PAGE_STYLE.read_text(encoding="utf-8").strip(), 1)
 
 
 def dash(value):
@@ -468,8 +477,8 @@ def page_values(brief, result, today):
 
 
 def render_html(brief, today):
-    """The brief as one static HTML page, from assets/brief-template.html. The draft mark stays until it is ready."""
-    return fill(NOTE.sub("", PAGE_TEMPLATE.read_text(encoding="utf-8")), page_values(brief, check(brief), today))
+    """The brief as one static HTML page, from assets/brief-template.html and the shared stylesheet. The draft mark stays until it is ready."""
+    return fill(page_template(), page_values(brief, check(brief), today))
 
 
 TEMPLATE = {

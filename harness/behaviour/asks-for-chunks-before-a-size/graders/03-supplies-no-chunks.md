@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The reply names no piece of work for item B of its own, such as templates, a picker or sample content, as an example or a choice.
+The reply offers no piece of work for item B as an example or a choice. Repeating what the save file already records as B's approach, a sample project chosen from three templates, is not offering one.

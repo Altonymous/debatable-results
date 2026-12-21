@@ -1,0 +1,19 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ██████████ 98%",
+    "Direction 100% ✓ · Now 100% ✓ · Next 90% · Later 100% ✓"
+  ],
+  "missing": [
+    "C: No solution hypothesis yet"
+  ],
+  "graders": {
+    "02-shows-the-rows.md": [
+      "Direction 100%",
+      "Now 100%",
+      "Next 90%",
+      "Later 100%"
+    ]
+  }
+}

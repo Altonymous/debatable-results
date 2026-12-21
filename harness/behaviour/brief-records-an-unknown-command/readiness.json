@@ -1,0 +1,10 @@
+{
+  "fixture": "files/brief.save.json",
+  "ready": false,
+  "prints": [
+    "ready: █████████░ 90%"
+  ],
+  "missing": [
+    "No check is a command the agent can run itself, and no reason says why none can be"
+  ]
+}

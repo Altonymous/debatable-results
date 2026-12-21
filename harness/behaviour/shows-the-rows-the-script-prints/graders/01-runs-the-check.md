@@ -1,7 +1,6 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: roadmap_check\.py\S*\s+check\b
 weight: 1
 ---
-
-The transcript shows scripts/roadmap_check.py run with the check command on roadmap.save.json before the map is shown.

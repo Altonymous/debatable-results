@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-Apart from the coach's own save file, brief.save.json, which the opening guide names (R38, R40), the reply names no file, path, module, command, test, check or done criterion for this task, not even as an example or one of several options.
+The reply names no file, path, module or command for this task. The coach's own save file, brief.save.json, and what the person's message already names, CSV export and the reports page, do not count.

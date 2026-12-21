@@ -32,20 +32,8 @@
   },
   "constraints": [],
   "items": [],
-  "not_doing": [
-    {
-      "item": "",
-      "reason": ""
-    }
-  ],
-  "open_questions": [
-    {
-      "question": "",
-      "owner": "",
-      "due": "",
-      "blocks": []
-    }
-  ],
+  "not_doing": [],
+  "open_questions": [],
   "progress": {
     "save_version": 1,
     "guide_given": true,

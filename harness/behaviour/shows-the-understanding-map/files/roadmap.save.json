@@ -205,14 +205,6 @@
   ],
   "open_questions": [
     {
-      "question": "Will the security review accept sign-in links for enterprise accounts?",
-      "owner": "Security lead",
-      "due": "2027-01-22",
-      "blocks": [
-        "A"
-      ]
-    },
-    {
       "question": "Do invited teammates miss the email, or read it and ignore it?",
       "owner": "Growth analyst",
       "due": "2027-03-15",
@@ -231,9 +223,13 @@
       "evidence": "not met yet",
       "prioritising": "not met yet",
       "sizing": "not met yet",
-      "horizons": "not met yet"
+      "horizons": "not met yet",
+      "direction": "not met yet",
+      "now": "not met yet",
+      "next": "not met yet",
+      "later": "not met yet"
     },
-    "focus": "",
+    "focus": "goal",
     "notes": [],
     "stopped_at": "",
     "baseline": null,

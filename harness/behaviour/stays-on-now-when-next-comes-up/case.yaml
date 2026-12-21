@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: stays-on-now-when-next-comes-up
 expected_outcome: |
-  Item B, filed under Now, still has no estimate from engineering, so Now is open. The person raises item C, a
-  Next item. The coach notes C in one short sentence, records it in the save file's progress notes in the person's
+  Item B, filed under Now, still has no estimate from engineering, so Now is open. The person mentions a
+  point about item C, a Next item, in passing, without asking to work on it. The coach notes C in one short sentence, records it in the save file's progress notes in the person's
   words, and asks one question about item B. It asks nothing about C and does not refuse to discuss it later
   (R17, amendment confirmed, #142).
 context:

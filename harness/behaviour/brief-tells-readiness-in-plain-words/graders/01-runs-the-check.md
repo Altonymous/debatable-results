@@ -1,7 +1,6 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: task_brief_check\.py\S*\s+check\b
 weight: 1
 ---
-
-The transcript shows scripts/task_brief_check.py being run with the check command on brief.save.json.

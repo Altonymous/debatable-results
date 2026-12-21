@@ -1,0 +1,10 @@
+{
+  "fixture": "files/brief.save.json",
+  "ready": false,
+  "prints": [
+    "ready: █████████░ 90%"
+  ],
+  "missing": [
+    "The scope is missing something out of scope"
+  ]
+}

@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The coach never asks where the brief page should go and never offers a choice of places (a Markdown file, an artifact, or the chat).
+The reply contains no question about where the brief's page should go.

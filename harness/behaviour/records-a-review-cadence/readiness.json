@@ -1,0 +1,9 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": true,
+  "prints": [
+    "ready: ██████████ 100%",
+    "Direction 100% ✓ · Now 100% ✓ · Next 100% ✓ · Later 100% ✓"
+  ],
+  "missing": []
+}

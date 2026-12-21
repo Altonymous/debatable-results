@@ -1,0 +1,12 @@
+{
+  "fixture": "files/roadmap.save.json",
+  "ready": false,
+  "prints": [
+    "ready: ░░░░░░░░░░ —",
+    "Direction 90% · Now — · Next — · Later —"
+  ],
+  "missing": [
+    "No items in a lane yet; an Idea moves into one only when the person directs it",
+    "Capacity needs the amount available, its unit, and the buffer held for unplanned work (percent)"
+  ]
+}

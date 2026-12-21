@@ -41,7 +41,7 @@ say; any other form you convert yourself, by the same rules. Each part goes in i
 What the document does not say stays empty and shows as a gap; never fill one with your own guess. An item the
 document gives a time for ("now", "Q1", "after launch") goes in the lane that time matches, because that is the
 author's direction; an item with no time is an Idea. `source` records the original: its path, or "pasted". Run the
-check at once, and give the readiness rows (Direction, Now, Next, Later, Total) as it printed them: they are the
+check at once, and give the readiness rows (Direction, Now, Next, Later, Readiness) as it printed them: they are the
 roadmap's starting readiness. The person's understanding map keeps its own baseline and is never taken from the
 document. A placement that looks wrong shows in readiness and is questioned, never moved by you. Then go on as usual,
 with one plain question, in the terms of their world, on the most important open part, starting with Direction. Its
@@ -222,6 +222,11 @@ how soon they want each item worked on, and then what that horizon needs, such a
 for an item wanted next, or the earliest and latest dates for one wanted now. A part they were asked and could not
 answer stays empty with its open question; a part never asked is your gap, not theirs. An item never asked how soon has
 no horizon in the file, and capacity's unit and buffer stay empty until they give them.
+
+Ask too, before you finish, what they decided not to do and why, and how they will keep looking at the roadmap
+(`references/interview.md`). Record and show what they give, as with the open questions that hold up the roadmap as a
+whole, but none of these is required: no gate counts them, and a missing one is never a gap you name or chase (R11,
+amendment confirmed, option C).
 
 ## The page
 

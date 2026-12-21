@@ -1,9 +1,14 @@
 {
-  "about": "A roadmap nobody plans to revisit is refused by G02 alone.",
+  "about": "With no review date or cadence and no owner, G02 alone refuses the roadmap, for the owner: the review is asked and shown but not required (owner, option C, for 1.0).",
   "change": [
     [
       "del",
       "review_date"
+    ],
+    [
+      "set",
+      "owner",
+      ""
     ]
   ],
   "expect": {

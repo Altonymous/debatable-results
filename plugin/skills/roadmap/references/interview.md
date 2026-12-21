@@ -18,7 +18,7 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
      seen, measured and decided comes out over the next questions, one at a time. From there, find out what they want
      to be different for those customers by the end of the period and how they would know it had happened, then
      narrow towards one number per goal. A roadmap may have several goals. Fills each entry of `goals`: `id`,
-     `statement`, `metric` (`name`, `baseline`, `target`, `unit`, `measured_by`), `deadline` and `serves`.
+     `statement`, `metric` (`name`, `baseline`, `target`, `unit`, `tracked_in`), `deadline` and `serves`.
    - **The vision:** what the product is, for whom, and why; the test each item will be held to. Fills `vision`.
    - **The company goals** it serves, inherited and recorded as given, with where they come from. Fills
      `company_goals` (`id`, `statement`, `source`). None given is the first open question; never invent one.
@@ -45,7 +45,8 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
 
 Then, in any order: what they decided not to do and why (`not_doing`), and how they will keep looking at the roadmap:
 a date (`review_date`), or a practice in their words, such as "monthly, shared with the team" (`review_cadence`).
-Record what they actually do; do not press a practice into one date.
+Record what they actually do; do not press a practice into one date. Neither is required: no gate counts them, and
+a missing one is not a gap to close (R11, amendment confirmed, option C).
 
 ## When to accept an answer
 
@@ -54,7 +55,7 @@ find what is missing, such as what they would need to know before their team sta
 see it does the next question narrow towards that part. The rule itself, and the name of what is missing, are never
 said to the person, whatever their stage.
 
-- **A goal** is accepted when it names one number that someone reads from a named place, with today's value, a
+- **A goal** is accepted when it names one number, tracked in a named place, with today's value, a
   different target value the person chose, and a date. A direction without a number is not yet a goal.
 - **Evidence** is accepted when it says who said or did what, how many of them, and in what circumstances. An opinion,
   however widely held, is not yet evidence.

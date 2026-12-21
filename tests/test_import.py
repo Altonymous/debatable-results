@@ -97,6 +97,13 @@ def test_a_markdown_roadmap_keeps_its_words_and_its_lanes(tmp_path):
     assert not result["ready"]
 
 
+def test_where_a_metric_is_tracked_imports_under_either_label(tmp_path):
+    for label in ("Tracked in", "Measured by"):
+        text = MARKDOWN.replace("- **Baseline:** 61%", f"- **{label}:** Weekly funnel report\n- **Baseline:** 61%")
+        document, _path, _saved = imported(tmp_path, "roadmap.md", text)
+        assert document["goals"][0]["metric"]["tracked_in"] == "Weekly funnel report"
+
+
 def test_what_the_document_does_not_say_stays_empty(tmp_path):
     document, _path, _saved = imported(tmp_path, "roadmap.md", MARKDOWN)
     gift_cards = next(item for item in document["items"] if item["title"] == "Gift cards")

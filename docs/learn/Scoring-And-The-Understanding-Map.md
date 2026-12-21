@@ -14,7 +14,7 @@ When an answer you gave changes the score, the coach's reply opens with a short 
 before and after, and what your answer added, such as `ready: █████░░░░░ 48% → 52%`. When the score did not change,
 there is no line.
 
-For a roadmap, the script also gives one figure per row (Direction, Now, Next and Later) and the Total.
+For a roadmap, the script also gives one figure per row (Direction, Now, Next and Later) and Readiness, the overall figure.
 [How readiness is judged](How-Readiness-Is-Judged) explains each row. For a task brief, it counts the parts that pass
 out of all the parts a brief needs.
 

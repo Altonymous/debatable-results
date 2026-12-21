@@ -163,6 +163,8 @@ change has no line.
   out by the script from the save file's stages, never by the coach and never taken from a recorded score.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-20, content check, "Yes, Readiness"): the roadmap coach's overall figure is
+  called Readiness, in place of Total.
 
 ## R38
 

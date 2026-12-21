@@ -1,5 +1,5 @@
 {
-  "about": "A roadmap with no items yet is a roadmap that is not ready, not a broken file, and has no Total.",
+  "about": "A roadmap with no items yet is a roadmap that is not ready, not a broken file, and has no Readiness figure.",
   "change": [
     [
       "set",
@@ -34,7 +34,7 @@
       "G08"
     ],
     "render": [
-      "| **Total** | — |"
+      "| **Readiness** | — |"
     ]
   }
 }

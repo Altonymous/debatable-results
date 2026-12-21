@@ -1,5 +1,5 @@
 {
-  "about": "A roadmap whose items are all still Ideas has nothing in a lane: G08 alone refuses it, no row counts the Ideas, and there is no Total.",
+  "about": "A roadmap whose items are all still Ideas has nothing in a lane: G08 alone refuses it, no row counts the Ideas, and there is no Readiness figure.",
   "change": [
     [
       "set",
@@ -28,7 +28,7 @@
       "G08"
     ],
     "render": [
-      "| **Total** | — |"
+      "| **Readiness** | — |"
     ]
   }
 }

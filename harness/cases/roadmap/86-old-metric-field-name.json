@@ -1,0 +1,11 @@
+{
+  "about": "A save file from before the rename names where a metric is tracked as 'measured_by'; it is read as 'tracked_in', so the verdict and the page are unchanged.",
+  "change": [
+    ["set", "goals.0.metric.measured_by", "Weekly cohort report from product analytics"],
+    ["del", "goals.0.metric.tracked_in"]
+  ],
+  "expect": {
+    "exit": 0,
+    "render": ["- **Tracked in:** Weekly cohort report from product analytics"]
+  }
+}

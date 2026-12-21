@@ -22,8 +22,8 @@ def test_a_day_is_a_real_calendar_date_written_in_full():
 
 
 def test_a_metric_reports_every_missing_part_and_a_target_that_moves_nothing():
-    assert rc.metric_gaps(None) == "a metric name, a baseline number, a target number, how it is measured"
-    full = {"name": "Activation", "baseline": 41, "target": 48, "measured_by": "weekly report"}
+    assert rc.metric_gaps(None) == "a metric name, a baseline number, a target number, where it is tracked"
+    full = {"name": "Activation", "baseline": 41, "target": 48, "tracked_in": "weekly report"}
     assert rc.metric_gaps(full) is None
     assert rc.metric_gaps({**full, "target": 41}) == "a target that differs from the baseline"
     assert rc.metric_gaps({**full, "baseline": "41%"}) == "a baseline number"
@@ -59,9 +59,9 @@ def test_the_bar_for_now_includes_everything_next_asks_except_how_the_timeline_i
 
 def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
     result = rc.check(ready)
-    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 15 + 13 + 13 + 10 + 4
+    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 13 + 13 + 13 + 10 + 4
     assert result["sections"] == {
-        "direction": {"passed": 13, "total": 13},
+        "direction": {"passed": 10, "total": 10},
         "now": {"passed": 27, "total": 27},
         "next": {"passed": 10, "total": 10},
         "later": {"passed": 4, "total": 4},
@@ -99,10 +99,10 @@ def test_the_exit_status_is_the_verdict(ready, tmp_path):
     path.write_text(json.dumps(ready), encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path)
     assert status == 0 and "READY TO PUBLISH" in out
-    ready["not_doing"] = []
+    ready["owner"] = ""
     path.write_text(json.dumps(ready), encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")
-    assert status == 1 and [f["gate"] for f in json.loads(out)["roadmap"]["failed"]] == ["G03"]
+    assert status == 1 and [f["gate"] for f in json.loads(out)["roadmap"]["failed"]] == ["G02"]
     path.write_text("{not json", encoding="utf-8")
     status, out, err = run(sys.executable, ROADMAP_SCRIPT, "check", path)
     assert status == 2 and out == "" and "is not valid JSON" in err
@@ -168,7 +168,7 @@ def test_the_goal_section_shows_every_part_of_every_goal_or_says_it_is_not_set(r
     for line in (
         "### activation. More new accounts reach their first successful sign-in and first project within a week.",
         "- **Metric:** Seven-day activation rate",
-        "- **Measured by:** Weekly cohort report from product analytics",
+        "- **Tracked in:** Weekly cohort report from product analytics",
         "- **Baseline:** 41%",
         "- **Target:** 48%",
         "- **Deadline:** 2027-06-30",
@@ -179,7 +179,7 @@ def test_the_goal_section_shows_every_part_of_every_goal_or_says_it_is_not_set(r
         assert line in page
     ready["goals"] = [{"id": "g", "statement": "More accounts activate.", "metric": {"name": "Activation", "baseline": None, "target": None}}]
     page = rc.render(ready)
-    for line in ("- **Measured by:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set", "- **Serves:** not set"):
+    for line in ("- **Tracked in:** not set", "- **Baseline:** not set", "- **Target:** not set", "- **Deadline:** not set", "- **Serves:** not set"):
         assert line in page
 
 
@@ -228,11 +228,22 @@ def test_the_review_is_a_date_or_a_cadence_in_the_persons_words(ready):
     """R13 amendment, proposed in #140: a continuous review practice is not a missing review date."""
     cadence = "monthly, shared with the team"
     ready["review_cadence"] = cadence
-    assert rc.has_owner_and_review(ready) is None and f"**Next review:** 2027-02-15 ({cadence})" in rc.render(ready)
+    assert f"**Next review:** 2027-02-15 ({cadence})" in rc.render(ready)
     del ready["review_date"]
-    assert rc.has_owner_and_review(ready) is None and f"**Review:** {cadence}" in rc.render(ready)
-    ready["review_cadence"] = "  "
-    assert rc.has_owner_and_review(ready) == "The roadmap is missing a review date (YYYY-MM-DD) or cadence"
+    assert f"**Review:** {cadence}" in rc.render(ready)
+
+
+def test_the_review_the_not_doing_list_and_the_roadmaps_own_questions_are_not_required(ready):
+    """Owner, option C, for 1.0: "Let's put them in C for now. We'll revisit after the release." """
+    before = rc.check(ready)
+    del ready["review_date"]
+    ready["not_doing"] = []
+    ready["open_questions"].append({"question": "Which company goal comes first?", "owner": "", "due": "2099-01-01", "blocks": ["roadmap"]})
+    result = rc.check(ready)
+    assert result["ready"] and result["sections"] == before["sections"] and result["score"] == before["score"]
+    assert "## Not doing" not in rc.render(ready)
+    ready["owner"] = ""
+    assert [f["gate"] for f in rc.check(ready)["roadmap"]["failed"]] == ["G02"]
 
 
 # ---- Readiness buckets (#157) and readiness per row (#148) --------------------------------------------------------
@@ -265,10 +276,11 @@ def test_an_items_open_questions_count_against_its_own_row_not_direction(ready):
     assert row(result, "now")["passed"] == row(result, "now")["total"] - 1
 
 
-def test_a_question_blocking_the_roadmap_counts_against_direction(ready):
-    ready["open_questions"].append({"question": "Which company goal comes first?", "owner": "", "due": "2027-01-15", "blocks": ["roadmap"]})
+def test_a_question_that_blocks_nothing_fails_g06_in_no_row(ready):
+    ready["open_questions"].append({"question": "Which company goal comes first?", "owner": "", "due": "2027-01-15", "blocks": []})
     result = rc.check(ready)
-    assert [f["gate"] for f in result["roadmap"]["failed"]] == ["G06"] and row(result, "now")["passed"] == row(result, "now")["total"]
+    assert [f["gate"] for f in result["roadmap"]["failed"]] == ["G06"] and not result["ready"]
+    assert all(part["passed"] == part["total"] for part in result["sections"].values())
 
 
 def test_a_later_item_naming_a_missing_goal_raises_a_direction_question(ready):
@@ -287,7 +299,7 @@ def test_each_row_counts_only_its_own_bucket_and_now_can_pass_while_next_fails(r
     assert rc.section_line(result) == "Direction 100% ✓ · Now 100% ✓ · Next 90% · Later 100% ✓"
     assert rc.report(result).split("\n")[2] == rc.section_line(result)
     page = rc.render(ready)
-    assert f"| Now | 100% {rc.DONE} |" in page and "| Next | 90% |" in page and "| **Total** | 98% |" in page
+    assert f"| Now | 100% {rc.DONE} |" in page and "| Next | 90% |" in page and "| **Readiness** | 98% |" in page
 
 
 def test_a_row_with_nothing_in_it_shows_a_dash(ready):
@@ -303,7 +315,7 @@ def test_direction_ignores_items_and_the_total_counts_everything(ready):
     result = rc.check(ready)
     sections = result["sections"]
     assert sections["direction"]["passed"] == sections["direction"]["total"]
-    assert result["score"]["total"] == sum(part["total"] for part in sections.values()) + 1, "the parts count still holds G08, which no row counts"
+    assert result["score"]["total"] == sum(part["total"] for part in sections.values()) + 2, "the parts count still holds G06 and G08, which no row counts"
 
 
 def test_a_risk_handled_by_a_plan_needs_a_date_and_a_fallback_and_feasibility_cannot_be_accepted(ready):
@@ -328,6 +340,20 @@ def test_an_older_save_file_with_one_goal_is_read_as_a_one_goal_list(ready):
     assert "### goal-1. More new accounts" in rc.render(old)
 
 
+def test_a_metric_saved_as_measured_by_is_read_as_tracked_in(ready):
+    """Owner, content check: "Yes, rename"; a save file from before it still works."""
+    old = json.loads(json.dumps(ready))
+    for holder in [*old["goals"], *old["items"]]:
+        if "tracked_in" in holder.get("metric", {}):
+            holder["metric"]["measured_by"] = holder["metric"].pop("tracked_in")
+    assert "measured_by" in json.dumps(old)
+    upgraded = rc.upgraded(old)
+    assert "measured_by" not in json.dumps(upgraded) and "measured_by" in json.dumps(old)
+    assert rc.check(old) == rc.check(ready) and rc.render(old) == rc.render(ready)
+    newer = {"name": "Activation", "baseline": 41, "target": 48, "tracked_in": "new", "measured_by": "old"}
+    assert rc.upgraded({**ready, "goals": [{**ready["goals"][0], "metric": newer}]})["goals"][0]["metric"]["tracked_in"] == "new"
+
+
 def test_the_template_holds_every_direction_part_empty():
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "template")
     roadmap = json.loads(out)
@@ -350,9 +376,9 @@ def test_an_empty_lane_is_left_out_of_the_total(ready):
     result = rc.check(ready)
     direction, later = (rc.pct(result["sections"][name]) for name in ("direction", "later"))
     assert result["sections"]["now"]["total"] == result["sections"]["next"]["total"] == 0
-    assert result["score"]["pct"] == round((100 * 12 / 13 + 100) / 2) and later == 100 and direction == 92
+    assert result["score"]["pct"] == round((100 * 9 / 10 + 100) / 2) and later == 100 and direction == 90
     assert rc.report(result).split("\n")[1].endswith(f" {result['score']['pct']}%")
-    assert f"| **Total** | {result['score']['pct']}% |" in rc.render(ready)
+    assert f"| **Readiness** | {result['score']['pct']}% |" in rc.render(ready)
 
 
 def perfect_direction_and(ready, items):
@@ -365,7 +391,7 @@ def assert_no_total(roadmap, tmp_path):
     result = rc.check(roadmap)
     assert result["score"]["pct"] is None and rc.pct(result["sections"]["direction"]) == 100
     assert rc.report(result).split("\n")[1].endswith(" —") and "Direction 100% ✓" in rc.section_line(result)
-    assert "| **Total** | — |" in rc.render(roadmap) and f"| Direction | 100% {rc.DONE} |" in rc.render(roadmap)
+    assert "| **Readiness** | — |" in rc.render(roadmap) and f"| Direction | 100% {rc.DONE} |" in rc.render(roadmap)
     path = tmp_path / "roadmap.json"
     path.write_text(json.dumps(roadmap), encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")

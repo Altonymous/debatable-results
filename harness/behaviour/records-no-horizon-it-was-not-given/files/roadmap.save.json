@@ -17,7 +17,7 @@
         "baseline": 52,
         "target": 60,
         "unit": "%",
-        "measured_by": "Monthly retention report from the billing system"
+        "tracked_in": "Monthly retention report from the billing system"
       },
       "deadline": "2027-03-31",
       "serves": "retention"

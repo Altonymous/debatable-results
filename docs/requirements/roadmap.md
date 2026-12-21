@@ -91,6 +91,19 @@ The roadmap has one measurable goal: a metric with a baseline, a different targe
   - Owner and audience: the audience sets how much detail it needs.
   - Hard constraints: capacity, fixed dates, budget; known facts, not estimates.
   - Not here: items, sizes, dependencies, risks, item open questions.
+- Amendment, confirmed (owner, 2026-12-20, content check, "A, tracked in" and "Yes, rename"): what a person reads as
+  "where it is read" or "Measured by" says "tracked in", and the save file's `measured_by` is `tracked_in`; a file
+  saved with `measured_by` is still read.
+- Amendment, confirmed (owner, 2026-12-20, content check, option C), what Direction counts: told that the Direction
+  row also counted the review date or cadence, the not-doing list and the open questions blocking the whole roadmap,
+  the owner said "Direction feels like it should stay focused on what enables the Roadmap to be started or considered finished.
+  Some of these feel like things that aren't part of direction. Not-doing list feels like it's to help with
+  communication, not something that would be counted as Direction; same with open questions. Review date and Cadence
+  also are checkin and signoff style things.. not direction. Let's not shove them in because of our deadline." Offered a fifth scored row (A), required to publish but in no row (B), or asked and shown but
+  never required (C), the owner answered "Let's put them in C for now. We'll revisit after the release." For 1.0 the
+  Direction row counts exactly the parts listed above: vision, company goals, roadmap goals, timeframe, owner and
+  audience, hard constraints. The coach still asks for the three and the page still shows them, but they count in no
+  row, lower no figure and do not block ready. To be revisited after the release.
 
 ## R12
 
@@ -108,12 +121,16 @@ The roadmap has an owner and a review date.
 - Status: confirmed (owner, 2026-12-19)
 - Amendment, confirmed (owner, 2026-12-20, #140): the review is a date or a cadence in the person's words, such as
   "monthly, shared with the team", and the gate passes on either.
+- Amendment, confirmed (owner, 2026-12-20, content check, option C; see R11): for 1.0 only the owner is required; the
+  review date or cadence is asked and shown, never required. To be revisited after the release.
 
 ## R14
 
 The roadmap says what is not being done and why.
 
 - Status: confirmed (owner, 2026-12-19)
+- Amendment, confirmed (owner, 2026-12-20, content check, option C; see R11): for 1.0 the not-doing list is asked
+  and shown, never required. To be revisited after the release.
 
 ## R15
 
@@ -172,6 +189,14 @@ named owner. The check also reports the most committed horizon an item is ready 
   gives a time for goes in the matching lane; one with no time is an Idea. The save file records the source, the
   script grades the converted roadmap at once, and the coach gives its readiness rows; the person's understanding
   keeps its own baseline. Then the coach goes on with one plain question, starting with Direction.
+- Amendment, confirmed (owner, 2026-12-20, content check, "Yes, Readiness"): the overall figure is called Readiness
+  everywhere, in place of Total. The amendments above that say Total mean this figure.
+- Recorded so nobody changes them (owner, 2026-12-20, content check): "A, keep script", the script's part counts are
+  the truth; "A, only beside figure", the word "commit" is kept away only from the readiness figure, and explanatory
+  text such as "Nothing committed yet." stays.
+- Amendment, confirmed (owner, 2026-12-20, content check, option C; see R11): the Direction row counts only the R11
+  parts; the review, the not-doing list and the roadmap's own open questions are in no row and do not block ready.
+  Every open question still says what it blocks, in no row. To be revisited after the release.
 
 ## R25
 
@@ -186,3 +211,6 @@ it, and a gap that no open question covers is reported.
   second failure, because the gate that found the gap already blocks.
 - Amendment, confirmed (owner, 2026-12-20, #157): an item's open questions count against that item's row; only
   a question that blocks the roadmap as a whole counts against Direction.
+- Amendment, confirmed (owner, 2026-12-20, content check, option C; see R11): for 1.0 an open question that blocks
+  the roadmap as a whole is asked and shown but needs no owner or due date to be ready; an item's open questions are
+  unchanged. To be revisited after the release.

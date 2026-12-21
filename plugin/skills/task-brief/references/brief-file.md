@@ -53,11 +53,11 @@ at a time.
 
 An HTML page of the brief is printed by the script (`render --html`, see `references/checking.md`), from
 `assets/brief-template.html`; nobody fills it by hand. Every value on it comes from the save file or from the script's
-own check: nothing is invented, and a value not known yet shows as "—". The readiness figure is the check's `score`,
-and the draft mark shows until the brief is ready, then is gone.
+own check: nothing is invented, and a value not known yet shows as "—". The Readiness figure is the check's `score` as
+a percentage of the parts that are ready, and the draft mark shows until the brief is ready, then is gone.
 
 No gate name or number appears on the page. It shows one chip per gate, in this order (the script's `CHIPS`), and a
-chip is a gap when its gate fails, so "N of M" always counts the chips the page shows.
+chip is a gap when its gate fails, so the Readiness percentage always counts the chips the page shows.
 
 | Chip | Gate |
 |---|---|

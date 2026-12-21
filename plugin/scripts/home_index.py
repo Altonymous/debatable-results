@@ -153,16 +153,16 @@ def row(name, passed, total):
 
 
 def readiness_rows(coach, result):
-    """The coach's own figures from its check: the roadmap's rows and Total, or the brief's gates."""
+    """The coach's own figures from its check: the roadmap's rows and its Readiness, or the brief's Readiness."""
     if coach == "task-brief":
         score = result["score"]
-        return [{**row("Ready to hand over", score["passed"], score["total"]), "figure": f"{score['passed']} of {score['total']}"}]
+        return [row("Readiness", score["passed"], score["total"])]
     rows = [row(name.title(), part["passed"], part["total"]) for name, part in result["sections"].items()]
     pct = result["score"]["pct"]
     total = (
-        {"name": "Total", "figure": "\u2014", "pct": 0, "done": []}
+        {"name": "Readiness", "figure": "\u2014", "pct": 0, "done": []}
         if pct is None
-        else {"name": "Total", "figure": f"{pct}%", "pct": pct, "done": [{}] if pct == 100 else []}
+        else {"name": "Readiness", "figure": f"{pct}%", "pct": pct, "done": [{}] if pct == 100 else []}
     )
     return [*rows, total]
 

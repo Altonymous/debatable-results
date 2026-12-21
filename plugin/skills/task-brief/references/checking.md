@@ -26,11 +26,11 @@ for yourself, after a step or on what they brought, say nothing of its gaps: the
 rule 5). Never pass on a gate number, a field name or a rule's wording. Then go back to asking: the next question is
 about the first gap, or about whatever idea serves their learning most.
 
-The second line of the output, starting `ready:`, is the score, such as `ready: ████████░░ 8/10 gates`. Compare it
+The second line of the output, starting `ready:`, is the score, such as `ready: ████████░░ 80%`. Compare it
 with the score from the last check you ran in this conversation. When an accepted answer changed it, open the reply with the
 readiness line, in a code span, before anything else:
 
-    ready: █████████░ 8/10 → 9/10 gates  (who accepts it is named)
+    ready: █████████░ 80% → 90%  (who accepts it is named)
 
 The bar and the after score are the ones this run printed; the before score is the last run's. In the brackets, say
 in a few plain words what the answer added, in the person's terms, never what is still missing, a gate number or a

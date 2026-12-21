@@ -124,7 +124,7 @@ The script `scripts/task_brief_check.py` decides readiness, not you (R4): a pers
 when a step is finished, when the person asks where they stand, and before saying anything about readiness. When an
 accepted answer changed the score, the reply opens with the readiness line before anything else, so the question stays
 last (rule 1): the bar and score the check printed, the score before and after, and what the answer added in a few plain
-words, such as `ready: █████████░ 8/10 → 9/10 gates (who accepts it is named)`. No line when the score did not change.
+words, such as `ready: █████████░ 80% → 90% (who accepts it is named)`. No line when the score did not change.
 When they ask where they stand or whether it is ready, tell them its verdict in a few plain words about their work, with
 no gate numbers or field names; show the full map only when they ask for it. When you ran it for yourself, after a step
 or on what they brought, its gaps steer your next question and are not read out (rule 5). How to run it and read its

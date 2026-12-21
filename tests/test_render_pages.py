@@ -50,7 +50,7 @@ def test_a_ready_brief_prints_every_section_its_figures_and_no_draft_mark(tmp_pa
     for section in ("Scope", "Start here", "Checks", "Done when", "Open questions"):
         assert f"<h2>{section}</h2>" in page
     words = text_of(page)
-    assert f"{result['score']['passed']} of {result['score']['total']}" in words and "Draft" not in words
+    assert f"Readiness {round(100 * result['score']['passed'] / result['score']['total'])}%" in words and "Draft" not in words
     assert chips(page) == [("ok", chip) for chip in tb.CHIPS.values()]
     for value in (ready_brief["outcome"], ready_brief["owner"], *ready_brief["scope"]["in"], DAY):
         assert value in words
@@ -66,7 +66,7 @@ def test_an_empty_brief_prints_a_draft_with_its_gaps_and_dashes(tmp_path):
     failed = {entry["gate"] for entry in result["brief"]["failed"]}
     assert not result["ready"] and not LEFT_OVER.search(page)
     assert "Draft: not ready to hand over" in text_of(page)
-    assert f"{result['score']['passed']} of {result['score']['total']}" in text_of(page)
+    assert f"Readiness {round(100 * result['score']['passed'] / result['score']['total'])}%" in text_of(page)
     assert chips(page) == [("gap" if gate in failed else "ok", chip) for gate, chip in tb.CHIPS.items()]
     assert "None open." in page and "—" in page
 
@@ -143,16 +143,16 @@ def test_the_home_pages_figures_are_each_coachs_own(home):
     roadmap = check_json(ROADMAP_SCRIPT, folder / "roadmap.save.json")
     brief_title = json.loads((folder / "brief.save.json").read_text(encoding="utf-8"))["title"]
     roadmap_title = json.loads((folder / "roadmap.save.json").read_text(encoding="utf-8"))["title"]
-    assert readiness(page, brief_title) == [("Ready to hand over", f"{brief['score']['passed']} of {brief['score']['total']}")]
+    assert readiness(page, brief_title) == [("Readiness", f"{round(100 * brief['score']['passed'] / brief['score']['total'])}%")]
     expected = [(name.title(), f"{round(100 * part['passed'] / part['total'])}%") for name, part in roadmap["sections"].items()]
-    assert readiness(page, roadmap_title) == [*expected, ("Total", f"{roadmap['score']['pct']}%")]
+    assert readiness(page, roadmap_title) == [*expected, ("Readiness", f"{roadmap['score']['pct']}%")]
 
 
 def test_a_roadmap_with_nothing_in_a_lane_shows_no_figure(home):
     empty = json.loads(run(sys.executable, ROADMAP_SCRIPT, "template")[1])
     save(home.parent / "roadmap.save.json", empty)
     rows = dict(readiness(home_page(home), json.loads(home.read_text(encoding="utf-8"))["documents"][0]["title"]))
-    assert rows["Now"] == rows["Total"] == "—"
+    assert rows["Now"] == rows["Readiness"] == "—"
 
 
 def test_the_home_page_prints_nothing_when_a_file_is_missing_or_the_index_is_broken(home):

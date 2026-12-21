@@ -6,11 +6,11 @@ talk about how people master a technique.
 
 ## What the three stages mean
 
-- **Shu** (守, protect or obey): you follow the form as it was given. You can say what the idea is and why it holds,
+- **Shu** (守, protect or obey): you follow the form as it was given. You can say what the principle is and why it holds,
   in your own words.
-- **Ha** (破, detach or break): you adapt the form. You can carry the idea to a case you have not seen, notice where it
+- **Ha** (破, detach or break): you adapt the form. You can carry the principle to a case you have not seen, notice where it
   bends, and hold your ground when someone pushes back.
-- **Ri** (離, leave or separate): the form is yours. You use the idea without being asked, because it is how you
+- **Ri** (離, leave or separate): the form is yours. You use the principle without being asked, because it is how you
   think about the problem now, and you notice when it is missing.
 
 The stages are cumulative. Ri does not mean the rules no longer apply; it means you no longer need to be reminded of
@@ -23,18 +23,18 @@ by something you did in the session, and each kind of evidence earns one stage:
 
 | Stage | Earned when you |
 |---|---|
-| Shu | explain the idea in your own words, about your own case |
+| Shu | explain the principle in your own words, about your own case |
 | Ha | apply it to a new item or case when asked, see where it bends in your case, or defend your answer under pushback |
 | Ri | raise it unprompted, or catch a mistake the coach did not point out |
 
-Only Ri comes unprompted, because only something you did without being asked can show that the idea is yours.
+Only Ri comes unprompted, because only something you did without being asked can show that the principle is yours.
 
-Two ideas that sit beside each other on the map can be at different stages. You may own the idea of a measurable goal
-and still be at Shu on sizing work with engineering. That is normal: mastery is earned idea by idea.
+Two principles that sit beside each other on the map can be at different stages. You may own the principle of a measurable goal
+and still be at Shu on sizing work with engineering. That is normal: mastery is earned principle by principle.
 
 ## What moves a stage, and what does not
 
-A stage moves up only when the check for the next stage passes, one stage at a time. A failed check moves an idea
+A stage moves up only when the check for the next stage passes, one stage at a time. A failed check moves a principle
 down one stage, from Ha to Shu say, and passing the right check earns it back. A claim that you understand, however
 sincere, moves nothing until a check has tested it. An answer the coach led you to moves nothing either, because the
 coach's reasoning is not yours.

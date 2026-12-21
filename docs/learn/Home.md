@@ -1,6 +1,6 @@
 # Learning pages
 
-These pages are for you if you like to read about an idea before you test yourself on it. Each coach in this plugin
+These pages are for you if you like to read about a principle before you test yourself on it. Each coach in this plugin
 works by questions: it never hands you the answer, and what you work out yourself is what you keep. Reading first
 does not spoil that. The coach still asks, and you still have to show what you understand in your own case.
 

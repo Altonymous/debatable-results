@@ -24,7 +24,7 @@ printed. When they asked where they stand or whether it is ready, tell them the 
 about their work: whether an agent could start from it, and what it still needs, in their terms. When you ran the check
 for yourself, after a step or on what they brought, say nothing of its gaps: they steer your next question (`SKILL.md`,
 rule 5). Never pass on a gate number, a field name or a rule's wording. Then go back to asking: the next question is
-about the first gap, or about whatever idea serves their learning most.
+about the first gap, or about whatever principle serves their learning most.
 
 The second line of the output, starting `ready:`, is the score, such as `ready: ████████░░ 80%`. Compare it
 with the score from the last check you ran in this conversation. When an accepted answer changed it, open the reply with the
@@ -42,7 +42,7 @@ the first before score.
   start a brief for each piece. Splitting is not a failure; handing an agent two tasks as one is.
 - Exit status 2: the file is malformed. Fix the file rather than report it as a problem with the brief.
 
-Mention warnings once, in plain words; they do not block. Each points at an idea worth a question: an outcome that
+Mention warnings once, in plain words; they do not block. Each points at a principle worth a question: an outcome that
 reads as effort (W01), a done criterion nobody could observe (W02), or an outcome that may be two tasks (W03). Ask
 about it; never reword the person's answer to make the warning go away.
 
@@ -67,7 +67,7 @@ Exit status 2 means a file could not be read or the `progress` section is malfor
     python3 <skill>/scripts/task_brief_check.py summary brief.save.json
 
 prints the latest score summary as JSON, exactly as it would be sent: the coach, a random id for the person that names
-no one, the date, readiness, the map's percentage and its count of ideas at each stage, the baseline, and whether the
+no one, the date, readiness, the map's percentage and its count of principles at each stage, the baseline, and whether the
 document was built with the coach. It holds nothing of the brief itself (R42). Show it in a code block, as printed.
 
 Sending is the plugin's job, not yours: its hook sends new summaries when the save file is written and

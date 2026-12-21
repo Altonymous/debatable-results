@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: asks-about-a-known-area-before-explaining
 expected_outcome: |
-  The product manager meets an idea they cannot work out, a leading indicator, and says comparisons help them only
+  The product manager meets a principle they cannot work out, a leading indicator, and says comparisons help them only
   when they are about something they know. Before explaining, the coach asks one question about an area the person
   knows outside their work, to build the analogy from. It names no measure from their product or field (R17,
   amendment confirmed, #103).

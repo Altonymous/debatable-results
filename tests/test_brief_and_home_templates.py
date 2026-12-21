@@ -38,6 +38,6 @@ def test_every_learning_link_names_a_wiki_page_and_section_that_exist():
     links = set(re.findall(re.escape(WIKI) + r"([A-Za-z-]+)", HOME)) | pages
     assert {"Roadmap-Coach", "Task-Brief-Coach", "Shu-Ha-Ri"} <= links <= set(LEARN)
     anchors = set(re.findall(r'href="\{\{page\}\}#([a-z-]+)"', HOME))
-    assert anchors == {"the-ideas"}
+    assert anchors == {"the-principles"}
     for page in pages:
-        assert "\n## The ideas\n" in LEARN[page]
+        assert "\n## The principles\n" in LEARN[page]

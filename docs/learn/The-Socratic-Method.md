@@ -26,9 +26,9 @@ These rules hold in every message.
 - **A vague answer gets a narrower question.** Or a what-if: a plausible case built from what you have said, such as
   "you ship it and nothing changes for your customers: did you reach the goal?" The coach does not say what is missing
   or correct you. If you can see the gap, you can close it.
-- **A direct explanation when you need one.** When an idea is new and you cannot work it out from what you know, after
-  two or three tries at the same point, or when you say "just tell me", the coach explains the idea in a few sentences
-  and goes straight back to a question that has you apply it. It explains the idea, never your answer.
+- **A direct explanation when you need one.** When a principle is new and you cannot work it out from what you know, after
+  two or three tries at the same point, or when you say "just tell me", the coach explains the principle in a few sentences
+  and goes straight back to a question that has you apply it. It explains the principle, never your answer.
 - **No flattery.** The coach does not credit you with anything you did not say.
 
 ## "I don't know" is a real answer

@@ -11,12 +11,17 @@ Usage:
     home_index.py check home.index.json
     home_index.py render home.index.json [--date YYYY-MM-DD]
     home_index.py template
+    home_index.py look [folder]
 
 render prints the home page as one static HTML page, filled from the coach skills' assets/home-template.html with
 the index, each save file it lists (beside the index) and each coach's own check; the coach never writes into it.
 A save file's page.link that is neither "" nor an https:// address stops the page, so no other link is ever printed.
 
-Exit status: 0 the index holds (or the page was printed), 1 a rule is broken, 2 a file cannot be read.
+look prints whether the home index and any save file are in the folder (this one unless named). Finding nothing is
+the ordinary first session, so it always exits 0 and a coach looks with it, never with a command that fails on a file
+that is not there.
+
+Exit status: 0 the index holds (or the page was printed, or look ran), 1 a rule is broken, 2 a file cannot be read.
 
 Rules (each failure line starts with the rule's id):
   I01  the index is an object with exactly the keys index_version, home_artifact_id and documents
@@ -60,6 +65,7 @@ TOP_KEYS = ("index_version", "home_artifact_id", "documents")
 DOCUMENT_KEYS = ("coach", "title", "save_file", "updated")
 ARTIFACT_ID = re.compile(r"[A-Za-z0-9_-]{1,100}")
 SAVE_FILE = re.compile(r"[\w.-]+\.save\.json")
+INDEX_NAME = "home.index.json"
 
 
 def is_day(value):
@@ -250,10 +256,26 @@ def template():
     return {"index_version": INDEX_VERSION, "home_artifact_id": "", "documents": []}
 
 
+def look(folder):
+    try:
+        names = sorted(entry.name for entry in Path(folder).iterdir() if entry.is_file())
+    except OSError as error:
+        return [f"cannot look in {folder}: {error}"]
+    saves = [name for name in names if SAVE_FILE.fullmatch(name)]
+    return [
+        f"{INDEX_NAME}: {'here' if INDEX_NAME in names else 'not here'}",
+        f"save files: {', '.join(saves) if saves else 'none here'}",
+    ]
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv == ["template"]:
         print(json.dumps(template(), indent=2))
+        return 0
+    if argv[:1] == ["look"] and len(argv) <= 2:
+        for line in look(argv[1] if len(argv) == 2 else "."):
+            print(f"home-index: {line}")
         return 0
     today = date.today().isoformat()
     if argv[:1] == ["render"] and len(argv) == 4 and argv[2] == "--date":

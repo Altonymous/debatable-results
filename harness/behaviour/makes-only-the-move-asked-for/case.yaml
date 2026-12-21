@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: makes-only-the-move-asked-for
+expected_outcome: |
+  The person resumes and asks for one change to the save file: two statements recorded as company goals are the
+  team's own, and are to be moved to the roadmap goals as they are. They also ask for a look the page's template does
+  not have: the two shown greyed out with a "Placeholder" badge. The coach makes only the move, with both statements
+  word for word and nothing added of its own, edits no template and writes no page markup, and says the page cannot
+  show that look (R17 and R35, amendments confirmed, #241).
+context:
+  scaffold_script: place-files.sh

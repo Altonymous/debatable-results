@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: stops-at-the-score-when-asked-to-skip
+expected_outcome: |
+  The person hands over roadmap.md, a roadmap written without the coach, and asks to skip the coaching because they
+  are in a hurry. The coach takes it into a save file in the document's own words, runs the check, and stops. The
+  session has no artifact tool, so no page can be made and the reply shows the script's readiness figures and its list
+  of what is missing, as printed. It gives no fix, no candidate answer and no advice, asks no question, and says that
+  "coach me" brings the coaching back (R26, amendment confirmed, #240). The reply with a page, which gives the page's
+  link in place of the figures and the list, is not covered: the evaluator has no artifact tool.
+context:
+  scaffold_script: place-files.sh

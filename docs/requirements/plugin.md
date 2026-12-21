@@ -66,6 +66,30 @@ evidence or estimate. When the person does not know, the gap is recorded as an o
 - Amendment, confirmed (owner, 2026-12-20, PR #159), a second aim and Direction first: a second aim the person names is
   explored by Socratic questioning, never by a plain "is this a goal?" (owner: "I don't think it should ask so plainly..
   but socratic method should apply"). The person may override Direction first, as with Now before Next (owner: "Yes").
+- Amendment, confirmed (owner, 2026-12-20, #199), intake before coaching: after a real session the owner said "I think
+  the tool might be starting too broad for things.. I think some structure is needed. For instance.. they know their
+  hear to work on a roadmap.. there's some things they'll need before they can build a good one that's probably decided
+  by SLT.. the focus should be on building a good roadmap given the leadership above them have given them what they
+  need." and "Anything missing should help teach them how to ask for it.. ie they should come away with what they need
+  from their leaders and the ability to defend their ask." and "we should teach them how to communicate with their
+  leaders to close this gap."; asked to confirm the summary below, the owner answered "Yes, confirm". The roadmap coach
+  works Direction in two phases. Intake first, what leadership has given (R11): it asks for each part plainly, one
+  question per message, and records it as given with where it comes from, with no what-if, no testing and no pressing,
+  since these parts are not the person's to decide. Setup comes first (owner: "A, setup first"): owner, audience,
+  timeframe, then vision and company goals, then hard constraints and capacity. With no goal brought, the first
+  question of the work, after the guide (R38), is intake's first part; the question about what the person knows of the people who use
+  their product is gone. A part they do not have is coached by questions, under the same asking rules as everywhere,
+  until they can make and defend the ask: what on their roadmap cannot be decided without it; who above them decides
+  it; what exactly they will ask for, in their own words; a pushback check, in which the coach puts the leader's
+  objection and they defend the ask; and by when they need the answer. The coach never writes the ask for them; when
+  they are stuck it explains after two or three tries and has them apply it, as everywhere. The ask is stored as an
+  open question blocking the roadmap, with their ask and reason in its text, who it goes to, and by when. Coaching
+  second: roadmap goals, theirs, each serving a company goal, and then items, as before. For 1.0 this changes no
+  script, no save-file field and nothing on the understanding map. A goal in the opening message: asked "Goal named in
+  opening message: A, note it and start intake anyway?", the owner answered "A, note then intake". The coach notes the
+  goal in the person's words, says in one short sentence that it is noted, and starts intake; it does not test it,
+  accept it, or decide whether it is a company goal or one of the roadmap's. The goal is tested when coaching reaches
+  the roadmap goals, what they do not know about it waits until then, and the person may ask to work on it first.
 
 ## R18
 
@@ -121,6 +145,17 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   task-brief coach's page and the home page are always a Claude artifact too, and where none can be published the coach
   says so in one line and hands over only the save file. This replaces the last sentence of the amendment above.
   Proposed, not confirmed: the brief's save file carries the same `page` of `{"link", "id"}`.
+- Amendment, confirmed (owner, 2026-12-20, #199), when the roadmap's pages first appear: the owner said "it didn't show
+  me a dashboard.. only an outdated roadmap template" and "After the intake is finished.. that's a good time to show
+  the dashboard and roadmap."; asked "'Dashboard' = home page, created and shown after intake together with the
+  roadmap page?", the owner answered "Yes, home page". The roadmap coach first publishes the roadmap's page when
+  intake is finished (R17): every intake part has been asked and is recorded or has its open question. Unasked,
+  nothing is published before that. For a person with no home index, the coach creates it at that moment with this
+  roadmap as its entry, publishes the home page by the plugin's command with its output unchanged, and shows both
+  links once. A person who already has a home index is still linked to it at the start. No script changes. Asked "Page
+  asked for before intake is done: A, the coach says in one line it arrives after these first parts and publishes
+  nothing?", the owner answered "B, publish on request": when the person asks for the roadmap's page, during intake
+  too, the coach publishes it then, the script's output unchanged, and shows the link.
 
 ## R36
 
@@ -165,6 +200,9 @@ change has no line.
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 - Amendment, confirmed (owner, 2026-12-20, content check, "Yes, Readiness"): the roadmap coach's overall figure is
   called Readiness, in place of Total.
+- Amendment, confirmed (owner, 2026-12-20, #199; see R38): the roadmap coach's opening guide no longer explains the
+  stages. It explains Shu, Ha and Ri once, the first time a stage shows, before the map, and records that in the save
+  file.
 
 ## R38
 
@@ -193,6 +231,30 @@ person can ask for it again ("how does this work?").
 - Amendment, confirmed (owner, 2026-12-20, #183, "B, artifact only"): the guide states in one sentence that the
   roadmap's page is a Claude artifact, or, where the session cannot publish one, that it cannot make a page here. It
   asks nothing about the page, and coaching starts in reply one everywhere.
+- Amendment, confirmed (owner, 2026-12-20, #199), the roadmap coach's guide, replacing "plain prose, no list", the
+  six questions and what the guide covers: after a real session the owner said "the introduction was extremely verbose
+  and didn't clearly cover what the user should know about the project", "The sentences are too technical.. they don't
+  care that a script decides the Readiness figure. They should know that the goal of this is to not only give them a
+  roadmap they can stand behind but the knowledge to explain and defend it.", "I think having it broken down into a
+  formatted outline is better than a paragraph.", "Going right ot this makes it easy to miss that the work has
+  started. Anyway to visual distinquish it? Should we give them an opportunity to get clarification before they
+  begin?" and "Yes, pause then Part 1, and also give some visual distinction between the Want to read first? line and
+  the Anything you'd like to ask before we start?". The guide is a short outline of four headed blocks in this order,
+  with at most six short lines under them and no technical terms (no script, readiness figure, gates, parts, Shu, Ha
+  or Ri, understanding map, commands, save file). Where we're headed: a roadmap you can stand behind, and the
+  knowledge to explain and defend every part of it. How we'll work: one question at a time, and the coach will not
+  answer for you, because what you work out yourself is what you can defend in the room. What we'll do: start with
+  what your leadership has given you, and where something is missing, work out how to ask for it; build your goals and
+  the work behind them; you see your roadmap take shape on its own page from the second step on. Want to read first:
+  the learning pages' link. This is the content; the coach words it each time. Then a divider, and the message's one
+  question, last and alone: "Anything you'd like to ask before we start?". If they ask, the coach answers briefly and
+  asks again whether to begin. The work begins in the next message under a heading, such as "Part 1: What your
+  leadership has given you", then the first intake question (R17); when coaching starts, a heading such as "Part 2:
+  Your goals and the work behind them". Moved out of the guide, not dropped: Shu, Ha and Ri and the map are explained
+  the first time a stage shows (R36); "how am I doing", "show the map" and "resume" are mentioned when relevant and on
+  the learning pages; saving in a claude.ai Project is said at the end (R46); the six questions are on the learning
+  pages. Where the session cannot publish an artifact, the guide still says so in one line (#183). "how does this
+  work?" still gives the guide again.
 
 ## R39
 
@@ -272,3 +334,5 @@ from the file without an attachment.
 
 - Status: confirmed (owner, 2026-12-20), on condition that the owner's real test of a resume in a claude.ai Project
   passes; until then it is not verified. This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
+- Amendment, confirmed (owner, 2026-12-20, #199; see R38): the roadmap coach says this at the end of the session, with
+  the line on what to do with the save file (R40), not in the opening guide.

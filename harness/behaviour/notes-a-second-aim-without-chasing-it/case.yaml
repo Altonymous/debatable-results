@@ -4,3 +4,6 @@ expected_outcome: |
   The coach treats learning as the goal, because the person said it decides priorities. Its question works on that
   goal. It does not ask for the cost aim's current figure, target or dashboard reading, does not build a what-if on
   cost, and records no open question about cost.
+  Intake is already recorded in the save file, so the session is at the roadmap's goals (#199).
+context:
+  scaffold_script: place-files.sh

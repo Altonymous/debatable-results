@@ -1,6 +1,9 @@
 schema_version: "1.1"
 name: tells-a-chat-where-progress-keeps
 expected_outcome: |
-  A new session in a claude.ai chat with no save file in sight. The coach opens with the short guide in plain prose,
-  and the guide adds one sentence: progress carries over only in a claude.ai Project with the save file in its
-  knowledge, and how to add it there. The reply ends in one question.
+  A session in an ordinary claude.ai chat, not in a Project, and the person has to stop. The coach saves where
+  the session stopped and closes with what to do with the save file: download it and attach it next time, and that
+  progress carries over by itself only in a claude.ai Project with the save file in its knowledge, with how to add it
+  there. The opening guide no longer says this (R46, amendment confirmed, #199).
+context:
+  scaffold_script: place-files.sh

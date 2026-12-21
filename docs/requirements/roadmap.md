@@ -104,6 +104,13 @@ The roadmap has one measurable goal: a metric with a baseline, a different targe
   Direction row counts exactly the parts listed above: vision, company goals, roadmap goals, timeframe, owner and
   audience, hard constraints. The coach still asks for the three and the page still shows them, but they count in no
   row, lower no figure and do not block ready. To be revisited after the release.
+- Amendment, confirmed (owner, 2026-12-20, #199, "Yes, confirm"; see R17), what leadership gives: the owner, the
+  audience, the timeframe, the vision, the company goals and the hard constraints with capacity are intake parts,
+  decided above the person and recorded as given with where they come from. The roadmap goals are the person's own and
+  are coached. An intake part the person does not have is not invented and not left unasked: it becomes an ask of
+  their leaders that they can make and defend, stored as an open question blocking the roadmap, with their ask and
+  reason, who it goes to and by when. The Direction row counts the same parts as before, and no save-file field is
+  added.
 
 ## R12
 

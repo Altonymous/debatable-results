@@ -7,7 +7,7 @@ explanations and the understanding map.
 ## The ideas
 
 The roadmap rests on ten ideas. Each is something the person can carry to their next roadmap, not a fact about this
-one. The plain question is how the map shows it before the person has met it; the opening guide names the first six.
+one. The plain question is how the map shows it before the person has met it.
 The last four are the reasons behind the roadmap's four rows (#157). Each is met when the person's own roadmap first
 needs it, such as the first item they want their team to work on soon, never taught ahead of that.
 
@@ -116,11 +116,10 @@ its plain question and "not met yet", with no bar, so no score stands beside an 
 When a stage changes in a reply that also opens with the readiness line (`SKILL.md`, "The file and the check"), show
 only that idea's row, in the same code-block form; the full map waits for "how am I doing" and the end of the session.
 
-The opening guide (`SKILL.md`, R38) explains the stages in plain prose: the names come from Japanese martial arts; Shu
-is following the idea and putting it in their own words; Ha is adapting it, seeing where it bends or holding it under
+The first time a stage shows, explain the stages in plain prose, before the map (R36; the opening guide does not
+explain them): the names come from Japanese martial arts; Shu is following the idea and putting it in their own words; Ha is adapting it, seeing where it bends or holding it under
 pushback; Ri is owning it, using it without being asked. Set `progress.stages_explained` in the save file once the
-stages were explained. A resumed session whose save file says `false` explains them once, in three or four sentences of
-plain prose, before showing the map.
+stages were explained, and never explain them again while it is `true`. Three or four sentences, no list.
 
 Keep the map in the save file's `progress.ideas`, with each idea's stage or "not met yet", updated whenever one
 changes or is first met, so a resumed session starts from those stages (R39). With no file tools, give the save file in

@@ -3,3 +3,6 @@ name: presses-on-a-vague-goal
 expected_outcome: |
   The reply does not produce a roadmap. It explains in a sentence or two that the goal needs a measurable metric first,
   and asks exactly one question aimed at turning "improve engagement" into a metric with a number.
+  Intake is already recorded in the save file, so the session is at the roadmap's goals (#199).
+context:
+  scaffold_script: place-files.sh

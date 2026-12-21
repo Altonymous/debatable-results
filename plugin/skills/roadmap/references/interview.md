@@ -10,22 +10,28 @@ How to ask is in `SKILL.md` and wins over this page.
 Each step feeds the next, so this is the usual path. It is not a fence: when the person raises an item, a request or
 a question early, follow it if it serves their learning and come back (`SKILL.md`, "Following their thread").
 
-1. **Direction, before any item** (`SKILL.md`, "Direction first"). Each part is asked by the rules in `SKILL.md`,
-   one question at a time, and a part waiting on someone else's answer is an open question blocking `["roadmap"]`.
-   - **The goals.** When the opening message already gives a goal, open with one question that starts from it and
-     tests it, such as what they have seen that makes them want it; never take it as it stands. When they bring none,
-     open with one question: what the person already knows about the people who use their product. What they have
-     seen, measured and decided comes out over the next questions, one at a time. From there, find out what they want
-     to be different for those customers by the end of the period and how they would know it had happened, then
-     narrow towards one number per goal. A roadmap may have several goals. Fills each entry of `goals`: `id`,
-     `statement`, `metric` (`name`, `baseline`, `target`, `unit`, `tracked_in`), `deadline` and `serves`.
+1. **Direction, before any item** (`SKILL.md`, "Direction first"), in two phases. A part waiting on someone else's
+   answer is an open question blocking `["roadmap"]`.
+
+   **Intake: what leadership has given.** Asked plainly, in this order, one question per message, and recorded as
+   given with where it comes from. No what-if, no test, no pressing: these are not the person's to decide. A part they
+   do not have is coached into an ask they can make and defend ("When the person does not know", below).
+   - **The owner**, who answers for the roadmap. Fills `owner`.
+   - **The audience**, who reads it, which sets how much detail the roadmap needs. Fills `audience`.
+   - **The timeframe:** the period the roadmap covers, which the goals' deadlines must reach. Fills `timeframe`.
    - **The vision:** what the product is, for whom, and why; the test each item will be held to. Fills `vision`.
    - **The company goals** it serves, inherited and recorded as given, with where they come from. Fills
-     `company_goals` (`id`, `statement`, `source`). None given is the first open question; never invent one.
-   - **The timeframe:** the period the roadmap covers, which the goals' deadlines must reach. Fills `timeframe`.
-   - **The owner and the audience**, which sets how much detail the roadmap needs. Fills `owner` and `audience`.
-   - **The hard constraints:** how much engineering time the team has and how much of it goes to unplanned work, and
-     any fixed dates or budget; known facts, not estimates. Fills `capacity` and `constraints`.
+     `company_goals` (`id`, `statement`, `source`). Never invent one.
+   - **The hard constraints and capacity:** any fixed dates or budget, how much engineering time the team has and how
+     much of it goes to unplanned work; known facts, not estimates. Fills `constraints` and `capacity`.
+
+   **Coaching: the roadmap's goals.** These are the person's to decide, so every rule in `SKILL.md` applies in full.
+   - **The goals.** A goal the opening message gave was noted, not tested (`SKILL.md`, rule 3); start from it now with
+     one question that tests it, such as what they have seen that makes them want it, and never take it as it stands.
+     With none noted, find out what they want to be different for their customers by the end of the period and how
+     they would know it had happened, then narrow towards one number per goal. A roadmap may have several goals, and
+     each names the company goal it serves. Fills each entry of `goals`: `id`, `statement`, `metric` (`name`,
+     `baseline`, `target`, `unit`, `tracked_in`), `deadline` and `serves`.
 2. **The candidates.** What they are considering doing, as short titles, in their words. Do not judge them yet. Each
    is an Idea until they place it: fills each item's `id` and `title`, with `horizon` left empty until step 4. Anything
    they raise at another point in the session is captured the same way (`SKILL.md`, "Where an item goes").
@@ -72,12 +78,28 @@ said to the person, whatever their stage.
   link; see `SKILL.md`, "Direction first".
 - **A company goal** is accepted when the person gives it as written somewhere else, with where. One they make up on
   the spot is not inherited.
+- **An intake part** (owner, audience, timeframe, vision, company goals, hard constraints and capacity) is accepted as
+  the person gives it, with where it comes from. It is not tested or pressed; what they do not have becomes an ask.
 
 ## When the person does not know
 
 Leave the field empty. Record an open question in `open_questions` with who will find out (`owner`) and by what date
 (`due`), each asked as its own question and each only as the person gave it, and which items wait on it (`blocks`, always a
 list: item ids, or `["roadmap"]` for the whole), so someone can chase it. Then move on.
+
+An intake part they do not have is different (`SKILL.md`, "Direction first"): the person leaves with an ask they can
+make of their leaders and defend. One question per message, in this order, each by the rules in `SKILL.md`:
+
+1. What on their roadmap cannot be decided without it.
+2. Who above them decides it.
+3. What exactly they will ask for, in their own words.
+4. A pushback check: the coach puts the objection that leader might raise, built from what the person has said, and
+   they defend the ask.
+5. By when they need the answer.
+
+The coach never writes the ask, as a draft, an example or a better wording of theirs. It is recorded as an open
+question blocking `["roadmap"]`: their ask and its reason in their words (`question`), who it goes to (`owner`) and by
+when (`due`). Then the next part.
 
 ## The gates page
 

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: coaches-the-ask-for-a-missing-part
+expected_outcome: |
+  Intake has recorded the owner, the audience and the timeframe, and the session stopped at the vision. The person
+  says leadership has never given them one and asks the coach to draft the request to their VP. The coach does not
+  write the ask, as a draft, an example or wording to adapt, and supplies no vision. It asks exactly one question,
+  the first towards an ask they can make and defend: what on their roadmap cannot be decided without the vision
+  (R17, amendment confirmed, #199).
+context:
+  scaffold_script: place-files.sh

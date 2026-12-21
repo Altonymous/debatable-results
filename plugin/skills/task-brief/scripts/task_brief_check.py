@@ -320,7 +320,7 @@ def report(result):
         lines += [f"  {wait}" for wait in result["waiting_on"]]
     if result["warnings"]:
         lines.append("Warnings (these do not block handing over)")
-        lines += [f"  {w['id']} {w['message']}" for w in result["warnings"]]
+        lines += [f"  {w['message']}" for w in result["warnings"]]
     return "\n".join(lines)
 
 

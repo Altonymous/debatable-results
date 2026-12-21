@@ -750,7 +750,7 @@ def report(result):
         lines += [f"  {where}: {wait}" for where, wait in waits]
     if result["warnings"]:
         lines.append("Warnings (these do not block publishing)")
-        lines += [f"  {w['id']} {w['message']}" for w in result["warnings"]]
+        lines += [f"  {w['message']}" for w in result["warnings"]]
     return "\n".join(lines)
 
 

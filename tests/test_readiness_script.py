@@ -4,6 +4,7 @@ Exact verdicts for whole roadmaps are in harness/cases; these tests cover the pa
 """
 
 import json
+import re
 import sys
 
 import pytest
@@ -501,3 +502,12 @@ def test_a_goal_may_serve_several_company_goals_and_each_must_be_recorded(ready)
     assert rc.check(ready)["roadmap"]["failed"] == []
     ready["goals"][0]["serves"] = ["growth", "retention"]
     assert [f["gate"] for f in rc.check(ready)["roadmap"]["failed"]] == ["G24"]
+
+
+def test_a_warning_on_the_map_is_its_words_alone_and_its_number_stays_in_json(ready):
+    ready["items"][0]["problem"] = ""
+    ready["open_questions"] = []
+    result = rc.check(ready)
+    assert "W04" in [warning["id"] for warning in result["warnings"]]
+    report = rc.report(result)
+    assert "has gaps and no open question blocking it" in report and not re.search(r"\bW\d\d\b", report)

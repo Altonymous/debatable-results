@@ -1,7 +1,7 @@
 # Readiness gates
 
 Every gate the check applies, with what closes it. The script `scripts/roadmap_check.py` is the authority; this page
-explains it and is the fallback when code cannot be run. Gate numbers match the script's output.
+explains it and is the fallback when code cannot be run. Gate numbers match the script's `check --json`.
 
 ## The four rows
 

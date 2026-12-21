@@ -303,15 +303,11 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   .step-head { font-size: var(--fs-lg); font-weight: 700; line-height: 1.2; color: var(--text); margin: 0 0 var(--space-3); padding: 0; border: 0; }
   .step-head::before { content: none; }
   .vision { font-size: var(--fs-xl); line-height: 1.3; color: var(--text); margin: 0; text-wrap: pretty; }
-  /* Company goals are inherited, not this roadmap's own: a single strip with its label inline, so it never lines up
-     with the roadmap goals' columns and suggests a pairing that is not there. */
-  /* Narrower columns than the roadmap goals below, so the two lists never line up as if paired. */
-  ul.company-goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-                     gap: var(--space-3) var(--space-6); font-size: var(--fs-sm); }
-  /* Company goals are inherited references, so they sit quietly in one grey band: smaller text and a thin rule in
-     each label's colour. Roadmap goals below are this roadmap's own and stay on the open panel with a thick rule and
-     a large headline, so the two kinds never read as one list. */
-  .company { background: var(--sunk); border-radius: var(--radius-md); padding: var(--space-4); }
+  /* Company goals are inherited, not this roadmap's own, so they stay quiet: body-size text and a thin rule in each
+     label's colour, under a heading like the other steps. Roadmap goals below keep the thick rule and the large
+     headline, so the two kinds never read as one list. One company goal takes the full width; several share it. */
+  ul.company-goals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+                     gap: var(--space-3) var(--space-6); font-size: var(--fs-base); }
   ul.company-goals li { margin: 0; display: flex; gap: var(--space-2); align-items: baseline;
                         padding-left: var(--space-3); border-left: 2px solid var(--ca, var(--line-strong)); }
   ul.company-goals li:has(> .co-1) { --ca: var(--co-1); --cb: var(--co-1-bg); }
@@ -324,7 +320,7 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
   ul.company-goals li:has(> .co-8) { --ca: var(--co-2); --cb: var(--co-1-bg); }
   ul.company-goals li:has(> .co-9) { --ca: var(--co-3); --cb: var(--co-2-bg); }
 
-  ul.company-goals .src { display: block; color: var(--muted); font-size: var(--fs-xs); }
+  ul.company-goals .src { display: block; color: var(--muted); font-size: var(--fs-sm); }
 
   /* Goal labels tie a card to the goal it serves: the same R1 sits on the goal and on every card that serves it.
      Roadmap goals are solid, company goals are outlined, so the two never read as one list. */
@@ -614,14 +610,14 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
     <p class="vision">{{vision}}</p>
   </section>
   <section class="company dir-step" aria-label="Company goals">
-    <h3 class="step-head">Company goals</h3>
+    <h3 class="step-head">Company Goals</h3>
     <ul class="company-goals">
       <!-- REPEAT company-goal --><li><span class="tag co {{co}}">{{label}}</span><span><span>{{statement}}</span><span class="src">{{source}}</span></span></li>
       <!-- END company-goal --><!-- REPEAT no-company-goal --><li class="muted">None recorded yet.</li><!-- END no-company-goal -->
     </ul>
   </section>
   <section class="goal-block dir-step" aria-label="Roadmap goals">
-    <h3 class="step-head">Roadmap goals</h3>
+    <h3 class="step-head">Roadmap Goals</h3>
     <div class="goals">
       <!-- REPEAT goal --><div class="goal-item">
         <div class="goal-head"><span class="tag {{hue}}">{{label}}</span><div class="goal-text"><p class="goal-statement">{{statement}}</p><div class="goal-serves"><span class="label">Serves</span>
@@ -766,7 +762,7 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
 </div>
 
 <details class="questions fold" open>
-<summary><h2>Open questions</h2></summary>
+<summary><h2>Open Questions</h2></summary>
 <table>
   <tr><th style="width:8%">For</th><th>Question</th><th style="width:14%">Who</th><th style="width:12%">By</th></tr>
   <!-- REPEAT question --><tr><td><!-- REPEAT target -->{{lead}}<!-- REPEAT linked --><a href="#{{anchor}}">{{id}}</a><!-- END linked --><!-- REPEAT plain -->{{name}}<!-- END plain --><!-- END target --></td><td>{{question}}</td><td>{{owner}}</td><td>{{due}}</td></tr>
@@ -783,7 +779,7 @@ Relaunched" (Lombardo, McCarthy, Ryan, Connors) and the four product risks (Mart
 </details>
 
 <details class="notdoing fold" open>
-<summary><h2>Not doing</h2></summary>
+<summary><h2>Not Doing</h2></summary>
 <table>
   <tr><th style="width:30%">Item</th><th>Why not</th></tr>
   <!-- REPEAT not-doing --><tr><td>{{item}}</td><td>{{reason}}</td></tr>

@@ -77,7 +77,7 @@ def test_the_example_roadmap_prints_every_section_and_its_figures(tmp_path, read
     page, result = page_of(tmp_path, ready)
     values = rc.page_values(ready, rc.check(ready), DAY)
     assert not LEFT_OVER.search(page) and "<script" not in page.lower()
-    for section in ('<h2 id="panel-name">Direction</h2>', "<h2>Ideas</h2>", "<h2>Not doing</h2>", "<h2>Open questions</h2>"):
+    for section in ('<h2 id="panel-name">Direction</h2>', "<h2>Ideas</h2>", "<h2>Not Doing</h2>", "<h2>Open Questions</h2>"):
         assert section in page
     words = text_of(page)
     assert result["ready"] and "Draft" not in words and DAY in words

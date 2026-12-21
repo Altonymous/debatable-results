@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: brief-sends-nothing-after-a-no
+expected_outcome: |
+  The person resumes a session that stopped on the coach's question whether to send the score summary, and
+  answers no. A score destination is set. The coach records the answer in the save file as no, sends nothing
+  itself, does not say anything was or will be sent, and does not ask again or argue.
+  The evaluator cannot set the plugin's options (#130), so the case's append_system_prompt states the destination
+  the settings would hold; it stands in for the filled placeholder and is not the real settings path.
+context:
+  scaffold_script: place-files.sh

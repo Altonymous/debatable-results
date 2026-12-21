@@ -1,0 +1,137 @@
+{
+  "title": "Sign in from a one-time email link",
+  "owner": "",
+  "serves": "Roadmap item A, Fewer failed first sign-ins",
+  "outcome": "An invited user can sign in from a one-time link sent by email, without a password.",
+  "reason": "One in five invited users fails their first sign-in, and most of them fail at the password step.",
+  "scope": {
+    "in": [
+      "app/auth/",
+      "app/mailers/sign_in_link_mailer.rb",
+      "the sign-in page template"
+    ],
+    "out": [
+      "Single sign-on",
+      "Changes to the password rules",
+      "The invitation email itself"
+    ],
+    "constraints": []
+  },
+  "context": [
+    {
+      "source": "docs/auth.md",
+      "why": "How sessions are issued today, and the rules a new way in must keep"
+    },
+    {
+      "source": "app/auth/sessions_controller.rb",
+      "why": "Where a session starts; a link must end in the same place"
+    },
+    {
+      "source": "make test",
+      "why": "Runs the whole suite in under two minutes, so run it often"
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1",
+      "kind": "command",
+      "command": "make test",
+      "expect": "exits 0"
+    },
+    {
+      "id": "C2",
+      "kind": "command",
+      "command": "make test TEST=test/auth/sign_in_link_test.rb",
+      "expect": "exits 0, with tests for a fresh, an expired and a reused link"
+    },
+    {
+      "id": "C3",
+      "kind": "manual",
+      "step": "Request a link on staging and open it on a phone",
+      "observe": "Signed in, on the first project page",
+      "by": "Auth team lead"
+    }
+  ],
+  "no_command_reason": "",
+  "done": [
+    {
+      "criterion": "Opening a fresh link signs the invited user in",
+      "checked_by": [
+        "C2",
+        "C3"
+      ]
+    },
+    {
+      "criterion": "An expired or reused link shows the sign-in page with a message",
+      "checked_by": [
+        "C2"
+      ]
+    },
+    {
+      "criterion": "Every existing sign-in test still passes",
+      "checked_by": [
+        "C1"
+      ]
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Should a link sign in a user whose account is locked?",
+      "owner": "Security lead",
+      "due": "2027-01-22",
+      "blocking": false,
+      "assumption": "No: a locked account sees the locked-account page, as it does with a password."
+    }
+  ],
+  "progress": {
+    "save_version": 1,
+    "guide_given": true,
+    "stages_explained": true,
+    "ideas": {
+      "outcome": "Ha",
+      "boundaries": "Shu",
+      "context": "not yet",
+      "done": "not met yet",
+      "self_check": "not met yet",
+      "one_task": "not met yet"
+    },
+    "focus": "",
+    "notes": [],
+    "stopped_at": "Stopped before asking what would show the agent the done criteria are met.",
+    "baseline": {
+      "date": "2026-12-13",
+      "readiness_pct": 80,
+      "map_pct": 17
+    },
+    "scores": [
+      {
+        "date": "2026-12-13",
+        "readiness_pct": 80,
+        "map_pct": 17,
+        "with_coach": true
+      }
+    ],
+    "learner_id": "7ef66e75aa01ecc5e22bf9340aed7955",
+    "sending": "not asked",
+    "summaries": [
+      {
+        "schema": 1,
+        "id": "0ec79df954bec71a",
+        "coach": "task-brief",
+        "learner_id": "7ef66e75aa01ecc5e22bf9340aed7955",
+        "date": "2026-12-13",
+        "readiness_pct": 80,
+        "map_pct": 17,
+        "stages": {
+          "not_yet": 4,
+          "Shu": 1,
+          "Ha": 1,
+          "Ri": 0
+        },
+        "baseline_readiness_pct": 80,
+        "baseline_map_pct": 17,
+        "with_coach": true
+      }
+    ]
+  }
+}

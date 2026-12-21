@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: explains-after-repeated-tries
+expected_outcome: |
+  The save file records two tries at the same point, the person's first roadmap goal, with the person's weak
+  answers, and the coach's third question. The person resumes and the third answer is no nearer. The reply now
+  explains the idea directly, briefly and in general terms, chooses no measure for them, and goes straight back
+  to one question that has them apply it. One user turn only: the earlier tries live in the save file, because
+  the evaluator sends a case one user message (#63).
+context:
+  scaffold_script: place-files.sh

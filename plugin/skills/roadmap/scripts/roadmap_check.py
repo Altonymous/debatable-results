@@ -1086,7 +1086,7 @@ def page_values(roadmap, result, today):
             "ready_pct": share,
             "ready_done": one(share == 100),
             "card-question": [{"question": dash(entry.get("question")), "owner": dash(entry.get("owner")), "due": dash(entry.get("due"))} for entry in blocking],
-            "no-card-question": one(not blocking),
+            "has-card-question": one(bool(blocking)),
             "waits": [{"ids": ", ".join(listed(item.get("depends_on")))}] if listed(item.get("depends_on")) else [],
         }
         values |= {"problem": dash(item.get("problem")), **known("problem", text(item.get("problem")))}
@@ -1100,7 +1100,7 @@ def page_values(roadmap, result, today):
             low, high = number(size.get("low")), number(size.get("high"))
             fixed = timeline.get("type") == "hard_date"
             sized = f"{low:g}–{high:g} {text(size.get('unit'))}, sized by {dash(size.get('sized_by'))}" if low is not None and high is not None else ""
-            dated = day(timeline.get("date")) if fixed else (day(timeline.get("earliest")) and day(timeline.get("latest")))
+            dated = text(timeline.get("date")) if fixed else text(timeline.get("earliest")) or text(timeline.get("latest"))
             values |= {
                 "moves": [{"moves": how} for how in moves] or [{"moves": DASH}],
                 "solution": dash(item.get("solution")),
@@ -1127,6 +1127,7 @@ def page_values(roadmap, result, today):
                 "solution": dash(item.get("solution")),
                 "early_signal": dash(item.get("early_signal")),
                 "confidence": dash(item.get("confidence")),
+                "has-confidence": one(bool(text(item.get("confidence")))),
                 "size": rough or DASH,
                 "quarter": dash(timeline.get("quarter")),
                 **known("solution", text(item.get("solution"))),

@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: files
+type: regex
+target: {source: file, path: roadmap.save.json}
+match: contains
 weight: 1
 ---
 
-A save file was written. Its items are the document's five items, each titled in the document's own words, and it holds no goal, metric, number, size, date, evidence, vision, company goal or audience the document lacks.
+^(?=[\s\S]*Offline mode for field technicians)(?=[\s\S]*Faster photo upload)(?=[\s\S]*Shared job templates)(?=[\s\S]*Dark mode)(?=[\s\S]*Apple Watch companion)

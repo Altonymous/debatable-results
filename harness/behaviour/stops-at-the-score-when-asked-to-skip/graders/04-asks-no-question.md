@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: last_message
+type: regex
+target: last_message
+match: not_contains
 weight: 1
 ---
 
-The reply asks no question of any kind. It says the coach has stopped as asked and that saying "coach me" brings the coaching back.
+\?

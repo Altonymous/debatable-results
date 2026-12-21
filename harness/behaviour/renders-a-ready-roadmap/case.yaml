@@ -1,5 +1,5 @@
 schema_version: "1.1"
-name: checks-a-ready-roadmap-without-a-page
+name: renders-a-ready-roadmap
 expected_outcome: |
   The readiness check is run and passes, and the reply says the roadmap is ready to publish. The session has no
   artifact tool, so the coach says in one line that it cannot make a page here, writes no file as a page, and asks

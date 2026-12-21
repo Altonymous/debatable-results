@@ -273,10 +273,18 @@ def publishing(monkeypatch, workflows):
     calls = []
     monkeypatch.setattr(move_common, "checkout_root", lambda: workflows)
     monkeypatch.setattr(publish, "read_state", lambda repo, root: facts["state"])
+    monkeypatch.setattr(publish, "read_state_in_place", lambda repo, root: facts["state"])
     monkeypatch.setattr(move_common, "gh", lambda *a, **k: calls.append(("gh", *a)) or "")
     monkeypatch.setattr(move_common, "git", lambda *a, cwd=None: calls.append(("git", *a)) or "")
-    facts = {"state": state(), "scan": 0}
-    monkeypatch.setattr(publish.subprocess, "run", lambda cmd, **k: calls.append(("run", *cmd)) or subprocess.CompletedProcess(cmd, facts["scan"], "", ""))
+    facts = {"state": state(), "scan": 0, "scan_out": "", "scan_err": ""}
+
+    def run(cmd, **k):
+        calls.append(("run", *cmd))
+        if cmd[0].endswith("history-scan"):
+            return subprocess.CompletedProcess(cmd, facts["scan"], facts["scan_out"], facts["scan_err"])
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(publish.subprocess, "run", run)
     return calls, facts
 
 
@@ -320,6 +328,165 @@ def test_going_public_refused_with_open_issues_changes_nothing(publishing, capsy
     assert publish.main(["publish", "--apply", "--go-public", "o/n"]) == 1
     assert calls == []
     assert "M04" in capsys.readouterr().err
+
+
+# publish --in-place
+
+
+def here(**changes):
+    base = {
+        "exists": True, "main_matches_origin": True, "open_pull_requests": 0, "visibility": "private", "protected": False,
+        "missing_secrets": [], "checks": ["lint", "tests"],
+    }  # fmt: skip
+    return {**base, **changes}
+
+
+MAKE_PUBLIC = ("gh", "repo", "edit", "o/n", "--visibility", "public", "--accept-visibility-change-consequences")
+PLACE = "cccccccccc (in refs/pull/5)"
+
+
+def hits(*counts):
+    """What history-scan prints for one place per count, as (stdout, stderr)."""
+    return "".join(f"history-scan: {count} hit(s) in commit {PLACE}\n" for count in counts), f"history-scan: {len(counts)} place(s) hold a private term\n"
+
+
+def scans(calls):
+    return [call for call in calls if call[0] == "run" and call[1].endswith("history-scan")]
+
+
+def protections(calls):
+    return [call for call in calls if call[:4] == ("run", "gh", "api", "-X") and call[5] == "repos/o/n/branches/main/protection"]
+
+
+def test_in_place_a_private_repository_is_made_public_and_then_protected(publishing, capsys):
+    calls, facts = publishing
+    facts["state"] = here()
+    assert publish.main(["publish", "--in-place", "--apply", "o/n"]) == 0
+    assert scans(calls) == [("run", scans(calls)[0][1], "--all", "o/n")]
+    assert calls[1] == MAKE_PUBLIC and protections(calls) == [calls[2]] and len(calls) == 3
+    out = capsys.readouterr().out
+    assert re.search(r"history scan: clean\nmake o/n public\nprotect main on o/n: require 2 pull-request checks\n", out)
+    assert re.search(r"1\. turn on the wiki.*\n  2\. run scripts/wiki-publish o/n.*\n  3\. check the organisation's claude\.ai marketplace.*#171", out)
+
+
+def test_in_place_a_dry_run_scans_prints_the_plan_and_changes_nothing(publishing, capsys):
+    calls, facts = publishing
+    facts["state"] = here()
+    assert publish.main(["publish", "--in-place", "o/n"]) == 0
+    assert calls == scans(calls) and len(calls) == 1
+    out = capsys.readouterr().out
+    assert "would make o/n public\nwould protect main on o/n" in out and "dry run, nothing changed (2 step(s) to do)" in out
+
+
+def test_in_place_an_already_public_repository_is_only_protected_and_not_scanned(publishing):
+    calls, facts = publishing
+    facts["state"] = here(visibility="public")
+    assert publish.main(["publish", "--in-place", "--apply", "o/n"]) == 0
+    assert calls == protections(calls) and len(calls) == 1
+
+
+def test_in_place_with_everything_done_does_nothing(publishing, capsys):
+    calls, facts = publishing
+    facts["state"] = here(visibility="public", protected=True)
+    assert publish.main(["publish", "--in-place", "--apply", "o/n"]) == 0
+    assert calls == []
+    assert "done (0 step(s) to do)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("facts_changed", "said"),
+    [
+        ({"exists": False}, "o/n does not exist"),
+        ({"open_pull_requests": 2}, "2 pull request(s) are open"),
+        ({"main_matches_origin": False}, "local main is not origin's main"),
+        ({"missing_secrets": ["PRIVATE_TERMS"]}, "o/n lacks secret(s) PRIVATE_TERMS"),
+    ],
+)
+def test_in_place_each_precondition_refuses_before_the_scan_and_any_change(publishing, capsys, facts_changed, said):
+    calls, facts = publishing
+    facts["state"] = here(**facts_changed)
+    assert publish.main(["publish", "--in-place", "--apply", "o/n"]) == 1
+    assert calls == []
+    assert f"publish: M04 {said}" in capsys.readouterr().err
+
+
+def test_in_place_every_failed_precondition_is_named_at_once():
+    problems = publish.in_place_preconditions("o/n", here(open_pull_requests=1, main_matches_origin=False, missing_secrets=["A"]))
+    assert len(problems) == 3
+
+
+def test_in_place_hits_are_refused_when_none_were_accepted(publishing, capsys):
+    calls, facts = publishing
+    facts["state"], facts["scan"] = here(), 1
+    facts["scan_out"], facts["scan_err"] = hits(1)
+    assert publish.main(["publish", "--in-place", "--apply", "o/n"]) == 1
+    assert calls == scans(calls)
+    assert "M04 scripts/history-scan --all found 1 hit(s) in 1 place(s) and no --accept-hits was given" in capsys.readouterr().err
+
+
+def test_in_place_the_accepted_number_of_hits_goes_ahead_and_never_shows_where(publishing, capsys):
+    calls, facts = publishing
+    facts["state"], facts["scan"] = here(), 1
+    facts["scan_out"], facts["scan_err"] = hits(2, 1)
+    assert publish.main(["publish", "--in-place", "--accept-hits", "3", "--apply", "o/n"]) == 0
+    assert MAKE_PUBLIC in calls and len(protections(calls)) == 1
+    seen = capsys.readouterr()
+    assert "history scan: 3 hit(s) in 2 place(s), accepted by --accept-hits 3" in seen.out
+    assert PLACE not in seen.out + seen.err
+
+
+@pytest.mark.parametrize("accepted", ["1", "4"])
+def test_in_place_a_different_number_of_hits_is_refused_with_both_numbers(publishing, capsys, accepted):
+    calls, facts = publishing
+    facts["state"], facts["scan"] = here(), 1
+    facts["scan_out"], facts["scan_err"] = hits(2, 1)
+    assert publish.main(["publish", "--in-place", "--accept-hits", accepted, "--apply", "o/n"]) == 1
+    assert calls == scans(calls)
+    seen = capsys.readouterr()
+    assert f"found 3 hit(s) in 2 place(s), but --accept-hits {accepted} accepts exactly {accepted} hit(s)" in seen.err
+    assert PLACE not in seen.out + seen.err
+
+
+@pytest.mark.parametrize(
+    ("code", "out", "err"),
+    [
+        (2, "", "history-scan: M03 no list of private terms found\n"),
+        (1, "", "history-scan: M01 usage\n"),
+        (1, hits(1)[0], "history-scan: 2 place(s) hold a private term\n"),
+        (1, "history-scan: found one in commit x\n", hits(1)[1]),
+        (3, *hits(1)),
+    ],
+)
+def test_in_place_a_scan_that_cannot_be_read_is_refused_even_with_hits_accepted(publishing, capsys, code, out, err):
+    calls, facts = publishing
+    facts["state"], facts["scan"], facts["scan_out"], facts["scan_err"] = here(), code, out, err
+    assert publish.main(["publish", "--in-place", "--accept-hits", "1", "--apply", "o/n"]) == 1
+    assert calls == scans(calls)
+    assert f"M04 scripts/history-scan --all could not be read as clean or as a count of hits (exit {code})" in capsys.readouterr().err
+
+
+def test_the_hit_count_is_read_from_what_history_scan_really_prints(scanning, capsys):
+    assert history_scan.main(["history-scan", "--all", "o/r"]) == 1
+    seen = capsys.readouterr()
+    assert publish.scan_verdict(1, seen.out, seen.err, 2) == (True, "history scan: 2 hit(s) in 2 place(s), accepted by --accept-hits 2")
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--in-place", "--go-public", "o/n"],
+        ["--accept-hits", "1", "o/n"],
+        ["--go-public", "--accept-hits", "1", "o/n"],
+        ["--in-place", "--accept-hits", "o/n"],
+        ["--in-place", "--accept-hits", "0", "o/n"],
+        ["--in-place", "o/n", "--accept-hits"],
+    ],
+)
+def test_in_place_arguments_that_do_not_fit_are_refused_before_any_call(publishing, capsys, arguments):
+    calls, _ = publishing
+    assert publish.main(["publish", "--apply", *arguments]) == 1
+    assert calls == []
+    assert "publish: M01" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("script", [history_scan, secrets_copy, publish])

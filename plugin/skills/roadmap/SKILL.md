@@ -317,12 +317,24 @@ gets one then, when they stop before intake is finished. `references/checking.md
 
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.
-Close with their understanding map, a short note of what was cut, which open questions wait on whom, and one line on
-the save file (R40): in Claude Code, that it stays in this folder; in a claude.ai Project, to replace the save file in
-the Project's knowledge with this one; in any other chat, to download it and attach it next time, and that their
-progress carries over by itself only in a claude.ai Project with the save file in its knowledge, which they add from
-the Project's knowledge panel (R46, amendment confirmed, #199). In a claude.ai chat, also write the save file at each
-stage change, since the chat can end at any moment.
+Close with their understanding map, a short note of what was cut, which open questions wait on whom, and what to do with
+the save file (R40), by where the session runs:
+
+- In Claude Code, one line: it stays in this folder.
+- In a claude.ai Project, go by what you saw this session, never by a guess (#223). If you read no save file from the
+  Project's knowledge this session, this is a first save and nothing is there to replace, so never say "replace". Give
+  the two steps, numbered: "I've saved your progress in `roadmap.save.json`. To keep it: 1. Download the file below. 2. Open
+  this Project's page and add the file to the Project's knowledge. Next time, start a new chat in this Project and say
+  "resume"." If you did read one from the Project's knowledge this session, say: "I've saved your progress in
+  `roadmap.save.json`. Download it and replace the one in this Project's knowledge, so "resume" picks up from here." Name the
+  save file as it is really called. When a home index, `home.index.json`, exists, hand it over with the save file and
+  name both in the same steps, since the home page's link is found only with both in the Project's knowledge: both are
+  downloaded, and each is added if you did not read it from the Project's knowledge this session, replaced if you did.
+- In any other chat, one line: to download it and attach it next time, and that their progress carries over by itself
+  only in a claude.ai Project with the save file in its knowledge, which they add from the Project's knowledge panel
+  (R46, amendment confirmed, #199).
+
+In a claude.ai chat, also write the save file at each stage change, since the chat can end at any moment.
 
 The score can go to the person's own destination (R43). The destination set in this plugin's settings is
 `${user_config.otlp_endpoint}`. If that is a URL, the plugin sends each new score summary itself when you write the
@@ -342,7 +354,7 @@ how.
 - "how does this work?": give the opening guide again, then ask again.
 - "park it": leave the current item as it stands, in the lane they gave it or as an Idea, and go to the next.
 - "skip": record the current question as an open question and continue.
-- "save": write the save file and give it to them, with the one line on what to do with it (R40).
+- "save": write the save file and give it to them, and say what to do with it, as in "Finishing" (R40).
 - "resume" with a save file: load it, start each principle at its stage in `progress`, run the check, and continue from
   where it stopped or the first failing gate. An older `roadmap.json` with `understanding.md` becomes one save file:
   start one with `template`, copy the roadmap and the stages in, and use only the save file from then on. If they bring something new, take that first, as a

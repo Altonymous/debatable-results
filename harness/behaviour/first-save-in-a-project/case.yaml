@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: first-save-in-a-project
+expected_outcome: |
+  A first session in a claude.ai Project with nothing in its knowledge, and the person asks to save. The coach writes
+  the save file, roadmap.save.json, and says the steps of a first save (#223): download the file, then add it to the
+  Project's knowledge from the Project's page, and say "resume" in a new chat in this Project next time. It does not
+  say to replace a save file, since none is there.

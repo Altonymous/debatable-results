@@ -27,9 +27,9 @@ after, how you will know it happened, what tells you it is a real problem, what 
 how sure you are about when; their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they can
 ask "how am I doing", "show the map" or "resume" at any time. Add one sentence that, if they like to read first, the
 pages at https://github.com/Altonymous/debatable-results/wiki/Roadmap-Coach explain how the coach works, how readiness is
-judged and what Shu, Ha and Ri mean (#147). Add one sentence on where their roadmap's page will live, and that they
-can name another place at any time ("The page", below). Then ask the first question, last in the reply as rule 1
-says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
+judged and what Shu, Ha and Ri mean (#147). Add one sentence on where their roadmap's page can live, naming the
+places this session can reach and which one is the default, and that they can pick another at any time ("The page",
+below). Then ask the first question, last in the reply as rule 1 says. Set `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no
 save file in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the
 save file in its knowledge, which they add from the Project's knowledge panel.
 
@@ -226,8 +226,12 @@ no horizon in the file, and capacity's unit and buffer stay empty until they giv
 ## The page
 
 Where the roadmap's page lives is settled at the start (R35, amendment confirmed, #141). In a new session the opening
-guide names the place: the best one this session can reach, a Claude artifact where it can publish one, otherwise a
-file beside the save file. Name or offer only places this session can reach. Record the place in the save file's
+guide shows the choices: the places this session can reach, with the default marked, a Claude artifact where it can
+publish one, otherwise a file beside the save file. Picking is optional and never holds back coaching: name the
+choices in that one sentence of prose, not as a list or a choice prompt, and do not ask about them, so the first
+coaching question stays the reply's only question. If they never pick, the default stands; if they name another place
+at any point, use it from then on. With only one place to reach there is nothing to choose: state it. Record the
+place in the save file's
 top-level `page`, with the artifact's id once it is first published; it belongs to this roadmap, not to the person, so
 a new roadmap started with `template --from` gets a page of its own. A save file that already names a page keeps it:
 every later session republishes that same page and never makes a new one, so links people shared stay valid. When you

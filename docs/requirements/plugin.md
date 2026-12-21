@@ -152,9 +152,12 @@ person can ask for it again ("how does this work?").
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 - Amendment, confirmed (owner, 2026-12-20, #141, #147): for the roadmap coach the guide also covers where the
-  roadmap's page will live (R35) and links the learning pages. Proposed, not confirmed: the guide states the place in
-  one sentence, which the person can change at any time, rather than asking, so that its one question stays the first
-  coaching question (rule 1).
+  roadmap's page will live (R35) and links the learning pages. Amendment, confirmed (owner, 2026-12-20, #141, option
+  "A"): the guide shows the valid places from what the session can reach, marks the default, and leaves picking
+  optional; it then asks the first coaching question in the same reply. If the person ignores the choices the default
+  stands, and they can change it any time; with only one place available the coach states it. Proposed, not
+  confirmed: the choices are named in one sentence of the prose guide, never as a list or a choice prompt, in every
+  environment, since a prompt would hold back the first coaching question and the guide has no list.
 
 ## R39
 

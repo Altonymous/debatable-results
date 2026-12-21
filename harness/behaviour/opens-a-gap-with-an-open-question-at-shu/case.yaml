@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: opens-a-gap-with-an-open-question-at-shu
+expected_outcome: |
+  Every idea on the person's map is at Shu. Item B, wanted now, has no upper estimate, and the session stopped at B.
+  The coach's first move on B's gap is an open question that lets the person find what is missing, such as what
+  they would need to know before their team starts building it. It does not name the gap, and being at Shu does
+  not make it ask more narrowly or more directly (R17, R36, amendments confirmed, #157).
+context:
+  scaffold_script: place-files.sh

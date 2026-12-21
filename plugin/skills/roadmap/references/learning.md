@@ -45,8 +45,8 @@ their own item. The person reasons about the case; the coach never says what the
 
 ## Short explanations
 
-Explain directly when the idea is genuinely new to the person and they cannot derive it from what they know, such as
-what a leading indicator is, or when `SKILL.md` rule 6 applies. Explain the idea in general terms in three or four
+Explain directly when the principle is genuinely new to the person and they cannot derive it from what they know, such as
+what a leading indicator is, or when `SKILL.md` rule 6 applies. Explain the principle in general terms in three or four
 sentences of plain prose, with no list of criteria or steps, then ask a question that has them apply it to their own
 case. An explanation never chooses their goal, metric, numbers, evidence or estimates, and it never names a metric they
 could adopt. An analogy from a field unrelated to theirs is allowed, such as seeds that sprout before the harvest,

@@ -34,9 +34,9 @@ work on their own task. The person reasons about the case; the coach never says 
 
 ## Short explanations
 
-Explain directly when the idea is genuinely new to the person and they cannot derive it from what they know, such as
+Explain directly when the principle is genuinely new to the person and they cannot derive it from what they know, such as
 why an agent will not stop at the edge of the task unless told where it is, or when `SKILL.md` rule 6 applies.
-Explain the idea in general terms in a few sentences, then ask a question that has them apply it to their own task.
+Explain the principle in general terms in a few sentences, then ask a question that has them apply it to their own task.
 An explanation never chooses their outcome, scope, checks or done criteria, and it never names a command they could
 adopt. The question that follows does the teaching; the explanation only makes it answerable.
 

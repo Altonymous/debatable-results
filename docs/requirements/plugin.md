@@ -218,8 +218,7 @@ change has no line.
   person reads them: in what a coach says, the map, the pages, the learning pages and the scripts' messages. Where
   this rule and R38, R39 and R42 say "idea" of the map, read "principle". Items with no lane stay Ideas. The save
   file's key `progress.ideas`, the score summary's fields and the names of what is sent do not change, so saved
-  progress and sent scores keep their shape. Proposed, not confirmed: "idea" stays as an ordinary word where a coach
-  explains something new to the person, which need not be one of the map's principles.
+  progress and sent scores keep their shape.
 - Amendment, confirmed (owner, 2026-12-21, #146), what the task brief's page shows for a missing part: shown a row of
   the missing parts' names under the outcome, the owner answered "This is not how the roadmap page shows missing
   things.", so the brief's page follows the roadmap page's rule. A part that is ready shows nothing. A value that is

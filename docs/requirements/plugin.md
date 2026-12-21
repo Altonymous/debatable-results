@@ -156,6 +156,15 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   asked for before intake is done: A, the coach says in one line it arrives after these first parts and publishes
   nothing?", the owner answered "B, publish on request": when the person asks for the roadmap's page, during intake
   too, the coach publishes it then, the script's output unchanged, and shows the link.
+- Amendment, confirmed (owner, 2026-12-21, #192), the home page at the start, for every coach: asked "Is 'the home
+  page is linked when a coach starts' a decided rule for both coaches?", the owner answered "for all coaches and
+  future coaches". Every coach in the plugin, and any coach added later, links the person's home page when a session
+  starts, where a home index sits beside the save file. The amendment above stands for the roadmap coach: a person
+  with no home index has no home page to link at the start, and theirs is created and shown when intake is finished.
+  Asked "Confirm the proposed part: one-line welcome back with the link before the guide, and a first-time task-brief
+  person's home page created at the end?", the owner answered "Yes, confirm" (owner, 2026-12-21, #192): the link
+  comes in one line of welcome back, before the guide (R38) or, in a resumed session, before the coach's question;
+  and the task-brief coach first publishes a home page for a person with none when it finishes.
 
 ## R36
 
@@ -266,6 +275,9 @@ person can ask for it again ("how does this work?").
   the learning pages; saving in a claude.ai Project is said at the end (R46); the six questions are on the learning
   pages. Where the session cannot publish an artifact, the guide still says so in one line (#183). "how does this
   work?" still gives the guide again.
+- Amendment, confirmed (owner, 2026-12-21, #192), the learning pages' link in every guide: asked "Should both coaches'
+  opening guides give the learning-page link?", the owner answered "yes". The task-brief coach's guide gives the link
+  to its learning page too, inside its four to six sentences; the rest of its guide is unchanged.
 
 ## R39
 

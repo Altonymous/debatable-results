@@ -25,11 +25,17 @@ with no list: you ask one question at a time and never supply their answers; the
 script judges ready and which you publish as a Claude artifact; a good brief answers six questions, named without
 defining them: what will be true when it is done, what the agent must leave alone, what a newcomer must read first, how
 you will see that it is done, how the agent can check its own work, and whether this is one piece of work or several;
-their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they can ask "how am I doing", "show
-the map" or "resume" at any time. Then ask the first question, last in the reply as rule 1 says. Set
+their progress shows on the understanding map, and what Shu, Ha and Ri mean; they can ask "how am I doing", "show
+the map" or "resume" at any time; and where to read first, the pages at
+https://github.com/Altonymous/debatable-results/wiki/Task-Brief-Coach (R38, amendment confirmed, #192). Then ask the
+first question, last in the reply as rule 1 says. Set
 `progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no save file
 in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the save file
 in its knowledge, which they add from the Project's knowledge panel.
+
+If a home index, `home.index.json`, already sits beside the save file, link the person's home page at the start with a
+one-line welcome back, before the guide or, in a resumed session, before your question (R35, amendment confirmed,
+#192). A person with no home index has no home page to link yet (`references/checking.md`, "The home page").
 
 If they already have a description of the work (an issue, a ticket, a pasted prompt), put it into the brief file with
 every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of

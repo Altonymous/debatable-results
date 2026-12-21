@@ -14,10 +14,10 @@ answer by answer.
 
 ## How a session goes
 
-The coach opens with a short guide, then asks its first question. The first question asks what has happened that made
-you want this work done. If you bring a description of the work,
-such as an issue, a ticket or a pasted prompt, the coach reads it, keeps your words, and asks about what you wrote
-rather than accepting it as it stands.
+If you already have a home page listing your documents, the coach links it first. It then opens with a short guide,
+which says where these pages are, and asks its first question: what has happened that made you want this work done. If
+you bring a description of the work, such as an issue, a ticket or a pasted prompt, the coach reads it, keeps your
+words, and asks about what you wrote rather than accepting it as it stands.
 
 ## What a ready brief has
 
@@ -72,3 +72,17 @@ How each stage is earned is on [Scoring and the understanding map](Scoring-And-T
 ## What the coach does not do
 
 It does not write the brief's content for you, choose the outcome, the paths or the checks, or do the task itself.
+
+## Sources
+
+The way the coach asks, one question at a time with strict acceptance, follows the
+[Socratic tutor skill](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md) published by
+Jane Street under the MIT licence; no text from it is included. The stages on the understanding map are Shu, Ha and
+Ri, which Alistair Cockburn brought into software; [Shu-Ha-Ri](Shu-Ha-Ri) gives its sources. What a ready brief has,
+and the six ideas, are this plugin's own reading of what an agent needs when it starts with nothing but the brief.
+
+To read further on handing work to a coding agent: Anthropic's
+[Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) covers telling an agent what it
+cannot see and giving it a check to run, and its
+[Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+explains why what an agent is given to read decides what it can do.

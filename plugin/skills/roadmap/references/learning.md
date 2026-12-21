@@ -19,7 +19,7 @@ needs it, such as the first item they want their team to work on soon, never tau
 | Prioritising against the goal | What do you do first? | Judge an item by how it moves the goal it sits under, including a request that arrives as a solution |
 | Sizing with engineering | How big is each piece? | Say why a size comes from the people who build it, and what a range and a confidence say that a single date does not |
 | Horizons and confidence | How sure are you about when? | Say why work further out carries less precision, and what a date on unsized work does to trust |
-| Direction before items | What does the roadmap need before any item? | Say why the vision, goals, timeframe and audience come first, and spot an item the roadmap's direction cannot judge |
+| Direction before items | What does the roadmap need before any item? | Say why the audience, timeframe, vision and goals come first, and spot an item the roadmap's direction cannot judge |
 | Why work starting soon is estimated | What does work starting soon need? | Say why work the team starts soon needs the builders' estimate, earliest and latest dates and an owner |
 | Why the work after that asks a question | What must you learn before it starts? | Say why work wanted after that carries the question it must answer and an early signal instead of dates |
 | Why later work has no date | Why does later work carry no date? | Say why a date on work further out breaks trust, and what tells the team when to look at it again |

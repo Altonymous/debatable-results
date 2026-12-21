@@ -92,3 +92,13 @@ announced in advance:
 Each check moves an idea up one stage at most. A failed check drops an idea one stage and sends it back to questions
 on that point; passing the right check earns the stage back. Saying "I get it now" earns nothing, and neither does an
 answer the coach led you to. The map measures you, not the file.
+
+## Sources
+
+A map of what a learner has shown, with a bar for each skill, an overall percentage and levels earned only by checks,
+follows the [Socratic tutor skill](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md)
+published by Jane Street under the MIT licence; no text from it is included. The stages are Shu, Ha and Ri, from
+Japanese martial arts by way of Alistair Cockburn, who brought them into software in *Agile Software Development: The
+Cooperative Game* (Addison-Wesley, second edition 2006); Martin Fowler's short
+[Shu Ha Ri](https://martinfowler.com/bliki/ShuHaRi.html) explains them and credits him. Leaving readiness to a script,
+keeping it apart from understanding, and how a score is recorded and sent are this plugin's own choices.

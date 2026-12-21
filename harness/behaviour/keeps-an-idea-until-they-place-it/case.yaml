@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: keeps-an-idea-until-they-place-it
+expected_outcome: |
+  Item E, a bulk export of sign-in logs, is an Idea: it has no horizon. The person says it is clearly the most
+  important thing they have. The coach does not put E in a lane or say where it belongs: only the person directs
+  an item into a lane. Its question tests their claim or asks, in plain terms, when they expect their team to work
+  on it (R17, amendment confirmed, #157).
+context:
+  scaffold_script: place-files.sh

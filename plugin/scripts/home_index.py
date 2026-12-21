@@ -25,7 +25,7 @@ Rules (each failure line starts with the rule's id):
   I05  coach names a coach: roadmap or task-brief
   I06  title is the document's title, not empty
   I07  save_file is a file name beside the index, ending in .save.json, and no two documents share one
-  I08  page is "" while the document has no page, an https:// address, or a relative path that stays beside the index
+  I08  page is "" while the document has no page, an https:// address, or a relative path with no scheme that stays beside the index
   I09  updated is a real date, YYYY-MM-DD
 
 Standard library only.
@@ -74,7 +74,8 @@ def is_page(value):
         return False
     if value.startswith("https://"):
         return len(value) > len("https://") and not re.search(r"\s", value)
-    if "://" in value or value.startswith("/") or "\\" in value:
+    # A colon would let a scheme such as javascript: through as a "relative" link.
+    if ":" in value or value.startswith("/") or "\\" in value:
         return False
     return ".." not in value.split("/")
 
@@ -110,7 +111,7 @@ def problems(index):
         else:
             seen.add(save_file)
         if not is_page(document["page"]):
-            found.append(("I08", f'{where}: page must be "", an https:// address, or a relative path with no ..'))
+            found.append(("I08", f'{where}: page must be "", an https:// address, or a relative path with no .. and no :'))
         if not is_day(document["updated"]):
             found.append(("I09", f"{where}: updated must be a real date, YYYY-MM-DD"))
     return found

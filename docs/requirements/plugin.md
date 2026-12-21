@@ -102,7 +102,8 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   shows the link only at the first publish, when a row first reaches ready, when asked, and at the end with a one-line
   summary. The save file records the page, so every later session republishes the same one, and a session that picks
   up a save file says when it was last saved. A home page beside the save files is linked at the start and refreshed
-  at the end.
+  at the end. Proposed, not confirmed: the place is recorded in the save file's top-level `page`,
+  `{"where", "id"}`, and that key is the one source of the page's link; `render` does not read it yet.
 
 ## R36
 

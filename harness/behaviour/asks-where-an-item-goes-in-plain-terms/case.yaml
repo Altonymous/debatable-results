@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: asks-where-an-item-goes-in-plain-terms
+expected_outcome: |
+  Item E, a bulk export of sign-in logs, is an Idea with no horizon. The person wants to decide where it goes. The
+  coach asks when they expect their team to work on it, in plain terms, and never names a lane, field or gate in
+  what it asks. It does not choose for them (R17, amendment confirmed, #157).
+context:
+  scaffold_script: place-files.sh

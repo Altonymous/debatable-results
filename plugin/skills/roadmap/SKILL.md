@@ -231,9 +231,9 @@ publish one, otherwise a file beside the save file. Picking is optional and neve
 choices in that one sentence of prose, not as a list or a choice prompt, and do not ask about them, so the first
 coaching question stays the reply's only question. If they never pick, the default stands; if they name another place
 at any point, use it from then on. With only one place to reach there is nothing to choose: state it. Record the
-place in the save file's
-top-level `page`, with the artifact's id once it is first published; it belongs to this roadmap, not to the person, so
-a new roadmap started with `template --from` gets a page of its own. A save file that already names a page keeps it:
+place in the save file's top-level `page` (proposed, not confirmed: its shape and whether it is the one source of the
+page's link), with the artifact's id once it is first published; it belongs to this roadmap, not to the person, so a
+new roadmap started with `template --from` gets a page of its own. A save file that already names a page keeps it:
 every later session republishes that same page and never makes a new one, so links people shared stay valid. When you
 pick up an existing save file, say in one line when it was last saved, since two sessions on one roadmap at once
 overwrite each other.
@@ -266,6 +266,9 @@ Then update the page in the place chosen at the start, and never ask where again
 names no place, such as one saved before the place was settled at the start, gets the question now (R35), offering
 only what this environment has; with no preference, write the page beside the save file. `references/checking.md`
 says how. Keep the save file with the page.
+
+An HTML page, such as an artifact or an `.html` file, is printed by the script's `render --html` from
+`assets/roadmap-template.html`; publish it unchanged (`references/checking.md`).
 
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.

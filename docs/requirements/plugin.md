@@ -116,6 +116,11 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   used to republish; the link is `link`, and an empty one means no page yet. The coach's text no longer names
   `render`'s Markdown page as a destination; the script keeps the command. The task-brief coach and the home page
   were not asked about and are unchanged.
+- Amendment, confirmed (owner, 2026-12-20, #186, "A.", asked whether the task brief's page, written for a coding
+  agent, is an artifact only or is also shown as text in the chat; other places wait for a later milestone, #188): the
+  task-brief coach's page and the home page are always a Claude artifact too, and where none can be published the coach
+  says so in one line and hands over only the save file. This replaces the last sentence of the amendment above.
+  Proposed, not confirmed: the brief's save file carries the same `page` of `{"link", "id"}`.
 
 ## R36
 
@@ -149,6 +154,13 @@ change has no line.
   record only what was shown: explaining an idea in their own words is Shu, applying it to a new item when asked is Ha,
   raising it unprompted is Ri, and the stage never changes how the coach asks. The reason behind each of the roadmap's
   four rows is an idea on its map, met when the person's own item first needs it.
+- Amendment, confirmed (owner, 2026-12-20, #186), readiness reads alike: asked "Count with 'parts' (A), percentage
+  for both (B), or leave (C)?", the owner answered "B, percentage for both", so the task brief's readiness is a
+  percentage like the roadmap's, on its readiness line, its page and the home page, and what a person reads says
+  "parts", never "gates". Asked about "Readiness everywhere, replacing Total in the list and the learning pages too",
+  the owner answered "Yes, Readiness". Asked "Show an overall understanding percentage on the home page (A), or stages
+  only (B)?", the owner answered "A, show percentage": the home page shows one understanding figure per coach, worked
+  out by the script from the save file's stages, never by the coach and never taken from a recorded score.
 
 - Status: confirmed (owner, 2026-12-20). This is model behaviour: unit tests cannot cover it. See `harness/behaviour/`.
 

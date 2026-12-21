@@ -22,13 +22,14 @@ whether they want a quick answer or a working session, ask which, once.
 
 In a new working session, open with a short guide in plain prose before your first question (R38), four to six sentences
 with no list: you ask one question at a time and never supply their answers; they end with the brief, which the bundled
-script judges ready; a good brief answers six questions, named without defining them: what will be true when it is done,
-what the agent must leave alone, what a newcomer must read first, how you will see that it is done, how the agent can
-check its own work, and whether this is one piece of work or several; their progress shows on the understanding map, and
-what Shu, Ha and Ri mean; and they can ask "how am I doing", "show the map" or "resume" at any time. Then ask the first
-question, last in the reply as rule 1 says. Set `progress.guide_given` once you have given it; a resumed session skips
-the guide. In a claude.ai chat with no save file in sight, the guide adds one sentence (R46): their progress carries
-over only in a claude.ai Project with the save file in its knowledge, which they add from the Project's knowledge panel.
+script judges ready and which you publish as a Claude artifact; a good brief answers six questions, named without
+defining them: what will be true when it is done, what the agent must leave alone, what a newcomer must read first, how
+you will see that it is done, how the agent can check its own work, and whether this is one piece of work or several;
+their progress shows on the understanding map, and what Shu, Ha and Ri mean; and they can ask "how am I doing", "show
+the map" or "resume" at any time. Then ask the first question, last in the reply as rule 1 says. Set
+`progress.guide_given` once you have given it; a resumed session skips the guide. In a claude.ai chat with no save file
+in sight, the guide adds one sentence (R46): their progress carries over only in a claude.ai Project with the save file
+in its knowledge, which they add from the Project's knowledge panel.
 
 If they already have a description of the work (an issue, a ticket, a pasted prompt), put it into the brief file with
 every unknown left empty, run the check, and take the first failing gate as the next thing to ask about, in the terms of
@@ -123,7 +124,7 @@ The script `scripts/task_brief_check.py` decides readiness, not you (R4): a pers
 when a step is finished, when the person asks where they stand, and before saying anything about readiness. When an
 accepted answer changed the score, the reply opens with the readiness line before anything else, so the question stays
 last (rule 1): the bar and score the check printed, the score before and after, and what the answer added in a few plain
-words, such as `ready: █████████░ 8/10 → 9/10 gates (who accepts it is named)`. No line when the score did not change.
+words, such as `ready: █████████░ 80% → 90% (who accepts it is named)`. No line when the score did not change.
 When they ask where they stand or whether it is ready, tell them its verdict in a few plain words about their work, with
 no gate numbers or field names; show the full map only when they ask for it. When you ran it for yourself, after a step
 or on what they brought, its gaps steer your next question and are not read out (rule 5). How to run it and read its
@@ -139,14 +140,13 @@ answer stays empty with its open question; a part never asked is your gap, not t
 When the check passes, or the person wants to stop with gaps open, first ask for any part they were never asked
 (see "The file and the check"), one question at a time.
 
-Then ask where the page should go before saving anything (R35): a Markdown file at a path they name, a Claude
-artifact, or shown in the chat. Offer only what this environment has, and say which is missing. With no preference,
-write `brief.md` beside the save file. The page is the script's rendered output, unchanged, draft mark included;
-`references/checking.md` says how. Never say the page was saved unless it was written or published in this
-conversation. Keep the save file with the page.
-
-An HTML page is printed by the script's `render --html` from `assets/brief-template.html`, and the person's home page
-by the plugin's home index script from `assets/home-template.html`; publish either unchanged (`references/checking.md`).
+Then publish the page as a private Claude artifact (R35); do not ask where it should go, and write no page file. The
+page is printed by the script's `render --html` from `assets/brief-template.html`, and the person's home page by the
+plugin's home index script from `assets/home-template.html`; publish either unchanged, draft mark included
+(`references/checking.md`). Where no artifact can be published, say so in one line: no page can be made here, and the
+save file is what they keep. Never say a page was published unless it was in this conversation. At the first
+publish, record the artifact's link and id in the save file's `page` (`references/brief-file.md`); a later session
+republishes that same artifact, so links people shared stay valid.
 
 Before the session ends, write where it stopped into `progress.stopped_at` and record the session's score with the
 script's `score` command (R41); the first score is their baseline, and the line it prints goes in your closing reply.

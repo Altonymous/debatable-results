@@ -53,24 +53,27 @@ at a time.
 
 An HTML page of the brief is printed by the script (`render --html`, see `references/checking.md`), from
 `assets/brief-template.html`; nobody fills it by hand. Every value on it comes from the save file or from the script's
-own check: nothing is invented, and a value not known yet shows as "—". The Readiness figure is the check's `score` as
-a percentage of the parts that are ready, and the draft mark shows until the brief is ready, then is gone.
+own check: nothing is invented. The Readiness figure is the check's `score` as a percentage of the parts that are
+ready, and the draft mark shows until the brief is ready, then is gone.
 
-No gate name or number appears on the page. It shows one chip per gate, in this order (the script's `CHIPS`), and a
-chip is a gap when its gate fails, so the Readiness percentage always counts the chips the page shows.
+No gate name or number appears on the page. A part that is ready shows nothing. A missing part shows where it is
+missing: an empty value reads "none recorded" in its place (in the top bar, a scope list, an empty table or a table
+cell). Only a missing part that no empty value shows is named, as a chip under the section it belongs to; a question
+that blocks the work shows as its "Yes" and is not named again. The names are the script's `CHIPS`, in this order, so
+the Readiness percentage always counts these ten parts.
 
-| Chip | Gate |
+| Part | Gate |
 |---|---|
 | Outcome | G01 |
 | Scope | G02 |
-| Start here | G03 |
-| Checks complete | G04 |
-| A check the agent runs | G05 |
-| Done when | G06 |
-| One task | G07 |
-| Questions owned | G08 |
-| Nothing blocking | G09 |
-| Accepted by | G10 |
+| Start Here | G03 |
+| Checks Complete | G04 |
+| A Check the Agent Runs | G05 |
+| Done When | G06 |
+| One Task | G07 |
+| Questions Owned | G08 |
+| Nothing Blocking | G09 |
+| Accepted By | G10 |
 
 ## Progress
 

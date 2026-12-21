@@ -203,6 +203,15 @@ change has no line.
 - Amendment, confirmed (owner, 2026-12-20, #199; see R38): the roadmap coach's opening guide no longer explains the
   stages. It explains Shu, Ha and Ri once, the first time a stage shows, before the map, and records that in the save
   file.
+- Amendment, confirmed (owner, 2026-12-21, #146), what the task brief's page shows for a missing part: shown a row of
+  the missing parts' names under the outcome, the owner answered "This is not how the roadmap page shows missing
+  things.", so the brief's page follows the roadmap page's rule. A part that is ready shows nothing. A value that is
+  missing reads "none recorded" in the place it would be. A part's name shows, under the section it belongs to, only
+  when no empty value on the page already shows it, and a blocking question shows as the "Yes" beside it, never as a
+  name. This replaces the row of ten names, each marked ready or missing. Asked whether the page keeps a closing line
+  at its foot, the owner answered "leave it out". Shown the page ready and not ready, built only from the roadmap
+  page's parts, the owner answered "Q1 approved"; headings, column heads and part names on it are in title case, as
+  on the roadmap page.
 
 ## R38
 

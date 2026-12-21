@@ -39,19 +39,25 @@ def brief_page(path):
     return out
 
 
-def chips(page):
-    return re.findall(r'<span class="chip (ok|gap)">([^<]+)</span>', page)
+NONE_RECORDED = '<span class="chip gap">none recorded</span>'
+
+
+def named_parts(page):
+    """The parts the page names as missing: every gap chip that is not a "none recorded" in a value's place."""
+    return [chip for chip in re.findall(r'<span class="chip gap">([^<]+)</span>', page) if chip != "none recorded"]
 
 
 def test_a_ready_brief_prints_every_section_its_figures_and_no_draft_mark(tmp_path, ready_brief):
     path = save(tmp_path / "brief.save.json", ready_brief)
     page, result = brief_page(path), check_json(TASK_BRIEF_SCRIPT, path)
     assert result["ready"] and not LEFT_OVER.search(page)
-    for section in ("Scope", "Start here", "Checks", "Done when", "Open questions"):
-        assert f"<h2>{section}</h2>" in page
+    assert '<summary class="title"><span>Scope</span></summary>' in page
+    for section in ("Start Here", "Checks", "Done When", "Open Questions"):
+        assert f"<summary><h2>{section}</h2></summary>" in page
     words = text_of(page)
     assert f"Readiness {round(100 * result['score']['passed'] / result['score']['total'])}%" in words and "Draft" not in words
-    assert chips(page) == [("ok", chip) for chip in tb.CHIPS.values()]
+    # A ready part shows nothing: no chip of any kind, and no footer line.
+    assert 'class="chip ' not in page and "<footer" not in page
     for value in (ready_brief["outcome"], ready_brief["owner"], *ready_brief["scope"]["in"], DAY):
         assert value in words
     for check in ready_brief["checks"]:
@@ -59,16 +65,39 @@ def test_a_ready_brief_prints_every_section_its_figures_and_no_draft_mark(tmp_pa
     assert "<script" not in page.lower()
 
 
-def test_an_empty_brief_prints_a_draft_with_its_gaps_and_dashes(tmp_path):
+def test_an_empty_brief_prints_a_draft_with_none_recorded_in_each_empty_place(tmp_path):
     template = json.loads(run(sys.executable, TASK_BRIEF_SCRIPT, "template")[1])
     path = save(tmp_path / "brief.save.json", template)
     page, result = brief_page(path), check_json(TASK_BRIEF_SCRIPT, path)
-    failed = {entry["gate"] for entry in result["brief"]["failed"]}
     assert not result["ready"] and not LEFT_OVER.search(page)
     assert "Draft: not ready to hand over" in text_of(page)
     assert f"Readiness {round(100 * result['score']['passed'] / result['score']['total'])}%" in text_of(page)
-    assert chips(page) == [("gap" if gate in failed else "ok", chip) for gate, chip in tb.CHIPS.items()]
-    assert "None open." in page and "—" in page
+    # Accepted By, Serves, Outcome, Why, three scope lists, and the empty Start Here, Checks and Done When rows.
+    assert page.count(NONE_RECORDED) == 10
+    # Only the part with no value of its own is named; every other missing part already reads "none recorded".
+    assert named_parts(page) == [tb.CHIPS["G05"]]
+    assert "None open." in page
+
+
+def test_a_missing_part_is_named_only_when_no_empty_value_shows_it(tmp_path, ready_brief):
+    ready_brief["outcome"] = "Faster"
+    ready_brief["done"][0]["checked_by"] = ["C9"]
+    ready_brief["open_questions"][0]["due"] = "soon"
+    ready_brief["checks"][2]["by"] = ""
+    path = save(tmp_path / "brief.save.json", ready_brief)
+    page, result = brief_page(path), check_json(TASK_BRIEF_SCRIPT, path)
+    assert {entry["gate"] for entry in result["brief"]["failed"]} == {"G01", "G04", "G06", "G08"}
+    # The check's empty Who reads "none recorded", so Checks Complete is not named again.
+    assert page.count(NONE_RECORDED) == 1
+    assert named_parts(page) == [tb.CHIPS["G01"], tb.CHIPS["G06"], tb.CHIPS["G08"]]
+
+
+def test_a_blocking_question_shows_as_yes_and_is_not_named_as_a_part(tmp_path, ready_brief):
+    ready_brief["open_questions"][0] |= {"blocking": True, "assumption": ""}
+    path = save(tmp_path / "brief.save.json", ready_brief)
+    page, result = brief_page(path), check_json(TASK_BRIEF_SCRIPT, path)
+    assert [entry["gate"] for entry in result["brief"]["failed"]] == ["G09"]
+    assert "<td>Yes</td><td>\u2014</td>" in page and 'class="chip ' not in page
 
 
 def test_text_from_the_save_file_is_escaped_and_never_read_as_a_template_part(tmp_path, ready_brief):

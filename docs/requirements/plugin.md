@@ -161,9 +161,10 @@ name, a Claude artifact, or shown in the chat. If they have no preference, it wr
   future coaches". Every coach in the plugin, and any coach added later, links the person's home page when a session
   starts, where a home index sits beside the save file. The amendment above stands for the roadmap coach: a person
   with no home index has no home page to link at the start, and theirs is created and shown when intake is finished.
-  Proposed, not confirmed: the link comes in one line of welcome back, before the guide (R38) or, in a resumed
-  session, before the coach's question; and the task-brief coach, which was not asked about, still first publishes a
-  home page for a person with none when it finishes, as before.
+  Asked "Confirm the proposed part: one-line welcome back with the link before the guide, and a first-time task-brief
+  person's home page created at the end?", the owner answered "Yes, confirm" (owner, 2026-12-21, #192): the link
+  comes in one line of welcome back, before the guide (R38) or, in a resumed session, before the coach's question;
+  and the task-brief coach first publishes a home page for a person with none when it finishes.
 
 ## R36
 

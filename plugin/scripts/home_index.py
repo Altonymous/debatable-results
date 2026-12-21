@@ -48,7 +48,8 @@ PAGE_TEMPLATE = SKILLS / "task-brief" / "assets" / "home-template.html"
 PAGE_STYLE = SKILLS / "roadmap" / "assets" / "page-style.html"
 STYLE_SLOT = "<!-- SHARED STYLE -->"
 WIKI = "https://github.com/Altonymous/debatable-results/wiki/"
-COACH_PAGES = {"roadmap": ("Roadmap", "Roadmap coach", "Roadmap-Coach"), "task-brief": ("Task brief", "Task-brief coach", "Task-Brief-Coach")}
+# Each coach's heading over its documents, its own name and its wiki page.
+COACH_PAGES = {"roadmap": ("Roadmaps", "Roadmap Coach", "Roadmap-Coach"), "task-brief": ("Task Briefs", "Task-Brief Coach", "Task-Brief-Coach")}
 SCRIPTS = {"roadmap": "roadmap_check", "task-brief": "task_brief_check"}
 NOTE = re.compile(r"<!-- TEMPLATE NOTE.*?-->\n", re.DOTALL)
 PART = re.compile(r"<!-- REPEAT ([\w-]+) -->(.*?)<!-- END \1 -->|\{\{(\w+)\}\}", re.DOTALL)
@@ -192,14 +193,17 @@ def page_values(index, folder, today):
         page = page_link(save)
         if page is None:
             raise CannotRender(f'{document["save_file"]}: page.link must be "" or an https:// address')
+        *rows, readiness = readiness_rows(coach, result)
         cards.append(
             {
-                "kind": COACH_PAGES[coach][0],
+                "coach": coach,
                 "title": document["title"],
                 "page": [{"href": page}] if page else [],
                 "no-page": [] if page else [{}],
                 "updated": document["updated"],
-                "row": readiness_rows(coach, result),
+                "readiness": [readiness],
+                "row": rows,
+                "has-rows": [{}] if rows else [],
             }
         )
     coaches = []
@@ -214,20 +218,25 @@ def page_values(index, folder, today):
             raise CannotRender(f"{latest}: {error}") from error
         stages = progress["ideas"] if progress else {}
         # Worked out fresh from the stages, as the score command does, never copied from a recorded score.
-        understanding = f"{module.map_pct(progress, module.IDEAS)}%" if progress else "\u2014"
+        pct = module.map_pct(progress, module.IDEAS) if progress else 0
+        understanding = f"{pct}%" if progress else "\u2014"
         link = WIKI + COACH_PAGES[coach][2]
         ideas = [{"idea": name, "stage": str(stages.get(key, "not met yet")).capitalize()} for name, key in zip(idea_names(coach), module.IDEAS, strict=True)]
-        coaches.append({"coach": COACH_PAGES[coach][1], "page": link, "understanding": understanding, "idea": ideas})
-    stopped = []
-    for document in documents:
-        progress = saves[document["save_file"]].get("progress")
-        where = progress.get("stopped_at", "") if isinstance(progress, dict) else ""
-        stopped.append({"title": document["title"], "stopped": where.strip() if isinstance(where, str) and where.strip() else "\u2014"})
+        stopped = []
+        for document in own:
+            last = saves[document["save_file"]].get("progress")
+            where = last.get("stopped_at", "") if isinstance(last, dict) else ""
+            stopped.append({"title": document["title"], "stopped": where.strip() if isinstance(where, str) and where.strip() else "\u2014"})
+        coaches.append({"coach": COACH_PAGES[coach][1], "page": link, "understanding": understanding, "pct": pct, "idea": ideas, "stopped": stopped})
+    groups = [
+        {"kinds": COACH_PAGES[coach][0], "document": [card for card in cards if card["coach"] == coach]}
+        for coach in COACHES
+        if any(card["coach"] == coach for card in cards)
+    ]
     return {
         "count": len(documents),
         "updated": today,
-        "document": cards,
-        "stopped": stopped,
+        "kind-group": groups,
         "coach": coaches,
         "no-documents": [] if documents else [{}],
     }

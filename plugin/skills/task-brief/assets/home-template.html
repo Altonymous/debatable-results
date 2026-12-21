@@ -8,34 +8,38 @@
 Filled by the plugin's scripts/home_index.py render, never by hand. A name in double braces is a value the script
 fills, escaped. A block between "REPEAT name" and "END name" comments is copied once per entry the script gives it,
 and left out when it gives none. Every value comes from the home index, a save file it lists, or that coach's
-check. The layout is a placeholder until the home page design is approved. The script puts the plugin's shared
-stylesheet (the roadmap skill's assets/page-style.html) in at the SHARED STYLE comment; the style block below holds
-only layout that is this page's own.
+check. The script puts the plugin's shared stylesheet (the roadmap skill's assets/page-style.html) in at the SHARED
+STYLE comment; the style block below holds only the three parts that are this page's own.
 -->
 <!-- SHARED STYLE -->
 <style>
-  /* Layout that is the home page's own. Tokens and every shared part come from the sheet above. */
-  .docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--space-3); }
-  @media (max-width: 600px) { .docs { grid-template-columns: 1fr; } }
-  .docs > .card { margin-bottom: 0; }
-  .docs dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; font-size: var(--fs-base); }
-  .card table.rows { margin-top: var(--space-3); }
-  table.rows th { background: transparent; color: var(--text); border-bottom-color: var(--line); width: 30%; }
-  table.rows tr:last-child th { font-weight: var(--fw-strong); }
-  table.rows td.fig { width: 18%; white-space: nowrap; font-weight: var(--fw-strong); }
-  table.rows td.track { vertical-align: middle; }
-  table.rows .bar { margin-top: 0; }
-  .coaches { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--space-5); }
-  @media (max-width: 600px) { .coaches { grid-template-columns: 1fr; } }
-  .coach h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-  .coach h3 .more { font-size: var(--fs-sm); font-weight: var(--fw-regular); }
+  /* Parts that are the home page's own. Tokens and every shared part come from the sheet above. */
+
+  /* The word beside a head figure: "Understanding" on a coach's lane, "Readiness" on a document's card. */
+  .fig-label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); margin-right: var(--space-2); }
+
+  /* A figure with its bar as a card field: a roadmap's Direction, Now, Next and Later. The lane rows take the lanes'
+     own colours, which mean the same lanes as on the roadmap page. */
+  .rows .f { flex: 1 1 140px; }
+  .rows dd { font-weight: 700; }
+  .rows .bar { height: 6px; margin-top: var(--space-1); background: var(--direction-track); }
+  .rows .bar > span { background: var(--accent); }
+  .rows [data-row="Now"] .bar > span { background: var(--now); } .rows [data-row="Now"] .done { color: var(--now); }
+  .rows [data-row="Next"] .bar > span { background: var(--next); } .rows [data-row="Next"] .done { color: var(--next); }
+  .rows [data-row="Later"] .bar > span { background: var(--later); } .rows [data-row="Later"] .done { color: var(--later); }
+
+  /* The stage marker: three dots, one filled for Shu, two for Ha, three for Ri, all hollow before any stage. The
+     stage's word stays for a screen reader and on hover, so it is never told by the dots alone. */
+  .stage .pips { display: inline-flex; gap: 4px; vertical-align: middle; }
+  .stage .pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gap-border); }
+  .stage[data-stage="Shu"] .pips i:nth-child(-n+1), .stage[data-stage="Ha"] .pips i:nth-child(-n+2), .stage[data-stage="Ri"] .pips i { background: var(--accent); border-color: var(--accent); }
 </style>
 </head>
 <body>
 
 <header class="masthead">
   <div class="mast-top">
-    <h1>Your home <span class="draft">Private to you</span></h1>
+    <h1>Your Home <span class="draft">Private to you</span></h1>
     <dl class="meta">
       <div><dt>Documents</dt><dd>{{count}}</dd></div>
       <div><dt>Updated</dt><dd>{{updated}}</dd></div>
@@ -43,44 +47,65 @@ only layout that is this page's own.
   </div>
 </header>
 
-<h2>Your documents</h2>
-<div class="docs">
-  <!-- REPEAT document --><div class="card">
-    <div class="title"><span class="id">{{kind}}</span>{{title}}</div>
-    <dl>
-      <dt>Page</dt><dd><!-- REPEAT page --><a href="{{href}}">Open the page</a><!-- END page --><!-- REPEAT no-page -->—<!-- END no-page --></dd>
-      <dt>Updated</dt><dd>{{updated}}</dd>
-    </dl>
-    <table class="rows">
-      <!-- REPEAT row --><tr><th scope="row">{{name}}</th><td class="fig">{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></td><td class="track"><div class="bar"><span style="width:{{pct}}%"></span></div></td></tr>
-      <!-- END row -->
-    </table>
-  </div>
-  <!-- END document --><!-- REPEAT no-documents --><p class="muted">No documents yet.</p><!-- END no-documents -->
+<details class="fold" open>
+<summary><h2>What You Understand</h2></summary>
+<p class="muted">How each stage is earned: <a href="https://github.com/Altonymous/debatable-results/wiki/Shu-Ha-Ri">Shu-Ha-Ri</a> and <a href="https://github.com/Altonymous/debatable-results/wiki/Scoring-And-The-Understanding-Map">Scoring and the understanding map</a>.</p>
+<div class="board">
+  <!-- REPEAT coach --><details class="col" open>
+    <summary>
+      <div class="lane-head"><h3><span>{{coach}}</span></h3><span class="lane-fig"><span class="fig-label">Understanding</span>{{understanding}}</span></div>
+      <div class="bar lane-bar"><span style="width:{{pct}}%"></span></div>
+    </summary>
+    <div class="lane-cards">
+      <details class="card" open>
+        <summary class="title"><span>Where You Stopped</span></summary>
+        <p class="muted">To carry on, open a session with the document's save file and say "resume".</p>
+        <table>
+          <tr><th style="width:30%">Document</th><th>Where The Last Session Stopped</th></tr>
+          <!-- REPEAT stopped --><tr><td>{{title}}</td><td>{{stopped}}</td></tr>
+          <!-- END stopped -->
+        </table>
+      </details>
+      <div class="card">
+        <p><a href="{{page}}">About this coach</a></p>
+        <table>
+          <tr><th>Idea</th><th style="width:12%">Stage</th><th style="width:16%">Learn</th></tr>
+          <!-- REPEAT idea --><tr><td>{{idea}}</td><td><span class="stage" data-stage="{{stage}}" title="{{stage}}"><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span><span class="vh">{{stage}}</span></span></td><td><a href="{{page}}#the-ideas">Read about it</a></td></tr>
+          <!-- END idea -->
+        </table>
+      </div>
+    </div>
+  </details>
+  <!-- END coach --><!-- REPEAT no-documents --><div class="muted">Nothing yet: start a session with any coach.</div><!-- END no-documents -->
 </div>
+</details>
 
-<h2>Where you stopped</h2>
-<p class="note muted">To carry on, open a session with the document's save file and say "resume".</p>
-<table>
-  <tr><th style="width:30%">Document</th><th>Where the last session stopped</th></tr>
-  <!-- REPEAT stopped --><tr><td>{{title}}</td><td>{{stopped}}</td></tr>
-  <!-- END stopped --><!-- REPEAT no-documents --><tr><td colspan="2" class="muted">No sessions yet.</td></tr><!-- END no-documents -->
-</table>
-
-<h2>What you understand</h2>
-<p class="note muted">How each stage is earned: <a href="https://github.com/Altonymous/debatable-results/wiki/Shu-Ha-Ri">Shu-Ha-Ri</a> and <a href="https://github.com/Altonymous/debatable-results/wiki/Scoring-And-The-Understanding-Map">Scoring and the understanding map</a>.</p>
-<div class="coaches">
-  <!-- REPEAT coach --><section class="coach" aria-label="{{coach}}">
-    <h3><span>{{coach}}</span> <a class="more" href="{{page}}">About this coach</a></h3>
-    <p class="understanding"><span class="label">Understanding</span> <span class="fig">{{understanding}}</span></p>
-    <table>
-      <tr><th>Idea</th><th style="width:18%">Stage</th><th style="width:22%">Learn</th></tr>
-      <!-- REPEAT idea --><tr><td>{{idea}}</td><td>{{stage}}</td><td><a href="{{page}}#the-ideas">Read about it</a></td></tr>
-      <!-- END idea -->
-    </table>
-  </section>
-  <!-- END coach --><!-- REPEAT no-documents --><p class="muted">Nothing yet: start a session with any coach.</p><!-- END no-documents -->
+<details class="fold" open>
+<summary><h2>Your Documents</h2></summary>
+<div class="board">
+  <!-- REPEAT kind-group --><details class="col" open>
+    <summary>
+      <div class="lane-head"><h3><span>{{kinds}}</span></h3></div>
+    </summary>
+    <div class="lane-cards">
+      <!-- REPEAT document --><details class="card" open>
+        <summary class="title"><span>{{title}}</span><!-- REPEAT readiness --><span class="card-fig"><span class="fig-label">Readiness</span>{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --></span><!-- END readiness --></summary>
+        <!-- REPEAT readiness --><div class="bar panel-bar"><span style="width:{{pct}}%"></span></div><!-- END readiness -->
+        <!-- REPEAT has-rows --><dl class="facts rows">
+          <!-- REPEAT row --><div class="f" data-row="{{name}}"><dt>{{name}}</dt><dd>{{figure}}<!-- REPEAT done --><span class="done" aria-label="ready">✓</span><!-- END done --><div class="bar"><span style="width:{{pct}}%"></span></div></dd></div>
+          <!-- END row -->
+        </dl><!-- END has-rows -->
+        <dl class="facts">
+          <div class="f"><dt>Page</dt><dd><!-- REPEAT page --><a href="{{href}}">Open the page</a><!-- END page --><!-- REPEAT no-page -->—<!-- END no-page --></dd></div>
+          <div class="f"><dt>Updated</dt><dd>{{updated}}</dd></div>
+        </dl>
+      </details>
+      <!-- END document -->
+    </div>
+  </details>
+  <!-- END kind-group --><!-- REPEAT no-documents --><div class="muted">No documents yet.</div><!-- END no-documents -->
 </div>
+</details>
 
 <footer>Your home page: private to you. It lists your documents and what you have learned with each coach.</footer>
 </body>

@@ -108,3 +108,11 @@ def test_risks_recorded_nowhere_show_none_recorded(ready):
     now["risks"] = {}
     shown = card(values(ready), now["id"])
     assert shown["risk"] == [] and shown["no-risk"] == [{}] and "Risks" not in [entry["chip"] for entry in shown["chip"]]
+
+
+def test_an_open_question_keeps_a_now_card_short_and_shows_in_its_box_not_a_chip(ready):
+    now = ready["items"][0]
+    ready["open_questions"].append({"question": "Will legal allow it?", "owner": "Legal", "due": "2027-01-10", "blocks": [now["id"]]})
+    shown = card(values(ready), now["id"])
+    assert shown["done"] == [] and shown["figure"] != "100%" and shown["asked"] == [{}]
+    assert "Questions Answered" not in [entry["chip"] for entry in shown["chip"]]

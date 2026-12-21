@@ -93,7 +93,8 @@ roadmap is ready, then is gone.
 No gate name or number appears on the page. Each card carries its own percentage, the item's `passed` over `total`. A
 field with nothing recorded says "none recorded" where its value would be. A chip names a part whose gate is in the
 item's `failed` list (the script's `CHIPS`, in this order) only when no field on the card already shows that part empty,
-so each gap is said once. In the open questions list an item that blocks is a link to its card; the link's address is
+so each gap is said once. Questions Answered is never a chip: the Now card's Open Questions box already lists what
+blocks it. In the open questions list an item that blocks is a link to its card; the link's address is
 made by the script, never taken from this file.
 
 | Part on the card | Gate | Now | Next | Later |
@@ -116,6 +117,7 @@ made by the script, never taken from this file.
 | Order | G33 | yes | yes | |
 | Questions Owned | G34 | yes | yes | yes |
 | Answers in Time | G35 | yes | yes | |
+| Questions Answered | G36 | yes | | |
 
 ## Progress
 

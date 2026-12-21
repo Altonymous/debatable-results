@@ -468,6 +468,12 @@ def its_answers_arrive_in_time(item, roadmap):
     return late_answer(roadmap, item["id"])
 
 
+def nothing_open_blocks_it(item, roadmap):
+    if waiting_on(roadmap, item["id"], asked_only=False):
+        return "An open question blocks it; answer it, or move the item to Next"
+    return None
+
+
 def has_an_owner(item, _roadmap):
     return None if text(item.get("owner")) else "No named owner"
 
@@ -529,6 +535,7 @@ ITEM_GATES = [
     ("G33", "R15", ("next", "now"), False, "Waits only on work in its own or an earlier horizon, with no loop", waits_only_on_earlier_work),
     ("G34", "R25", ("later", "next", "now"), False, "Its open questions have an owner and a due date", its_questions_can_be_chased),
     ("G35", "R25", ("next", "now"), False, "Its open questions are due before the work needs them", its_answers_arrive_in_time),
+    ("G36", "R16", ("now",), False, "No open question blocks it", nothing_open_blocks_it),
 ]
 
 
@@ -931,6 +938,7 @@ CHIPS = {
         "G33": "Order",
         "G34": "Questions Owned",
         "G35": "Answers in Time",
+        "G36": "Questions Answered",
     },
     "next": {
         "G10": "Problem",
@@ -1022,6 +1030,8 @@ FIELDS = {
     "G18": ("evidence",),
     "G19": ("risk",),
 }
+# A Now card's Open Questions box is how G36 shows: it fails only while the box lists a question, so no chip repeats it.
+SHOWN_BY_ITS_BOX = {"G36"}
 
 
 def page_values(roadmap, result, today):
@@ -1179,7 +1189,9 @@ def page_values(roadmap, result, today):
             }
         else:
             values |= {"trigger": [{"trigger": text(item.get("trigger"))}] if text(item.get("trigger")) else []}
-        values["chip"] = [{"chip": part} for gate, part in CHIPS[horizon].items() if gate in failed and not empty & set(FIELDS.get(gate, ()))]
+        values["chip"] = [
+            {"chip": part} for gate, part in CHIPS[horizon].items() if gate in failed and gate not in SHOWN_BY_ITS_BOX and not empty & set(FIELDS.get(gate, ()))
+        ]
         return values
 
     def latest(timeline):

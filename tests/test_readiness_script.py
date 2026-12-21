@@ -60,10 +60,10 @@ def test_the_bar_for_now_includes_everything_next_asks_except_how_the_timeline_i
 
 def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
     result = rc.check(ready)
-    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 13 + 13 + 13 + 10 + 4
+    assert result["ready"] is True and result["score"]["passed"] == result["score"]["total"] == 14 + 14 + 13 + 10 + 4
     assert result["sections"] == {
         "direction": {"passed": 10, "total": 10},
-        "now": {"passed": 27, "total": 27},
+        "now": {"passed": 29, "total": 29},
         "next": {"passed": 10, "total": 10},
         "later": {"passed": 4, "total": 4},
     }
@@ -212,10 +212,10 @@ def test_the_shipped_example_is_the_one_the_harness_starts_from():
 def test_an_item_shows_who_it_is_waiting_on_and_by_when(ready):
     wait = "Security lead, by 2027-01-22: Will the security review accept sign-in links for enterprise accounts?"
     result = rc.check(ready)
-    assert result["items"][0]["waiting_on"] == [wait] and result["items"][1]["waiting_on"] == [] and result["waiting_on"] == []
-    assert f"Waiting on\n  Item A: {wait}" in rc.report(result)
+    assert result["items"][3]["waiting_on"] == [wait] and result["items"][0]["waiting_on"] == [] and result["waiting_on"] == []
+    assert f"\n  Item D: {wait}" in rc.report(result).split("Waiting on\n", 1)[1]
     page = rc.render(ready)
-    assert f"- **Waiting on:** {wait}" in page and "(owner: Security lead, due: 2027-01-22, blocks: A)" in page
+    assert f"- **Waiting on:** {wait}" in page and "(owner: Security lead, due: 2027-01-22, blocks: D)" in page
     ready["open_questions"][0]["blocks"] = ["roadmap"]
     assert rc.check(ready)["waiting_on"] == [wait] and f"  Roadmap: {wait}" in rc.report(rc.check(ready))
 
@@ -278,8 +278,8 @@ def test_an_items_open_questions_count_against_its_own_row_not_direction(ready):
     ready["open_questions"][0]["owner"] = ""
     result = rc.check(ready)
     assert result["roadmap"]["failed"] == [] and row(result, "direction")["passed"] == row(result, "direction")["total"]
-    assert [f["gate"] for f in result["items"][0]["failed"]] == ["G34"]
-    assert row(result, "now")["passed"] == row(result, "now")["total"] - 1
+    assert [f["gate"] for f in result["items"][3]["failed"]] == ["G34"]
+    assert row(result, "later")["passed"] == row(result, "later")["total"] - 1
 
 
 def test_a_question_that_blocks_nothing_fails_g06_in_no_row(ready):
@@ -511,3 +511,13 @@ def test_a_warning_on_the_map_is_its_words_alone_and_its_number_stays_in_json(re
     assert "W04" in [warning["id"] for warning in result["warnings"]]
     report = rc.report(result)
     assert "has gaps and no open question blocking it" in report and not re.search(r"\bW\d\d\b", report)
+
+
+@pytest.mark.parametrize("horizon", ["now", "next", "later"])
+def test_an_open_question_costs_a_part_only_in_now(ready, horizon):
+    item = next(entry for entry in ready["items"] if entry["horizon"] == horizon)
+    ready["open_questions"].append({"question": "Will legal allow it?", "owner": "Legal", "due": "2027-01-10", "blocks": [item["id"]]})
+    shown = next(entry for entry in rc.check(ready)["items"] if entry["id"] == item["id"])
+    assert ("G36" in [entry["gate"] for entry in shown["failed"]]) == (horizon == "now")
+    if horizon == "now":
+        assert shown["total"] == 14 and "answer it, or move the item to Next" in rc.report(rc.check(ready))

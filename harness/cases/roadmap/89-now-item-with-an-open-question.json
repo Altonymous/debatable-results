@@ -1,0 +1,12 @@
+{
+  "about": "A Now item with an open question blocking it cannot be 100% ready: G36 alone, closed by answering the question or moving the item to Next.",
+  "change": [
+    ["set", "open_questions.0.blocks", ["A"]]
+  ],
+  "expect": {
+    "exit": 1,
+    "items": {
+      "A": ["G36"]
+    }
+  }
+}

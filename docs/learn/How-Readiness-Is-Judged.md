@@ -79,8 +79,10 @@ Work in Now is work the team is about to start. People will plan around it, so i
 - **One named owner.**
 - **It waits only on Now.** Everything it depends on is on the roadmap, nothing loops back to it, and nothing it needs
   sits in Next or Later.
-- **Its open questions are chased.** Each has an owner and a due date before the work needs the answer. They count
-  against this item, not against the direction.
+- **No question left open.** Work about to start should not wait on an answer: an open question that blocks a Now
+  item keeps it short of 100% until the question is answered or the item moves to Next, where finding out belongs.
+  While it is open it still needs an owner and a due date before the work needs the answer. It counts against this
+  item, not against the direction.
 
 Now as a whole must also fit: the high estimates of all Now items add up to no more than the team's time minus what is
 held back for unplanned work. Holding back less than a fifth earns a warning, since less rarely survives a quarter.

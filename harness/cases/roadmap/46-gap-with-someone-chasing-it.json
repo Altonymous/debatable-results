@@ -1,5 +1,5 @@
 {
-  "about": "The same gap is quiet once an open question blocks the item.",
+  "about": "The same gap is quiet once an open question blocks the item; the open question itself keeps a Now item short one part (G36).",
   "change": [
     [
       "set",
@@ -10,7 +10,6 @@
       "set",
       "open_questions.0.blocks",
       [
-        "A",
         "B"
       ]
     ]
@@ -19,7 +18,8 @@
     "exit": 1,
     "items": {
       "B": [
-        "G18"
+        "G18",
+        "G36"
       ]
     },
     "warnings": []

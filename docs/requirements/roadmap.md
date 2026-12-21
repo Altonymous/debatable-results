@@ -197,6 +197,10 @@ named owner. The check also reports the most committed horizon an item is ready 
 - Amendment, confirmed (owner, 2026-12-20, content check, option C; see R11): the Direction row counts only the R11
   parts; the review, the not-doing list and the roadmap's own open questions are in no row and do not block ready.
   Every open question still says what it blocks, in no row. To be revisited after the release.
+- Amendment, confirmed (owner, 2026-12-20, #198, "Yes, confirm rule"): a Now item with an open question blocking it
+  cannot be 100% ready (owner: "I think the Open Questions for a Card should prevent it from being 100% ready in
+  Now"). It counts as one more part of a Now item, which then has 14, and it closes when the question is answered or
+  the item moves to Next. Next and Later items show their open questions and lose no part for them.
 
 ## R25
 

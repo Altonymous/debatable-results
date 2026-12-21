@@ -55,6 +55,8 @@ the first before score.
 - Exit status 1: gates fail. An item filed under Now that is only ready for Next can have its gaps closed or move
   down; offer both and let the person choose. Moving down is not a failure; publishing under Now without the evidence
   is.
+  A Now item an open question blocks (G36) is the same choice: answer the question, or move the item to Next, where
+  an open question is what it must learn (G32).
 - Exit status 2: the file is malformed. Fix the file rather than report it as a roadmap problem.
 
 Mention warnings once, in plain words; they do not block. The exception is W04, a gap with no open question: ask who

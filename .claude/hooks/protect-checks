@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for Bash: asks the owner before a shell command writes to a protected check.
+"""PreToolUse hook: asks the owner before an agent writes to a protected check, in any checkout of this repository.
 
 The protected paths are the Edit(/...) ask rules in .claude/settings.json, so that file stays their one list.
-Those rules already make Edit and Write prompt, but Claude Code checks a shell redirect such as `>> scripts/check`
-against Edit deny rules only, not ask rules, so without this hook such a command runs unasked.
+Those rules make Edit and Write prompt, but only for paths under the session's own project root: an edit to the
+same check in another worktree or in the main checkout runs unasked, so this hook also runs on the edit tools.
+Claude Code checks a shell redirect such as `>> scripts/check` against Edit deny rules only, not ask rules, so
+shell writes are matched here too.
 
-Reads the hook's JSON from stdin. Prints a decision of "ask" when the command names a protected path and writes
-to it; prints nothing otherwise, which leaves the call to the usual rules.
+Reads the hook's JSON from stdin. Prints a decision when the call writes to a protected path; prints nothing
+otherwise, which leaves the call to the usual rules. The decision is "ask", except in bypassPermissions mode, where
+it is "deny": nothing documents that an ask from a hook still prompts there, and a deny holds in every mode.
 Exit status: always 0, so a broken hook never blocks work silently; a failure to parse asks instead.
 
 This catches the commands an agent writes in practice, not every program that could open a file. CODEOWNERS and
 the pull request review are the layers behind it.
 """
 
+import functools
 import json
 import re
 import shlex
@@ -25,6 +29,8 @@ SETTINGS = ROOT / ".claude" / "settings.json"
 WRITERS = {"tee", "mv", "cp", "rm", "rmdir", "chmod", "chown", "ln", "truncate", "dd", "install", "touch", "patch", "unlink", "shred"}
 GIT_WRITERS = {"checkout", "restore", "rm", "mv", "apply", "am", "stash", "reset"}
 INLINE_CODE = {"python", "python3", "node", "perl", "ruby", "bash", "sh", "zsh"}
+EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+LITERAL = re.compile(r"""(?<!["'])["']([^"'\s]+)["'](?!["'])""")
 REDIRECT = re.compile(r"(?<![<&0-9])\d*>{1,2}\|?\s*([^\s;&|]+)")
 
 
@@ -38,13 +44,34 @@ def protected():
     return paths
 
 
+def common_dir(top):
+    dot_git = top / ".git"
+    if dot_git.is_dir():
+        return dot_git.resolve()
+    gitdir = Path(dot_git.read_text(encoding="utf-8").removeprefix("gitdir:").strip())
+    gitdir = gitdir if gitdir.is_absolute() else top / gitdir
+    return gitdir.resolve().parent.parent if gitdir.parent.name == "worktrees" else gitdir.resolve()
+
+
+@functools.cache
+def ours():
+    # Not computed at import: an unreadable .git must reach main's handler and ask, not crash the hook unasked.
+    return common_dir(ROOT)
+
+
 def relative(token, cwd):
+    """The path inside its checkout, when it lies in any checkout of this repository; otherwise None."""
     token = token.strip("\"'")
-    path = Path(token) if token.startswith("/") else Path(cwd) / token
-    try:
-        return path.resolve().relative_to(ROOT).as_posix()
-    except ValueError:
-        return None
+    path = (Path(token) if token.startswith("/") else Path(cwd) / token).resolve()
+    mine = ours()
+    for top in [path, *path.parents]:
+        if (top / ".git").exists():
+            try:
+                same = common_dir(top) == mine
+            except OSError:
+                same = False
+            return path.relative_to(top).as_posix() if same else None
+    return None
 
 
 def hits(path, paths):
@@ -59,6 +86,8 @@ def writes(words):
             return True
         if name in {"sed", "perl"} and any(w.startswith("-i") or w.startswith("--in-place") for w in rest):
             return True
+        if name in {"awk", "gawk"} and "inplace" in rest:
+            return True
         if name in INLINE_CODE and any(w in {"-c", "-e"} for w in rest):
             return True
         if name == "git" and any(w in GIT_WRITERS for w in rest):
@@ -68,33 +97,79 @@ def writes(words):
     return False
 
 
+def directories(words, cwd):
+    """The call's cwd plus every directory the command cds into, since a later relative path may mean any of them."""
+    found = [cwd]
+    for before, after in zip(words, words[1:], strict=False):
+        if before in {"cd", "pushd"}:
+            found.append(str(Path(cwd) / after.strip("\"'")))
+    return found
+
+
 def reason(command, cwd, paths):
-    for target in REDIRECT.findall(command):
-        if hits(relative(target, cwd), paths):
-            return f"redirects into {target}"
     try:
         words = shlex.split(command, comments=True)
     except ValueError:
         words = command.split()
-    named = [w for w in words if hits(relative(w, cwd), paths)] or ([cwd] if hits(relative(".", cwd), paths) else [])
+    dirs = directories(words, cwd)
+    for target in REDIRECT.findall(command):
+        if any(hits(relative(target, d), paths) for d in dirs):
+            return f"redirects into {target}"
+    named = [w for w in words if any(hits(relative(w, d), paths) for d in dirs)]
+    named += [d for d in dirs if hits(relative(".", d), paths)]
     # Inline code names a path inside a string, so match it as text; anchored so plugin/skills/*/scripts/ is not scripts/.
     inline = [after for before, after in zip(words, words[1:], strict=False) if before in {"-c", "-e"}]
     named += [p for p in paths for code in inline if re.search(rf"(?<![\w/.-])(\./)?{re.escape(p.rstrip('/'))}", code)]
     if named and writes(words):
         return f"writes to {named[0]}"
+    return stdin_code_reason(command, words, dirs, paths)
+
+
+def stdin_code_reason(command, words, dirs, paths):
+    """Code fed on stdin, as in `python3 - <<EOF`, can write any file it names, so naming a check is enough.
+
+    Its text often mentions a check in prose, so only a string that is nothing but a path, such as Path("scripts/check"),
+    or a path passed as an argument before the heredoc, counts.
+    """
+    if "<<" not in command:
+        return None
+    for index, word in enumerate(words):
+        if word.rsplit("/", 1)[-1] in INLINE_CODE and "-" in words[index + 1 : index + 3]:
+            args = words[index + 1 :]
+            args = args[: next((i for i, w in enumerate(args) if w.startswith("<<")), len(args))]
+            for arg in args:
+                if any(hits(relative(arg, d), paths) for d in dirs):
+                    return f"passes {arg} to code read from stdin"
+            for literal in LITERAL.findall(command):
+                if any(hits(relative(literal, d), paths) for d in dirs):
+                    return f"runs code from stdin that names {literal}"
     return None
 
 
+def edit_reason(tool_input, cwd, paths):
+    target = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
+    return f"edits {target}" if target and hits(relative(target, cwd), paths) else None
+
+
 def main():
+    call = {}
     try:
         call = json.load(sys.stdin)
-        command = call.get("tool_input", {}).get("command", "")
-        why = reason(command, call.get("cwd") or str(ROOT), protected())
+        tool_input = call.get("tool_input", {})
+        cwd = call.get("cwd") or str(ROOT)
+        if call.get("tool_name") in EDIT_TOOLS:
+            why = edit_reason(tool_input, cwd, protected())
+        else:
+            why = reason(tool_input.get("command", ""), cwd, protected())
     except (OSError, ValueError, AttributeError) as error:
-        why = f"could not check the command ({error})"
+        why = f"could not check the call ({error})"
     if why:
-        message = f"protect-checks: this command {why}, a protected check. The owner approves each change to a check."
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": message}}))
+        bypass = isinstance(call, dict) and call.get("permission_mode") == "bypassPermissions"
+        message = f"protect-checks: this call {why}, a protected check. The owner approves each change to a check."
+        if bypass:
+            message += " Bypass mode cannot show the owner a prompt, so it is refused; leave bypass mode to ask."
+        decision = "deny" if bypass else "ask"
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision, "permissionDecisionReason": message}}))
     return 0
 
 

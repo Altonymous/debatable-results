@@ -1,6 +1,7 @@
 """Shared paths and helpers. The readiness script is imported from where it ships, never copied."""
 
 import copy
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -15,10 +16,19 @@ ROADMAP = SKILLS / "roadmap"
 ROADMAP_SCRIPT = ROADMAP / "scripts" / "roadmap_check.py"
 TASK_BRIEF = SKILLS / "task-brief"
 TASK_BRIEF_SCRIPT = TASK_BRIEF / "scripts" / "task_brief_check.py"
+HOME_INDEX_SCRIPT = ROOT / "plugin" / "scripts" / "home_index.py"
 REQUIREMENTS = "\n".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / "docs" / "requirements").glob("*.md")))
 
 sys.dont_write_bytecode = True  # a cache file inside the plugin folder would ship with it
 sys.path[:0] = [str(ROADMAP_SCRIPT.parent), str(TASK_BRIEF_SCRIPT.parent)]
+
+
+def load_home_index():
+    """The plugin-level home index script, imported from where it ships."""
+    spec = importlib.util.spec_from_file_location("home_index", HOME_INDEX_SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 @pytest.fixture

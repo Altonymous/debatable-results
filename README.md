@@ -36,7 +36,8 @@ Nothing is packaged or built.
 - **For yourself:** in Claude Code, add a marketplace by this repository's address, then install the plugin.
 - **For an organization on claude.ai:** an owner makes a new empty marketplace under Organization settings and adds
   the zip `scripts/plugin-zip` makes to it, again after each release. Sync from GitHub takes only a private or
-  internal repository, and stopped syncing when this one became public.
+  internal repository, and stopped syncing when this one became public. Releases reaching the organization with no
+  step by hand, by a private mirror or an automated upload, is #178.
 
 The steps are in `docs/org-install.md`. On claude.ai the coaches work but send no scores; scores are sent only from
 Claude Code with a destination set, which the organization's copy does not have (#238).
@@ -61,7 +62,7 @@ high as it will go.
 |---|---|
 | Codebase | The readiness verdict is code: each coach's `*_check.py`, standard library only, same file in, same verdict out |
 | Static analysis | Lint and format, `skill-structure`, `requirement-scope`, `install-unit`, `private-scan`, `pr-rules` |
-| Verification | Unit tests and the harness cases. The behaviour cases are written but not yet run (#10) |
+| Verification | Unit tests and the harness cases. The behaviour cases have been run once, by hand: 30 of 58 passed, 7 failures were coach faults (#228 to #233) and the other 21 trace to fixtures, graders or the evaluator (#234). No check runs them |
 | Prose | The interview in `SKILL.md`, the rules in `CLAUDE.md` and the requirements |
 | Human review | The owner confirms requirements and merges, never on a red check |
 

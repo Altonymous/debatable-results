@@ -65,12 +65,14 @@ git describe --tags --abbrev=0 origin/main
 
 5. Remove any marketplace still synced from this repository, so members do not get two copies.
 
-An uploaded plugin does not update itself: repeat steps 1, 3 and 4 after each release.
+An uploaded plugin does not update itself: repeat steps 1, 3 and 4 after each release. Taking that step by hand
+away, by a private mirror to sync from or an automated upload, is #178.
 
 ### Sync from GitHub (for a private or internal repository)
 
 This is how the organisation had the coaches until the repository went public. It applies again only to a private
-repository the organisation syncs from, and no release reaches one yet (#178).
+repository the organisation syncs from, and no release reaches one yet. A private mirror is one of the two routes
+#178 names; an automated upload is the other.
 
 1. **Organization settings > Plugins & skills > Marketplaces > Add marketplace > Sync from GitHub**. The Claude GitHub
    App must be installed on the repository.
@@ -245,5 +247,5 @@ That alone sends nothing: a skill in claude.ai cannot hold the token, so sending
 
 Each check's run is on its issue: the gateway and JSON on #128, the Claude Code install and the score on #138, the
 Project resume on #129, and the synced marketplace after going public on #171, with its result in step 1. Still open:
-a release reaching a private repository the organisation syncs from (#178), a score destination for the
-organisation's copy (#238), and `scripts/plugin-setup` taking a bare `.` in its dry run (#237).
+releases reaching the organisation with no step by hand, by a private mirror or an automated upload (#178), a score
+destination for the organisation's copy (#238), and `scripts/plugin-setup` taking a bare `.` in its dry run (#237).

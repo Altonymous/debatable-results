@@ -231,9 +231,10 @@ publish one, otherwise a file beside the save file. Picking is optional and neve
 choices in that one sentence of prose, not as a list or a choice prompt, and do not ask about them, so the first
 coaching question stays the reply's only question. If they never pick, the default stands; if they name another place
 at any point, use it from then on. With only one place to reach there is nothing to choose: state it. Record the
-place in the save file's top-level `page` (proposed, not confirmed: its shape and whether it is the one source of the
-page's link), with the artifact's id once it is first published; it belongs to this roadmap, not to the person, so a
-new roadmap started with `template --from` gets a page of its own. A save file that already names a page keeps it:
+place in the save file's top-level `page`, the one source of the page's link (R35), and update it at every publish:
+for an artifact, `where` becomes its `https://` link and `id` its artifact id at the first publish
+(`references/roadmap-file.md`). It belongs to this roadmap, not to the person, so a new roadmap started with
+`template --from` gets a page of its own. A save file that already names a page keeps it:
 every later session republishes that same page and never makes a new one, so links people shared stay valid. When you
 pick up an existing save file, say in one line when it was last saved, since two sessions on one roadmap at once
 overwrite each other.

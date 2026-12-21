@@ -1,0 +1,11 @@
+{
+  "about": "A new file's not-doing list and its roadmap-level questions start as empty lists, as template prints them; empty, they block nothing (owner, option C).",
+  "change": [
+    ["set", "not_doing", []],
+    ["set", "review_date", ""],
+    ["set", "review_cadence", ""]
+  ],
+  "expect": {
+    "exit": 0
+  }
+}

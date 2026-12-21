@@ -22,7 +22,7 @@ a due date counts as a known gap, not a hidden one. What the check rewards is ho
 
 Direction is what the roadmap needs before any item goes on it. Without it, every item can claim to matter and none
 can be held to account. It holds the vision, the goals, and the roadmap's frame: its timeframe, owner, audience,
-review, capacity and constraints.
+capacity and constraints.
 
 The order matters. A vision sits above the strategy, the strategy above the roadmap, and the roadmap above the
 backlog of work; each answers to the one above it. So the vision opens Direction, and everything below it on the
@@ -114,6 +114,7 @@ Work in Later is a problem worth keeping in view. It needs very little, on purpo
   question. No goal at all is a wish.
 - **No date, no quarter, no size.** Work this far out is not understood well enough to size, and a date on unsized
   work is a guess that will be read as a promise.
+- **Its open questions are owned.** Each has a named owner and a due date, so someone can chase it.
 - **Optionally, its trigger:** what would have to happen for it to move to Next.
 
 Not here: an approach, evidence, sizes, owners or risks.

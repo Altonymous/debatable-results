@@ -719,14 +719,14 @@ def section_line(result):
 
 
 def report(result):
-    score = result["score"]
+    score, direction = result["score"], result["sections"]["direction"]
     rule = "-" * 66
     lines = [
         f"Roadmap: {result['title']}",
         f"ready: {bar(score['pct'] or 0, 100)} {figure(score['pct'])}",
         section_line(result),
         rule,
-        f"{'Direction':<30} {'':<6}[{bar(result['roadmap']['passed'], result['roadmap']['total'])}] {result['roadmap']['passed']}/{result['roadmap']['total']}",
+        f"{'Direction':<30} {'':<6}[{bar(direction['passed'], direction['total'])}] {direction['passed']}/{direction['total']}",
     ]
     for item in result["items"]:
         label = f"{item['id']}  {item['title']}"[:30]
@@ -736,14 +736,14 @@ def report(result):
         lines.append("Ideas (outside the score): " + "; ".join(f"{idea['id']} {idea['title']}" for idea in result["ideas"]))
     lines.append(rule)
     failing = len(result["roadmap"]["failed"]) + sum(len(item["failed"]) for item in result["items"])
-    lines.append("READY TO PUBLISH" if result["ready"] else f"NOT READY TO PUBLISH: {failing} gate(s) fail")
+    lines.append("READY TO PUBLISH" if result["ready"] else f"NOT READY TO PUBLISH: {failing} part(s) missing")
     if result["roadmap"]["failed"]:
         lines.append("Roadmap")
-        lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in result["roadmap"]["failed"]]
+        lines += [f"  {f['message']}" for f in result["roadmap"]["failed"]]
     for item in result["items"]:
         if item["failed"]:
             lines.append(f"Item {item['id']} ({item['horizon']})")
-            lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in item["failed"]]
+            lines += [f"  {f['message']}" for f in item["failed"]]
     waits = [("Roadmap", wait) for wait in result["waiting_on"]] + [(f"Item {item['id']}", wait) for item in result["items"] for wait in item["waiting_on"]]
     if waits:
         lines.append("Waiting on")
@@ -1175,8 +1175,8 @@ TEMPLATE = {
     "capacity": {"available": None, "unit": "", "buffer_pct": None},
     "constraints": [],
     "items": [],
-    "not_doing": [{"item": "", "reason": ""}],
-    "open_questions": [{"question": "", "owner": "", "due": "", "blocks": []}],
+    "not_doing": [],
+    "open_questions": [],
 }
 
 
@@ -1540,7 +1540,7 @@ def load(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Readiness check for a roadmap file.")
     commands = parser.add_subparsers(dest="command", required=True)
-    checking = commands.add_parser("check", help="apply the gates and print the readiness map")
+    checking = commands.add_parser("check", help="check readiness and print the readiness map")
     checking.add_argument("file")
     checking.add_argument("--json", action="store_true", help="print the result as JSON")
     rendering = commands.add_parser("render", help="print the roadmap as a Markdown page, or with --html as an HTML page")

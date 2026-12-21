@@ -68,12 +68,12 @@ only by its own check:
 |---|---|
 | not met yet | has not met the idea: no question has put it to work yet |
 | not yet | has met the idea, without a check passing |
-| Shu (follow) | explains the idea in their own words and applies it to their own case |
-| Ha (adapt) | spots where the rule bends in their case, or defends their answer under pushback |
+| Shu (follow) | explains the idea in their own words |
+| Ha (adapt) | applies it to a new case when asked, or defends their answer under pushback |
 | Ri (own it) | uses the idea unprompted later, or catches a mistake the coach did not point out |
 
-Shu comes from an own-words check; Ha from pushback, or from a what-if or contradiction in which they spot where the
-rule bends; Ri only from something the coach did not prompt: a surprise revisit they handle, the idea used before the
+Shu comes from an own-words check; Ha from applying the idea to a case it was not first met on, from pushback, or
+from a what-if or contradiction in which they spot where the rule bends; Ri only from something the coach did not prompt: a surprise revisit they handle, the idea used before the
 coach raised it, or a mistake they catch themselves. Never move an idea
 up for an answer the coach led them to, or for a claim ("I get it now") that was not checked.
 

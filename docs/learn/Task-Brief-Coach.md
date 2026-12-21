@@ -8,13 +8,14 @@ answer by answer.
 
 - **A brief built from your answers** that an agent, or a colleague, can build from without coming back to ask.
 - **A readiness verdict from a script**: the brief is ready to hand over when every part passes.
-- **A page** rendered from the save file, wherever you ask for it.
+- **A page**: a private Claude artifact, printed by the script from the save file. Nobody asks where it goes.
 - **Your understanding map** for the six ideas below.
 - **A save file**, so the next brief starts from your stages and scores.
 
 ## How a session goes
 
-The first question asks what has happened that made you want this work done. If you bring a description of the work,
+The coach opens with a short guide, then asks its first question. The first question asks what has happened that made
+you want this work done. If you bring a description of the work,
 such as an issue, a ticket or a pasted prompt, the coach reads it, keeps your words, and asks about what you wrote
 rather than accepting it as it stands.
 

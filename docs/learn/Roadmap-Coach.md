@@ -6,8 +6,8 @@ answer.
 
 ## What a session gives you
 
-- **A roadmap built from your answers**: a vision, the goals it serves, and the work sorted into Now, Next and Later,
-  each item held to the goal it moves.
+- **A roadmap built from your answers**: its direction, from the owner to the roadmap goals, and the work sorted into
+  Now, Next and Later, each item held to the goal it moves.
 - **A readiness verdict from a script**, not from the coach's opinion. [How readiness is judged](How-Readiness-Is-Judged)
   explains it.
 - **A page** you can share: a private Claude artifact, printed by the script from the save file. Nobody asks where it
@@ -17,15 +17,16 @@ answer.
 
 ## How a session goes
 
-The coach opens with a short guide: where you are headed, how you will work together, what you will do, and where to
-read first. It then asks whether you have anything to ask before you start. The work begins in the next message, under
-a heading for Part 1, with the first question: who owns the roadmap.
+If you already have a home page listing your documents, the coach links it first. It opens with a short guide: where
+you are headed, how you will work together, what you will do, and where to read first. It then asks whether you have
+anything to ask before you start. The work begins in the next message, under a heading for Part 1, with the first
+question: who owns the roadmap.
 
 **Direction comes first**, in two phases. First, what your leaders have given you: who owns the roadmap and who reads
-it, the timeframe, the vision, the company goals, and what is fixed, including your team's capacity. The coach asks for
-each plainly and records it as you give it, with where it comes from; these are not yours to decide, so it does not
-test them. If you bring a goal, it is noted and waits for the second phase. If you raise an item along the way, it is
-noted, and the coach comes back to it once the direction has been asked.
+it, the timeframe, the vision, the company goals, and the hard constraints, including your team's capacity. The coach
+asks for each plainly and records it as you give it, with where it comes from; these are not yours to decide, so it
+does not test them. If you bring a goal, it is noted and waits for the second phase. If you raise an item along the
+way, it is noted, and the coach comes back to it once the direction has been asked.
 
 **When a part is missing.** If your leaders have not given you one of these, the coach does not fill it in. It asks
 you questions until you can make the ask yourself and defend it: what on your roadmap cannot be decided without it,
@@ -83,7 +84,7 @@ What owning each one looks like:
   confidence say that a single date does not.
 - **Horizons and confidence.** You can say why work further out carries less precision, and what a date on unsized
   work does to trust.
-- **Direction before items.** You can say why the vision, the goals, the timeframe and the audience come before any
+- **Direction before items.** You can say why the audience, the timeframe, the vision and the goals come before any
   item, and spot an item the roadmap's direction cannot judge.
 - **Why work starting soon is estimated.** You can say why work your team starts soon needs the builders' estimate,
   earliest and latest dates and an owner.

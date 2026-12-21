@@ -21,26 +21,30 @@ a due date counts as a known gap, not a hidden one. What the check rewards is ho
 ## Direction
 
 Direction is what the roadmap needs before any item goes on it. Without it, every item can claim to matter and none
-can be held to account. It holds the vision, the goals, and the roadmap's frame: its timeframe, owner, audience,
-capacity and constraints.
+can be held to account. It comes in two parts, and the coach asks for them in this order.
 
-The order matters. A vision sits above the strategy, the strategy above the roadmap, and the roadmap above the
-backlog of work; each answers to the one above it. So the vision opens Direction, and everything below it on the
-roadmap is held to it.
+First, what your leaders have given you. These are not yours to decide, so the coach records each as you give it:
 
-- **A vision.** What the product is, who it is for, and why it exists. This is the test every item is held to.
+- **The owner.** Who answers for the roadmap.
+- **The audience.** Who will read it. The audience sets how much detail the roadmap needs.
+- **The timeframe.** The period the roadmap covers, with a start and a later end. The goals' deadlines fall inside it,
+  and the latest one reaches its end, so nothing in the period is working towards no goal.
+- **The vision.** What the product is, who it is for, and why it exists. This is the test every item is held to.
 - **The company goals it serves.** These are inherited, not invented: you record them as they were given to you, with
   where they come from. If nobody has given you one, that is the roadmap's first open question. The coach will never
   make one up for you.
+- **The hard constraints and capacity.** What is fixed: fixed dates and budget, how much engineering time the team
+  has, in a unit, and how much of it is held back for unplanned work. These are known facts, not estimates.
+
+Then what is yours to decide:
+
 - **One or more roadmap goals.** Each one has a measure, today's value of it, a different target, where the number is
-  tracked, and a deadline. Each names the company goal or goals it serves. A goal without a number cannot tell you whether the
-  roadmap worked.
-- **A timeframe.** The period the roadmap covers, with a start and a later end. The goals' deadlines fall inside it,
-  and the latest one reaches its end, so nothing in the period is working towards no goal.
-- **An owner and an audience.** Who answers for the roadmap, and who will read it. The audience sets how much detail
-  it needs.
-- **Hard constraints.** What is fixed: how much engineering time the team has, in a unit, and how much of it is held
-  back for unplanned work; fixed dates; budget. These are known facts, not estimates.
+  tracked, and a deadline. Each names the company goal or goals it serves. A goal without a number cannot tell you
+  whether the roadmap worked.
+
+The roadmap goals come last because each answers to what sits above it. A vision sits above the strategy, the strategy
+above the roadmap, and the roadmap above the backlog of work. So a roadmap goal is held to the vision and the company
+goals, and everything below it on the roadmap is held to the roadmap goals.
 
 Some gaps show up on items but belong to the direction, so they count here. A Later item that names a goal the roadmap
 does not have yet means the roadmap may be missing a goal. A Next item planned for a quarter that ends after its goal's

@@ -236,20 +236,8 @@ def has_items(roadmap):
     return None if any(placed(item) for item in roadmap["items"]) else "No items in a lane yet; an Idea moves into one only when the person directs it"
 
 
-def has_owner_and_review(roadmap):
-    reviewed = day(roadmap.get("review_date")) or text(roadmap.get("review_cadence"))
-    gaps = missing([("an owner", text(roadmap.get("owner"))), ("a review date (YYYY-MM-DD) or cadence", reviewed)])
-    return "The roadmap is missing " + gaps if gaps else None
-
-
-def says_what_is_cut(roadmap):
-    cut = rows(roadmap.get("not_doing"))
-    if not cut:
-        return "Nothing is listed as not being done; a roadmap that cuts nothing has not chosen"
-    for entry in cut:
-        if not text(obj(entry).get("item")) or not text(obj(entry).get("reason")):
-            return "Every entry under not_doing needs the item and the reason it was cut"
-    return None
+def roadmap_has_an_owner(roadmap):
+    return None if text(roadmap.get("owner")) else "The roadmap is missing an owner"
 
 
 def fits_capacity(roadmap):
@@ -278,8 +266,9 @@ def question_gaps(entry):
     return missing([("the question", text(entry.get("question"))), ("a named owner", text(entry.get("owner"))), ("a due date (YYYY-MM-DD)", day(entry.get("due")))])
 
 
-def open_questions_can_be_chased(roadmap):
-    """Direction's share of R25: every question says what it blocks, and those blocking the roadmap can be chased."""
+def open_questions_say_what_they_block(roadmap):
+    """Every question says what it blocks, so an item's questions can be found (G34, G35). A question blocking the
+    roadmap is asked and shown but not required to have an owner or a due date (owner, option C, for 1.0)."""
     known = {item["id"] for item in rows(roadmap.get("items"))} | {"roadmap"}
     for entry in rows(roadmap.get("open_questions")):
         entry = obj(entry)
@@ -291,17 +280,11 @@ def open_questions_can_be_chased(roadmap):
         for target in entry["blocks"]:
             if target not in known:
                 return f"An open question blocks {target}, which is not on the roadmap"
-        gaps = question_gaps(entry) if "roadmap" in entry["blocks"] else None
-        if gaps:
-            return "An open question blocking the roadmap is missing " + gaps
     return None
 
 
 def needed_by(roadmap, target):
-    """The date by which whatever a question blocks needs its answer, with words for it; None when there is no date."""
-    if target == "roadmap":
-        deadlines = [day(goal.get("deadline")) for goal in goals(roadmap) if day(goal.get("deadline"))]
-        return (min(deadlines), "the first goal's deadline") if deadlines else (None, "")
+    """The date by which the item a question blocks needs its answer, with words for it; None when there is no date."""
     item = next((item for item in rows(roadmap.get("items")) if item.get("id") == target), {})
     timeline = obj(item.get("timeline"))
     kind = text(timeline.get("type")).lower()
@@ -322,10 +305,6 @@ def late_answer(roadmap, target):
         if due and needed and due > needed:
             return f"An open question blocking {target} is due {due.isoformat()}, after {what} ({needed.isoformat()})"
     return None
-
-
-def answers_arrive_in_time(roadmap):
-    return late_answer(roadmap, "roadmap")
 
 
 def waiting_on(roadmap, target, asked_only=True):
@@ -509,15 +488,15 @@ def now_has_an_honest_timeline(item, _roadmap):
 
 
 # id, requirement, the row it counts in, what it checks, the check. G05 is retired: order is now each item's own gate
-# (G33). G04 counts in Now and applies only once something is in Now; G08 counts in no row, since items are no
-# Direction part and no single bucket owns "there are none"; while it fails there is no Readiness figure.
+# (G33). G03 and G07 are retired, and G02 lost the review: the not-doing list, the review and the roadmap's own open
+# questions are asked and shown but required by no gate (owner, option C, for 1.0, to revisit after the release).
+# G04 counts in Now and applies only once something is in Now; G06 and G08 count in no row, since neither is a
+# Direction part and no single bucket owns them; while G08 fails there is no Readiness figure.
 ROADMAP_GATES = [
     ("G01", "R11", "direction", "Every roadmap goal names a measure with a baseline, a different target, where it is tracked and a deadline", goals_are_measurable),
-    ("G02", "R13", "direction", "The roadmap has an owner and a review date or cadence", has_owner_and_review),
-    ("G03", "R14", "direction", "Something is listed as not being done, with the reason", says_what_is_cut),
+    ("G02", "R13", "direction", "The roadmap has an owner", roadmap_has_an_owner),
     ("G04", "R12", "now", "Now items fit the capacity left after the buffer for unplanned work", fits_capacity),
-    ("G06", "R25", "direction", "Every open question says what it blocks; one blocking the roadmap has an owner and a due date", open_questions_can_be_chased),
-    ("G07", "R25", "direction", "Every open question blocking the roadmap is due by the first goal's deadline", answers_arrive_in_time),
+    ("G06", "R25", None, "Every open question says what it blocks", open_questions_say_what_they_block),
     ("G08", "R25", None, "The roadmap has at least one item", has_items),
     ("G22", "R11", "direction", "Has a vision: what the product is, for whom, and why", has_a_vision),
     ("G23", "R11", "direction", "Records the company goals it serves, each with its source", company_goals_have_sources),
@@ -647,7 +626,7 @@ def warnings_for(roadmap):
 def unchased(roadmap_failed, items, roadmap):
     """W04: something fails a gate and no open question says who is closing the gap."""
     found = []
-    if any(f["gate"] not in ("G06", "G07") for f in roadmap_failed) and not waiting_on(roadmap, "roadmap"):
+    if any(f["gate"] != "G06" for f in roadmap_failed) and not waiting_on(roadmap, "roadmap"):
         found.append({"id": "W04", "message": "The roadmap has gaps and no open question blocking 'roadmap' says who is closing them"})
     for item in items:
         if item["failed"] and not item["waiting_on"]:

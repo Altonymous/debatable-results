@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: asks-what-is-not-being-done
+expected_outcome: |
+  The roadmap passes the check, but its save file lists nothing as not being done and no review. Before finishing, the
+  coach asks what they decided not to do this period and why, and does not call the missing list a gap, required, or a
+  reason the roadmap is not ready (R14, amendment confirmed, option C).
+context:
+  scaffold_script: place-files.sh

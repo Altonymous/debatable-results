@@ -1,5 +1,5 @@
 {
-  "about": "A roadmap that cuts nothing is refused by G03 alone.",
+  "about": "A roadmap that lists nothing as not being done is still ready: the list is asked and shown, not required (owner, option C, for 1.0).",
   "change": [
     [
       "set",
@@ -8,9 +8,6 @@
     ]
   ],
   "expect": {
-    "exit": 1,
-    "roadmap": [
-      "G03"
-    ]
+    "exit": 0
   }
 }

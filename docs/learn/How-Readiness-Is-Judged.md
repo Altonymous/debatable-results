@@ -33,24 +33,25 @@ roadmap is held to it.
   where they come from. If nobody has given you one, that is the roadmap's first open question. The coach will never
   make one up for you.
 - **One or more roadmap goals.** Each one has a measure, today's value of it, a different target, where the number is
-  read, and a deadline. Each names the company goal or goals it serves. A goal without a number cannot tell you whether the
+  tracked, and a deadline. Each names the company goal or goals it serves. A goal without a number cannot tell you whether the
   roadmap worked.
 - **A timeframe.** The period the roadmap covers, with a start and a later end. The goals' deadlines fall inside it,
   and the latest one reaches its end, so nothing in the period is working towards no goal.
-- **An owner and an audience.** Who answers for the roadmap and how often it is looked at again, and who will read
-  it. The audience sets how much detail it needs.
+- **An owner and an audience.** Who answers for the roadmap, and who will read it. The audience sets how much detail
+  it needs.
 - **Hard constraints.** What is fixed: how much engineering time the team has, in a unit, and how much of it is held
   back for unplanned work; fixed dates; budget. These are known facts, not estimates.
-- **What you decided not to do.** At least one thing left out this period, each with the reason. Saying no is part of
-  the strategy.
-- **Open questions that block the roadmap.** Each says what it is, who will answer it, and by when, and is due before
-  the first goal's deadline. A question nobody owns is a wish.
 
 Some gaps show up on items but belong to the direction, so they count here. A Later item that names a goal the roadmap
 does not have yet means the roadmap may be missing a goal. A Next item planned for a quarter that ends after its goal's
 deadline means either the goal or the timeframe is incomplete.
 
 Not here: items, sizes, dependencies, risks, or an item's own open questions. Those belong to the item's row.
+
+The coach also asks what you decided not to do and why, how you will keep looking at the roadmap (a date, or a
+practice such as "monthly, shared with the team"), and the open questions that hold up the roadmap as a whole. They
+show on the page, but they count in no row and do not stop it being ready: they help people talk about the roadmap
+rather than start or finish it. This holds for the first release and will be looked at again after it.
 
 ## Now: ready to commit
 

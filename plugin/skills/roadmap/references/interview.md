@@ -45,7 +45,8 @@ a question early, follow it if it serves their learning and come back (`SKILL.md
 
 Then, in any order: what they decided not to do and why (`not_doing`), and how they will keep looking at the roadmap:
 a date (`review_date`), or a practice in their words, such as "monthly, shared with the team" (`review_cadence`).
-Record what they actually do; do not press a practice into one date.
+Record what they actually do; do not press a practice into one date. Neither is required: no gate counts them, and
+a missing one is not a gap to close (R11, amendment confirmed, option C).
 
 ## When to accept an answer
 

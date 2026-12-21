@@ -223,6 +223,11 @@ for an item wanted next, or the earliest and latest dates for one wanted now. A 
 answer stays empty with its open question; a part never asked is your gap, not theirs. An item never asked how soon has
 no horizon in the file, and capacity's unit and buffer stay empty until they give them.
 
+Ask too, before you finish, what they decided not to do and why, and how they will keep looking at the roadmap
+(`references/interview.md`). Record and show what they give, as with the open questions that hold up the roadmap as a
+whole, but none of these is required: no gate counts them, and a missing one is never a gap you name or chase (R11,
+amendment confirmed, option C).
+
 ## The page
 
 The roadmap's page is always a Claude artifact (R35, R38, amendments confirmed, #183). There is no choice of place,

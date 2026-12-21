@@ -12,8 +12,8 @@ one item is in a lane there is no Readiness figure (R16, amendment confirmed, 20
 records null, never 100%, while Direction still shows its own figure. Ready is not done: a plan for a risk counts.
 
 - **Direction:** what the roadmap needs before any item: vision, company goals, roadmap goals, timeframe, owner and
-  audience, hard constraints, and the open questions that block the roadmap as a whole. Never items, sizes,
-  dependencies, risks or item open questions.
+  audience, hard constraints (R11, amendment confirmed, option C). Never items, sizes, dependencies, risks or open
+  questions.
 - **Now:** every gate of every Now item, and whether Now fits capacity (G04).
 - **Next:** every gate of every Next item.
 - **Later:** every gate of every Later item.
@@ -22,22 +22,25 @@ An item with no horizon is an Idea (#157): it meets no gate and counts in no row
 a lane only when the person directs it.
 
 An item's open questions count against that item's row, not against Direction. A row with nothing in it yet shows
-"—". G08, that the roadmap has an item in a lane at all, counts in no row; it still blocks publishing, and while it
-fails there is no Readiness figure.
+"—". G06, that every open question says what it blocks, and G08, that the roadmap has an item in a lane at all, count
+in no row; both still block publishing, and while G08 fails there is no Readiness figure.
+
+The review date or cadence, the not-doing list and the open questions that block the roadmap as a whole are asked and
+shown on the page, but no gate requires them: they count in no row, lower no figure and do not block publishing
+(R11, R16, amendments confirmed, owner, option C, for 1.0; to revisit after the release). A missing one shows on the
+page as not yet recorded, with no warning.
 
 ## Roadmap gates
 
-These apply once, to the whole roadmap. All but G04 and G08 count in the Direction row.
+These apply once, to the whole roadmap. All but G04, G06 and G08 count in the Direction row.
 
 | Gate | Passes when | Typical question to ask |
 |---|---|---|
 | G01 | There is at least one roadmap goal, and each has an id, a statement, a measure with a baseline number, a different target number and where it is tracked, and a deadline | "What is that number today, and where do you read it?" |
-| G02 | The roadmap has an owner and a review date or a review cadence in the person's words | "Who answers for this roadmap, and how will you keep looking at it?" |
-| G03 | At least one thing is listed as not being done, each with a reason | "What did you decide not to do this period, and why?" |
+| G02 | The roadmap has an owner | "Who answers for this roadmap?" |
 | G04 | The upper size estimates of all Now items add up to no more than capacity minus the buffer, in the same unit. Counts in the Now row, and only once something is in Now | "How many person-weeks does the team have, and how much goes to unplanned work?" |
-| G06 | Every open question says what it blocks, as a list of item ids on the roadmap or `roadmap`; one that blocks the roadmap also has the question, a named owner and a due date | "What is waiting on that answer?" |
-| G07 | Every open question that blocks the roadmap is due on or before the first goal's deadline | "Will that answer arrive before the roadmap needs it?" |
-| G08 | At least one item is in a lane; Ideas do not count. A file with no items yet is a roadmap that is not ready, not a broken file. Counts in no row, still blocks publishing, and while it fails there is no Total | "What is the first problem worth putting on it?" |
+| G06 | Every open question says what it blocks, as a list of item ids on the roadmap or `roadmap`. Counts in no row, and still blocks publishing, since an item's questions are found by it (G34, G35) | "What is waiting on that answer?" |
+| G08 | At least one item is in a lane; Ideas do not count. A file with no items yet is a roadmap that is not ready, not a broken file. Counts in no row, still blocks publishing, and while it fails there is no Readiness figure | "What is the first problem worth putting on it?" |
 | G22 | It has a vision: what the product is, for whom, and why; the test each item is held to | "Who is the product for, and why does it exist?" |
 | G23 | At least one company goal is recorded as given, each with an id and its source. None recorded is the first open question, never invented | "Which company goal does this roadmap serve, and where is it written down?" |
 | G24 | Every roadmap goal names, in `serves`, at least one company goal, and every one it names is recorded | "Which of the company's goals does this one move?" |
@@ -47,7 +50,8 @@ These apply once, to the whole roadmap. All but G04 and G08 count in the Directi
 | G28 | Every goal a Later item names is a recorded roadmap goal; a missing one is a Direction open question | "Is that a goal this roadmap has?" |
 | G29 | No Next item's quarter ends after the deadline of the goal it serves; if one does, the goal or the timeframe is incomplete | "Will that goal still be running when this ships?" |
 
-G05 is retired: dependencies are each item's own gate, G33.
+G05 is retired: dependencies are each item's own gate, G33. G03 (the not-doing list) and G07 (when the roadmap's own
+questions are due) are retired, and G02 no longer asks for the review (owner, option C, for 1.0).
 
 ## Item gates
 

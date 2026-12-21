@@ -1,5 +1,5 @@
 {
-  "about": "A question blocking the roadmap must be due by the first goal's deadline.",
+  "about": "A question blocking the roadmap may be due after the first goal's deadline, or have no owner or date: the roadmap's own questions are asked and shown, not required (owner, option C, for 1.0).",
   "change": [
     [
       "set",
@@ -12,12 +12,14 @@
       "set",
       "open_questions.0.due",
       "2027-07-15"
+    ],
+    [
+      "set",
+      "open_questions.0.owner",
+      ""
     ]
   ],
   "expect": {
-    "exit": 1,
-    "roadmap": [
-      "G07"
-    ]
+    "exit": 0
   }
 }

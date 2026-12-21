@@ -1,0 +1,19 @@
+{
+  "about": "An outcome that has a value but names no result still fails its gate, so the HTML page names the part under its section; an empty value is not the only way a part is missing.",
+  "change": [
+    [
+      "set",
+      "outcome",
+      "Faster"
+    ]
+  ],
+  "expect": {
+    "exit": 1,
+    "brief": [
+      "G01"
+    ],
+    "render": [
+      "> **Draft, not ready to hand over.** The gaps are listed at the end."
+    ]
+  }
+}

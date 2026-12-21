@@ -53,7 +53,7 @@ def test_a_ready_brief_reports_ready_and_counts_every_gate(ready_brief):
 def test_the_report_names_each_failing_gate_with_its_requirement_and_who_it_waits_on(ready_brief):
     ready_brief["open_questions"][0]["blocking"] = True
     report = tb.report(tb.check(ready_brief))
-    assert "NOT READY TO HAND OVER: 1 part(s) missing" in report and "  G09 (R33) Waiting on an answer that blocks the work" in report
+    assert "NOT READY TO HAND OVER: 1 part(s) missing" in report and "  Waiting on an answer that blocks the work" in report and "G09" not in report
     assert "Waiting on\n  Security lead, by 2027-01-22: Should a link sign in a user whose account is locked?" in report
 
 

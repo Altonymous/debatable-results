@@ -72,8 +72,8 @@ def test_a_ready_roadmap_reports_ready_and_counts_every_gate(ready):
 def test_the_report_names_each_failing_gate_with_its_requirement(ready):
     ready["items"][1]["size"]["sized_by"] = "product"
     report = rc.report(rc.check(ready))
-    assert "NOT READY TO PUBLISH: 1 gate(s) fail" in report
-    assert "Item B (now)\n  G16 (R9) The estimate must come from engineering" in report
+    assert "NOT READY TO PUBLISH: 1 part(s) missing" in report
+    assert "Item B (now)\n  The estimate must come from engineering" in report and "G16" not in report
     assert "ready for: next" in report
 
 
@@ -120,7 +120,12 @@ def test_the_template_holds_no_placeholder_item_and_is_a_roadmap_that_fails_its_
     path = tmp_path / "roadmap.json"
     path.write_text(out, encoding="utf-8")
     status, out, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path, "--json")
-    assert status == 1 and "G08" in [f["gate"] for f in json.loads(out)["roadmap"]["failed"]]
+    result = json.loads(out)
+    assert status == 1 and "G08" in [f["gate"] for f in result["roadmap"]["failed"]]
+    assert roadmap["not_doing"] == roadmap["open_questions"] == [] and "G06" not in [f["gate"] for f in result["roadmap"]["failed"]]
+    direction = result["sections"]["direction"]
+    _status, report, _err = run(sys.executable, ROADMAP_SCRIPT, "check", path)
+    assert f"] {direction['passed']}/{direction['total']}" in report.split("\n")[4] and direction["total"] == 10
 
 
 def test_the_template_holds_no_capacity_unit_or_buffer_the_person_did_not_give():

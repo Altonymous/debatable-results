@@ -314,7 +314,7 @@ def report(result):
         "-" * 66,
         "READY TO HAND OVER" if result["ready"] else f"NOT READY TO HAND OVER: {len(result['brief']['failed'])} part(s) missing",
     ]
-    lines += [f"  {f['gate']} ({f['requirement']}) {f['message']}" for f in result["brief"]["failed"]]
+    lines += [f"  {f['message']}" for f in result["brief"]["failed"]]
     if result["waiting_on"]:
         lines.append("Waiting on")
         lines += [f"  {wait}" for wait in result["waiting_on"]]
@@ -753,7 +753,7 @@ def load(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Readiness check for a task brief file.")
     commands = parser.add_subparsers(dest="command", required=True)
-    checking = commands.add_parser("check", help="apply the gates and print the verdict")
+    checking = commands.add_parser("check", help="check readiness and print the verdict")
     checking.add_argument("file")
     checking.add_argument("--json", action="store_true", help="print the result as JSON")
     rendering = commands.add_parser("render", help="print the brief as a Markdown page, or with --html as an HTML page")

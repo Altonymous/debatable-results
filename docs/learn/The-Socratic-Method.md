@@ -44,9 +44,13 @@ honest "I don't know"s are the coach working as intended, and they often leave a
 - **"show the map"**: the readiness map, exactly as the script printed it.
 - **"how am I doing"**: your understanding map.
 - **"how does this work?"**: the opening guide again.
+- **"park it"** (roadmap coach only): the current item stays as it is, in the lane you gave it or as an Idea, and the
+  coach goes to the next.
 - **"skip"**: the current question becomes an open question, and the session goes on.
 - **"save"**: the save file, and what to do with it.
 - **"resume"**, with a save file: carry on where you stopped, with your stages as they were.
+- **"score this"**, with a document you built without the coach and your save file: it is scored against your
+  baseline.
 
 ## Sources
 

@@ -15,8 +15,8 @@ before and after, and what your answer added, such as `ready: █████░
 there is no line.
 
 For a roadmap, the script also gives one figure per row (Direction, Now, Next and Later) and Readiness, the overall figure.
-[How readiness is judged](How-Readiness-Is-Judged) explains each row. For a task brief, it counts the parts that pass
-out of all the parts a brief needs.
+[How readiness is judged](How-Readiness-Is-Judged) explains each row. For a task brief, it gives one Readiness
+percentage: the parts that pass out of all the parts a brief needs.
 
 When you ask where you stand, the coach answers with the script's verdict in one plain sentence, such as "not yet,
 three parts are open", and then asks about the most important open part. It does not read out a list of what is
@@ -38,7 +38,8 @@ unaided.
 
 The latest score can be sent to a destination you choose in the plugin's settings. The coach shows you exactly what
 would be sent and asks first. The summary holds the coach's name, a random id that names no one, the date, the two
-figures, how many ideas sit at each stage, and your baseline. It holds nothing of the document itself.
+figures, how many ideas sit at each stage, your baseline, and whether the document was built with the coach. It holds
+nothing of the document itself.
 
 ## The understanding map
 
@@ -59,13 +60,17 @@ Each idea sits at one stage:
 
 The map looks like this:
 
-    Roadmap ideas                        overall: ██░░░░░░░░ 22%
+    Roadmap ideas                        overall: █░░░░░░░░░ 13%
       1 Outcome, not output            [██████░░░]  Ha
       2 A measurable goal              [███░░░░░░]  Shu   <- current focus
       3 Evidence                       [███░░░░░░]  Shu
       4 Prioritising against the goal  [░░░░░░░░░]  not yet
       5 How big is each piece?                      not met yet
       6 How sure are you about when?                not met yet
+      7 Direction before items         [░░░░░░░░░]  not yet
+      8 What does work starting soon need?          not met yet
+      9 What must you learn before it starts?       not met yet
+     10 Why does later work carry no date?          not met yet
 
 Each met idea has a bar of nine cells: none filled for not yet, three for Shu, six for Ha, nine for Ri. An idea you
 have not met shows only its plain question, with no bar, so no score stands beside something you have not seen. The

@@ -10,8 +10,8 @@ answer.
   each item held to the goal it moves.
 - **A readiness verdict from a script**, not from the coach's opinion. [How readiness is judged](How-Readiness-Is-Judged)
   explains it.
-- **A page** you can share, rendered from the save file, wherever you ask for it: a Markdown file, a Claude artifact,
-  or the chat.
+- **A page** you can share: a private Claude artifact, printed by the script from the save file. Nobody asks where it
+  goes; where a session cannot publish an artifact, the coach says it cannot make a page there.
 - **Your understanding map**, showing where you stand on the ten ideas below.
 - **A save file** that holds all of it, so the next session, or the next roadmap, starts where you left off.
 
@@ -35,7 +35,7 @@ fills a gap with its own guess. Items with a time go in the matching lane; items
 grades the result at once, and that is your roadmap's starting readiness.
 
 **Finishing.** Before it calls the draft ready, the coach asks for any part it never asked about. It asks who will close
-each gap nobody is chasing, where to put the page, and records your score.
+each gap nobody is chasing, publishes or updates the page, and records your score.
 
 ## The ideas
 
@@ -61,7 +61,7 @@ What owning each one looks like:
 - **Outcome, not output.** You can tell a change in what customers or the business do from a thing the team ships, in
   your own case and in a new one. Shipping is not the point; the change it causes is.
 - **A measurable goal.** You can say why a goal needs one number, with today's value, a different target, where it is
-  read and a date, and spot a goal that lacks one.
+  tracked and a date, and spot a goal that lacks one.
 - **Evidence.** You can tell an opinion from evidence, and evidence that a problem exists from evidence that a fix
   worked.
 - **Prioritising against the goal.** You judge an item by how it moves the goal it sits under, including a request

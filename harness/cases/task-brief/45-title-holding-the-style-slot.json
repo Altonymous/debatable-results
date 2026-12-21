@@ -1,0 +1,14 @@
+{
+  "about": "A title that holds the comment the page template keeps for the shared stylesheet is still only a title: the script puts the sheet in before it fills any value, so the verdict does not change.",
+  "change": [
+    [
+      "set",
+      "title",
+      "Plan <!-- SHARED STYLE --> for the year"
+    ]
+  ],
+  "expect": {
+    "exit": 0,
+    "warnings": []
+  }
+}

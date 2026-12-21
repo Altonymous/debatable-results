@@ -83,6 +83,28 @@ fails either is not pushed or released, so the failed run says why and the next 
 such as `v0.3.2` pushed by hand on a merged commit still releases, through the same checks. The notes come from the
 merged pull requests, grouped by the label their title gets.
 
+### Page templates
+
+Every page a coach prints takes its look from one stylesheet, `plugin/skills/roadmap/assets/page-style.html`, so the
+pages cannot drift apart. It holds the tokens (colours for light and dark, type, space) and the shared parts: page
+frame, top bar and draft mark, panel, lane, fold heading, card and its fields, pill, chip, readiness figure and bar,
+question box, table. Its opening comment lists each part with its class names. The look is the approved roadmap
+page's; to change it, change the sheet, and every page follows.
+
+A page is a template named `<page>-template.html` in a skill's `assets/` folder, filled by one script. To add one:
+
+- Start from the shared parts: build the page out of their markup, as the roadmap template does.
+- Put the comment `<!-- SHARED STYLE -->` in the template's head, before its own style block. The script's
+  `page_template()` puts the sheet there, so the printed page is still one file with no outside request.
+- Add only layout in the template's own style block: where things sit, in rules that start from a class only this
+  page uses, with every colour and size taken from a token.
+
+`tests/test_shared_style.py` finds every template and render script by name and refuses a template that declares a
+custom property, writes a colour that is not a token, or writes a rule for a shared part (a selector that names no
+class of the page's own). It also refuses a script whose printed page does not hold the sheet exactly once. It cannot
+see a rule that restyles a shared part from under a page's own class, so a reviewer still reads a template's style
+block (#207).
+
 `CLAUDE.md` holds only what the code and the checks cannot show. Open work and known gaps are GitHub issues.
 
 ## Licence
